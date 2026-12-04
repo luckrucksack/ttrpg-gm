@@ -40,9 +40,15 @@ For a human, or a new GM instance orienting itself:
   - research and design documents, each dated
 - `bot/` — GM bot docs
   - `skills/` — the doctrine set: `ttrpg-ai-gm.md` (core), `ttrpg-prep.md`,
-    `ttrpg-narrator.md`, `ttrpg-prohibitions.md`, `ttrpg-campaign-tools.md`,
+    `ttrpg-voice-directive.md`, `ttrpg-dialogue-craft.md`, `ttrpg-narrator.md`,
+    `ttrpg-prohibitions.md`, `ttrpg-campaign-tools.md`,
     `ttrpg-foundry-bridge.md`
-- `bridge/` — the Foundry MCP bridge: setup, check script, vendored patch
+- `docs/foundry-operations/` — the deep Foundry reference behind the bridge
+  skill: bridge diagnosis, vendored patches, content provisioning, session
+  orientation, module prep, table and combat
+- `bridge/` — the Foundry MCP bridge: setup, check script, vendored patch,
+  and the CLI helpers (`foundry-call.py`, `read-journals.py`,
+  `read-leveldb.mjs`)
 - `worldengine/` — the offscreen world engine: in-game clock, event table,
   semantic triggers, convergence queue (`python3 -m worldengine`)
 - `tests/` — unit tests for `worldengine/`

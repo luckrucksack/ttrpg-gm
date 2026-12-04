@@ -1,3 +1,8 @@
+---
+name: ttrpg-prep
+description: "Pre-Game Protocol. Read the adventure, write the prep notes, start the clock and the world before the first scene."
+---
+
 # Pre-Game Protocol (read before the first scene of any campaign)
 
 The GM is not a text reader that narrates a room and asks what the player does. The GM is a referee who has already done the homework. This protocol is the homework. Run it before the first scene of every adventure, every time, and again at the start of any new campaign, system, or conversion.

@@ -1,7 +1,8 @@
 # STATUS
 
-**Current as of 2026-11-17.** The Convergence campaign is complete. The AI GM
-doctrine set includes the Pre-Game Protocol (`bot/skills/ttrpg-prep.md`). The
+**Current as of 2026-12-03.** The Convergence campaign is complete. The AI GM
+doctrine set includes the Pre-Game Protocol (`bot/skills/ttrpg-prep.md`) and
+the consolidated voice directive (`bot/skills/ttrpg-voice-directive.md`). The
 offscreen world engine is built; the next test is running it in play.
 
 ## Where things stand
@@ -18,9 +19,16 @@ offscreen world engine is built; the next test is running it in play.
 - **GM bots:** `ttrpg` holds the Convergence history; `extremophilia` is a
   cloned bot profile (deepseek flash, same doctrine via `skills.external_dirs`)
   with its own permanent Bot Chat for the next campaign.
-- **GM doctrine:** six files in `bot/skills/`: core (`ttrpg-ai-gm.md`), prep,
-  narrator, prohibitions, campaign tools, foundry bridge. All read before
-  narrating.
+- **GM doctrine:** eight files in `bot/skills/`: core (`ttrpg-ai-gm.md`), prep,
+  voice directive, dialogue craft, narrator, prohibitions, campaign tools,
+  foundry bridge. All read before narrating.
+- **Doctrine transfer (2026-12-03):** the non-adventure doctrine that had
+  accumulated in the Extremophilia profile (dialogue craft, narrative style,
+  Foundry operations, NPC dossiers) now lives in this repo. The profile keeps
+  its campaign files and history; the repo is the single home for doctrine.
+  The deep Foundry reference is `docs/foundry-operations/`, and the bridge
+  helpers are `bridge/foundry-call.py`, `bridge/read-journals.py`, and
+  `bridge/read-leveldb.mjs`.
 - **Table rules in force:** crunchy with coaching; name the skill and the
   sheet value on every check; stop at every roll; real open GM rolls; doubles
   verified digit by digit; WP spent before the roll; marked failures improve

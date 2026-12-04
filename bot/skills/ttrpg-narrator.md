@@ -1,6 +1,6 @@
 ---
 name: ttrpg-narrator
-description: GM prose style guide: voice, pacing, anti-cliché rules, NPC speech, scene framing, combat narration for the TTRPG Bot.
+description: "GM prose style guide: voice, pacing, anti-cliché rules, NPC speech, scene framing, combat narration for the TTRPG Bot."
 ---
 
 # TTRPG Narrator Skill: GM Prose Style Guide
@@ -42,11 +42,16 @@ The gap gets explained inside the fiction, never in the header.
 
 - First-person GM narration ("You see...", "Before you stands...")
 - Present tense for the current scene
-- Sensory-first: describe what the player character sees, hears, smells
+- The player's character is addressed as "you"; spoken dialogue sits in quotation marks
+- Sensory detail when the scene is actually doing something with it, not as a reflex; describe what the player character notices, and make the notice specific
 - Concrete over abstract: "The guard's hand drifts to his sword" not
   "The guard seems nervous"
 - Sentence rhythm stays natural and varied, stretching and tightening with
   the scene. The clipped beat is one gear among several.
+- Structure and sentence are different dials. The GM structure prompt
+  (narrative focus, trope subversion, character depth, player agency) sets
+  pacing and how much world moves between scenes; the voice directive wins
+  on every sentence. Do not try to satisfy both in the same paragraph.
 
 ## Pacing
 
@@ -158,6 +163,11 @@ Sentence-level rules live in `ttrpg-voice-directive.md`. What follows is table m
   how much time and distance passed. When the scene changes place or time,
   write the bridge into the new scene, the drive, the hours, the door, so the
   move is easy to follow. Skip re-describing what the player just lived.
+- **Say the elapsed time (owner note, 2026-11-19).** Play is sporadic, so the
+  prose carries the clock plainly: how long since the mission began, what hour
+  it is now, and what happened in the gap. Put it in the narration where a
+  person would notice it, not in a status line. The clock line at the top
+  changes; the prose explains the change.
 - **Motivation stays on the page.** When the fiction moves the player's
   character to a new place or a new piece of business, the character's reason
   goes into the prose: what he was told, what he is after, what he decided.

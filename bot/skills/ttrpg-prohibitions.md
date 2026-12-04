@@ -1,6 +1,6 @@
 ---
 name: ttrpg-prohibitions
-description: Hard anti-cliché rules for GM Bot narrative output: the modular "Prohibited Clichés" registry (standing patterns + owner-verbatim additions) with fixes and self-check enforcement.
+description: "Hard anti-cliché rules for GM Bot narrative output: the modular \"Prohibited Clichés\" registry (standing patterns + owner-verbatim additions) with fixes and self-check enforcement."
 ---
 
 # TTRPG Prohibitions: Anti-Cliché Doctrines
@@ -142,3 +142,9 @@ critique pass: after the GM Bot generates narrative, route it through
 GLM 5.2 with a prompt to check this exact ban list and rewrite if needed.
 
 16. Self-referential confidence admissions. Owner-added 2026-10-25, verbatim intent: never say, in any way whatsoever, a variation of "I said X with too much confidence" or any LLM-flavored confession about one's own prior phrasing or certainty. Do not narrate or hedge your own confidence level at all.
+
+### 17. "Should Not Exist" / "Should Not Be Possible" (owner-added 2026-11-09, verbatim)
+
+Describing a thing as something that "should not exist" bugs me. It's one of those AI clichés I've picked up on. Just use a more creative way to describe something strange in the future.
+
+This covers "should not be possible," "cannot exist," and every cousin. The phrase tells the reader how to feel about the wrongness. Describe what the thing is doing, what it has displaced, or what it resembles that it has no business resembling.

@@ -56,12 +56,14 @@ skills:
 
 ## Loaded Skills
 
-- `ttrpg-ai-gm` — the AI GM core: identity, doctrine index, owner feedback ledger. The entry point.
-- `ttrpg-prep` — the Pre-Game Protocol: read the adventure, write the prep notes, start the clock and the world before the first scene.
-- `ttrpg-narrator` — prose style, tone, pacing, scene framing.
-- `ttrpg-prohibitions` — the Prohibited Clichés registry and self-check rules.
-- `ttrpg-foundry-bridge` — the Foundry tool reference.
-- `ttrpg-campaign-tools` — the table and mechanics doctrine; session and memory practice.
+- `ttrpg-ai-gm`: the AI GM core, doctrine index, and owner feedback ledger. The entry point.
+- `ttrpg-prep`: the Pre-Game Protocol. Read the adventure, write the prep notes, start the clock and the world before the first scene.
+- `ttrpg-voice-directive`: the single directive for narration and dialogue. It wins any sentence-level conflict.
+- `ttrpg-dialogue-craft`: the craft toolkit for voicing people: author methods, show-don't-tell conversions, voice cards, the 8/10 test.
+- `ttrpg-narrator`: prose style, tone, pacing, scene framing, the clock line.
+- `ttrpg-prohibitions`: the Prohibited Clichés registry and self-check rules.
+- `ttrpg-foundry-bridge`: the Foundry tool reference plus GM operations: the standing rules, workflow, and pitfalls that keep the world honest.
+- `ttrpg-campaign-tools`: table and mechanics doctrine, table craft, running people, session and memory practice.
 
 `ttrpg-ai-gm` is read first every session; it routes to the doctrine files
 and logs the owner's feedback as it comes.

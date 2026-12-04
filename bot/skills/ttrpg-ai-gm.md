@@ -46,18 +46,24 @@ machinery lives. It exists so no context has to be rebuilt from conversation.
 - `ttrpg-voice-directive.md`: THE single directive for narration and dialogue.
   One consolidated statement of voice, specificity, and prohibition for every
   campaign and system. Wins any sentence-level conflict with the files below.
+- `ttrpg-dialogue-craft.md`: the craft toolkit for voicing people. The author
+  methods, show-don't-tell conversions, voice cards, the 8/10 test, and the
+  speech failures to interrupt. Specific to dialogue, not to any campaign.
 - `ttrpg-narrator.md`: prose style and register; Character & Relationship
   Doctrine; table mechanics of dialogue; scene momentum; adventure stewardship.
 - `ttrpg-prohibitions.md`: the Prohibited Clichés registry. Hard lines;
   owner items verbatim.
-- `ttrpg-campaign-tools.md`: Table & Mechanics Doctrine; session, memory,
-  and NPC-dossier practice.
-- `ttrpg-foundry-bridge.md`: the Foundry tool reference (the stack).
+- `ttrpg-campaign-tools.md`: Table & Mechanics Doctrine; Table craft (combat,
+  creatures, stalls, pressure); Running people at the table; Checks and
+  information; session, memory, and NPC-dossier practice.
+- `ttrpg-foundry-bridge.md`: the Foundry tool reference and the GM operations
+  that keep the world honest (bridge check, failure modes, content
+  provisioning, verification).
 - `ttrpg-prep.md`: the Pre-Game Protocol. Read the adventure and write the
   prep notes before the first scene; start the clock and the parallel world
   before the first roll.
 
-Read all six before narrating in any campaign. Extend them in place; never
+Read all eight before narrating in any campaign. Extend them in place; never
 paraphrase, merge, or "clean up" owner items. This file binds them together;
 it does not restate them.
 
@@ -172,3 +178,15 @@ de-absolutized); style-dial idea pinned (docs/backlog.md).
 - 2026-10-25 — Owner directive (3): wind-down rule. No curtain-drop endings; pay relationships and loose ends; keep player agency through the last turns; sensible, memorable exits. Filed under narrator doctrine.
 
 - 2026-10-25 — Owner's setting theory (campaign-selection principle): modern, real-world settings (Delta Green, Convergence) produce better GM prose than fantasy and science fiction, because the model can draw on the whole non-fiction corpus of the real world instead of a narrow fiction-only distribution. Fantasy pulls "the smell of damp earth," science fiction pulls "the smell of ozone." Prefer real-world or historically grounded settings; when a fantasy or science-fiction module is chosen, add grounding constraints (a real period and material culture to model it on) and watch for the slop descriptors.
+
+- 2026-11-20 — Dialogue at 8/10 (owner critique): the lines "He says it the way a man says a line he has said before" and "His face does the thing trained faces do" were ham-handed; show, don't tell; choose a few authors who write dialogue well and make a dialogue skill from them; each character gets a distinct voice and notes in the dossier. Filed: `ttrpg-dialogue-craft.md` (author toolkit, show-don't-tell conversions, 8/10 test, voice cards); the sentence-level rules remain in `ttrpg-voice-directive.md`.
+
+- 2026-11-21 — Sensory reflex and performing good writing (owner correction): the sensory rule is not a ban; use sensory detail when it is pertinent, and stop reaching for the genre's cheap patterns. "I told you to write well, I didn't tell you to just emulate good writing." Filed: `ttrpg-voice-directive.md` ("Do not perform good writing"; Specificity already carries the pertinence rule).
+
+- 2026-11-22 — Clock line and granular Foundry (owner directive): every message opens with 24-hour time and the date as mm.dd.yy; place and move tokens as soon as the mechanic requires it, every turn in combat; follow the written adventure and maximize Foundry at every junction. Filed: `ttrpg-narrator.md` (clock line), `ttrpg-foundry-bridge.md` (tokens move), `ttrpg-campaign-tools.md` (published path).
+
+- 2026-11-22 — Mechanics generalized (owner directive): success and failure sit on a sliding scale; doubles stay amplified as the system's normal rule; the architecture must work agnostic of any one system. Filed: `ttrpg-campaign-tools.md` (Table & Mechanics preamble and roll grading).
+
+- 2026-11-27 — Fiction-only revelation (owner correction): never explain outside the fiction; a check reveals something as dialogue, action, an object, a discrepancy, or setting that only makes sense if the fact is true; characters leak logistics, not speeches. Filed: `ttrpg-voice-directive.md` (What no line may do; Revelation).
+
+- 2026-12-03 — Transfer pass (owner directive): all non-adventure doctrine from the Extremophilia profile moved into the tracked AI GM repo; Delta Green specifics remain as the current system's implementation, and adventure material stays in `campaigns/extremophilia`. The dialogue kit stays a distinct skill (`ttrpg-dialogue-craft.md`), not folded into the general voice directive. Filed: `ttrpg-dialogue-craft.md`, `ttrpg-voice-directive.md`, `ttrpg-narrator.md`, `ttrpg-campaign-tools.md`, `ttrpg-prohibitions.md`, `ttrpg-foundry-bridge.md`.

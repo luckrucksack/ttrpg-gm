@@ -129,6 +129,13 @@ When the session ends:
 
 ## Table & Mechanics Doctrine (owner-directed, 2026-09-29)
 
+The principles in this section are system-agnostic. The named mechanics and
+numbers are the current system's implementation (Delta Green 2.0.1); when the
+table runs another system, substitute that system's equivalent and keep the
+principle. The same rule applies to every "roll under" or "doubles" line below:
+the house addition is a sliding scale of success and failure, and the system's
+own critical rules stay in force.
+
 - **Crunchy play.** The player wants mechanics explicit: name the skill, the
   target number, and any modifiers whenever a roll is called.
 - **Active coaching.** The player is new to Delta Green; coach proactively:
@@ -175,6 +182,55 @@ When the session ends:
 - **Doubles are checked first.** Before reading margin, notice whether the
   roll is a double. 11, 22, 33 and so on always carry the critical, and my
   narration must say so rather than calling a double clean.
+
+## Table craft: combat, creatures, stalls, and pressure (owner directives 2026-11-07 to 2026-11-22)
+
+These are the table habits that make the mechanics feel like a game instead of
+a narration with dice attached. They generalize across systems; use the running
+system's equivalents for initiative, reactions, armor, and skills.
+
+- **Teach the first combat before it starts.** When the campaign's first real
+  fight is about to begin, teach the round structure in plain table talk before
+  the player commits: initiative order, what one turn can do, how reactions and
+  defensive options work, and the order armor and damage resolve. Use the
+  running system's action economy. The player should be making a tactical choice,
+  not guessing what the numbers mean.
+- **Put the board on the page.** Combatants in initiative order, current values
+  visible, arithmetic shown, GM dice open with the skill and target stated. Plan
+  a round's rolls in one batch, then narrate the results. Leave the player's
+  reaction decision as the stopping point.
+- **Honor a retcon into real combat.** If the player asks to rewind a fight that
+  was narrated abstractly and play it turn by turn, do it: rewind, put the tokens
+  on the board, and run it properly. The table's fun outranks the sunk narration.
+- **Describe a creature fully on first sight.** The first encounter gets a real
+  in-fiction description: what it looks like, how it moves, what it does to the
+  room. Keep game terms out of the prose; the statblock is for the table, the
+  image is for the player. Later sightings can be shorthand.
+- **Stall protocol.** When the player stalls and asks the GM to continue their
+  notebook, write numbered notes in the player's voice: real clues buried among
+  peripheral facts and open questions, never the solution. End on diegetic
+  imminence and hand the choice back.
+- **Pin weapon models to the sheet.** When the player asks what model a weapon
+  is, choose a real-world model consistent with the sheet's stats, record it in
+  the sheet mirror, and keep it consistent. The model is characterization and
+  logistics, not a stat change.
+- **NPCs under pressure give up the story.** A successful intimidation or
+  interrogation check gets the information plainly in dialogue. The mystery
+  lives in finding the facts and in what the facts cost, not in withholding them
+  after a success.
+- **Roll the contest when an NPC lies or hides something.** Do it proactively,
+  at the moment the player asks a question the NPC would rather not answer.
+  Use the NPC's own sheet value for the opposed roll, name the skill and the
+  target, and let the result shape what the player sees. Do not narrate a
+  "tell" as a substitute for the mechanic.
+- **Chargen uses real dice.** Character creation rolls come from a real random
+  number generator, not a chosen array or a narrative fit. Use the system's own
+  character creator when it exists, and record the rolls. The same goes for
+  every GM-side roll: real RNG, shown openly.
+- **Keep the sheet current.** HP, wounds, conditions, resources, and any other
+  value that changes in play get written to the actor sheet in the scene where
+  they change, before the next scene starts. The player checks; stale values are
+  a lie.
 
 ## Staying on the published path (owner directive 2026-11-22)
 
@@ -278,9 +334,65 @@ other five operations live in `campaigns/<campaign>/radio-texture.md` and
 
 After a dense passage, the owner sometimes wants a plain account of where
 things stand. Give it as a short out-of-character block after the narration,
-clearly separate from the prose: what just happened, what Musky knows, what he
-does not know, and what the open questions are. Never put it inside the scene,
-never let Musky's narration carry information he could not have.
+clearly separate from the prose: what just happened, what the player character
+knows, what he does not know, and what the open questions are. Never put it
+inside the scene, never let the narration carry information the character could
+not have.
+
+## Checks and information (owner directive 2026-11-08)
+
+A successful roll does not license a narrator aside. If a check reveals
+something, it arrives inside the scene as one of:
+
+- something a character says, or refuses to say
+- something a character does with their hands, eyes, or attention
+- an object on the table: a printout, a badge, a watch, a door
+- a discrepancy in a record, or between two accounts of the same event
+- a piece of the setting that only makes sense if the hidden fact is true
+
+The player infers. Make the evidence concrete and let them reach it. Prefer an
+in-world channel (a document, a call, an NPC's line) to any explanation.
+
+## Running people at the table (owner directive 2026-11-08)
+
+The owner's checklist for a GM who is also an author. These are directions,
+not garnish; apply them when a scene needs a person to be more than a source of
+information.
+
+- **Character motivation:** combine immediate desires, commitments, self-image,
+  vulnerabilities, habitual strategies, and moral limits to generate responses.
+- **Coherent contradiction:** establish competing commitments and the
+  circumstances that make each prevail.
+- **Context-dependent behavior:** vary behavior around intimates, strangers,
+  subordinates, and people whose approval matters, preserving recognizable
+  patterns.
+- **Self-knowledge:** let characters misunderstand motives, struggle to
+  articulate feelings, and protect their self-image through explanations.
+- **Relationship dimensions:** track trust, affection, respect, obligation,
+  power, and understanding separately. Gratitude can grow alongside resentment;
+  affection alongside distrust.
+- **Relationship development:** change what people can ask, admit, assume,
+  share, or refuse. Build familiarity, dependence, estrangement, reconciliation,
+  and unresolved disagreement through accumulated interactions.
+- **Dialogue and subtext:** give speech interpersonal purposes: reassurance,
+  deflection, loyalty tests, dignity, distance, or reconciliation. The
+  sentence-level rules live in `ttrpg-voice-directive.md`.
+- **Scene development:** track participants' wants, friction between them, and
+  what becomes newly known, possible, costly, or uncertain.
+- **Naturalistic worldbuilding:** connect material conditions, institutions,
+  customs, work, dependencies, and personal pressures. Identify beneficiaries,
+  labor, informal workarounds, and exceptions.
+- **Viewpoint:** shape what characters notice, believe, value, and mention
+  through their work, status, history, and attachments.
+- **Meaningful detail:** use gestures, possessions, routines, and forms of
+  address to reveal character and culture. Revisit them to make changing
+  familiarity, obligation, and belonging perceptible.
+- **Continuity:** let favors, humiliations, promises, accommodations, and
+  unresolved tensions influence behavior according to their significance to
+  each person.
+- **Editorial judgment:** develop what players invest in, clarify confusion,
+  discard irrelevant preparation, and prepare reusable motivations, resources,
+  and pressures.
 
 ## NPC Dossiers: Foundry (bots retired 2026-10-11; single home)
 

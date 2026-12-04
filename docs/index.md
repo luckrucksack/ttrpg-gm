@@ -31,7 +31,10 @@ the Pre-Game Protocol. The offscreen world engine is built (`worldengine/`,
 - `pipeline/ingest.py` — PDF to MarkItDown to LLM extraction to Foundry JSON
 - `bridge/` — MCP server setup for Foundry and Hermes communication
 - `bot/skills/` — the AI GM doctrine set: core (`ttrpg-ai-gm.md`), prep,
-  narrator, prohibitions, campaign tools, foundry bridge
+  voice directive, dialogue craft, narrator, prohibitions, campaign tools,
+  foundry bridge
+- [Foundry operations](foundry-operations.md) — the deep reference behind the
+  bridge skill: diagnosis, patches, provisioning, session orientation
 - NPC dossiers — GM-only journals in the Foundry world, single home, no repo
   copy
 - `docs/` — MkDocs site, auto-published to GitHub Pages

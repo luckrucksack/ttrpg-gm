@@ -3,6 +3,28 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-03 — Doctrine transfer: the repo becomes the single home.**
+The non-adventure doctrine that had accumulated in the Extremophilia profile
+was moved into the tracked doctrine set. `ttrpg-dialogue-craft.md` is new: the
+author toolkit, show-don't-tell conversions, voice cards, the 8/10 test, and
+the speech failures to interrupt, kept as a distinct skill rather than folded
+into the general voice directive. `ttrpg-voice-directive.md` gained the
+sentence-level additions (scene-ending lines, the "should not exist" ban, the
+"do not perform good writing" correction, detail over beauty) and now points
+to the dialogue skill for the craft toolkit. `ttrpg-narrator.md` gained
+quotation marks, "you", the sensory-pertinence rule, the elapsed-time rule,
+and the structure-versus-sentence split. `ttrpg-campaign-tools.md` gained the
+system-agnostic mechanics preamble, table craft (combat, creatures, stalls,
+pressure), checks-and-information channels, and the running-people checklist.
+`ttrpg-prohibitions.md` gained item 17. `ttrpg-foundry-bridge.md` gained the
+eight GM operations rules, the six-step workflow, and the pitfalls that cost
+time. Deep Foundry reference lives in `docs/foundry-operations/`; the CLI
+helpers moved to `bridge/`; the owner's dialogue prompt corpus is preserved at
+`docs/owner-directives-voice.md`. All eight skills parse as YAML and load by
+name. The Extremophilia profile keeps its campaign material and its dossier
+journal IDs; the three generic skill copies were retired to
+`backups/extremophilia-retired-skills-2026-12-03/`.
+
 **2026-11-17 — Offscreen world engine, v1: the pinned build, started.**
 The 2026-10-25 trigger had gone nine days past due with nothing built, so the
 prototype was built. `worldengine/` (stdlib Python, `python3 -m worldengine`)
