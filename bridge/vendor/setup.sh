@@ -50,10 +50,12 @@ def swap(text, old, new, label):
     assert n == 1, "expected 1 match for %s, found %d — upstream code changed; re-derive the patch" % (label, n)
     return text.replace(old, new)
 
-# 1. the limit becomes an env knob (default 500 = upstream behavior)
+# 1. no cap by default; FOUNDRY_JOURNAL_TEXT_LIMIT may still set one, 0 or
+#    invalid means no cap
 src = swap(src,
     "            const content = p.text?.content\n",
-    "            const limit = Number.parseInt(process.env.FOUNDRY_JOURNAL_TEXT_LIMIT ?? '', 10) || 500;\n"
+    "            const _n = Number.parseInt(process.env.FOUNDRY_JOURNAL_TEXT_LIMIT ?? '', 10);\n"
+    "            const limit = Number.isFinite(_n) && _n > 0 ? _n : Infinity;\n"
     "            const content = p.text?.content\n",
     "limit const")
 
@@ -87,7 +89,7 @@ start = txt.find("Page bodies are HTML-stripped")
 end = txt.find("so long pages come back partial.", start)
 assert start != -1 and end != -1, "tool description not found — upstream wording changed; re-derive the patch"
 end += len("so long pages come back partial.")
-txt = txt[:start] + "Page bodies are rendered to plain text (bullets preserved) and each is truncated to its first FOUNDRY_JOURNAL_TEXT_LIMIT characters (default 500)." + txt[end:]
+txt = txt[:start] + "Page bodies are rendered to plain text (bullets preserved), in full, with no length cap. FOUNDRY_JOURNAL_TEXT_LIMIT may impose a cap if the operator sets one." + txt[end:]
 open(tdesc, "w").write(txt)
 
 # 5. journal-mutations.js — add a delete handler (upstream ships create only)

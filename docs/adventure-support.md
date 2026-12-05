@@ -31,8 +31,9 @@ qualify. Image-only modules, or modules that only bundle art and a PDF, do not.
 ## How the GM reads a module
 
 1. **Bridge first.** `search_journals` and `get_journal` read the text through
-   the Foundry MCP connection. The journal text limit must be raised
-   (`FOUNDRY_JOURNAL_TEXT_LIMIT=20000`), or pages truncate at 500 characters.
+   the Foundry MCP connection. The vendored bridge returns each page in full;
+   there is no default cap. A cap exists only if `FOUNDRY_JOURNAL_TEXT_LIMIT`
+   is set by the operator.
 2. **The pack second.** When the bridge cannot reach a document, the GM reads
    the compendium LevelDB directly with Foundry's bundled `classic-level`. This
    is the path the doctrine describes for module text and embedded items.

@@ -7,8 +7,10 @@
 #   2. installs the doctrine skills and the three runtime skills
 #   3. points the profile at your model
 #   4. writes the Foundry bridge settings and the secrets it needs
-#   5. seeds a campaign folder from templates/campaign
-#   6. runs scripts/doctor.sh
+#   5. runs scripts/doctor.sh
+#
+# It does not create a campaign. Run scripts/new-campaign.sh NAME when you have
+# an adventure to run.
 #
 # It never installs Foundry, never buys modules, and never writes your API key
 # to the repository. Secrets go to the profile .env only.
@@ -19,7 +21,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROFILE="${PROFILE:-ttrpg}"
 FOUNDRY_URL="${FOUNDRY_URL:-http://localhost:30000}"
 FOUNDRY_USERNAME="${FOUNDRY_USERNAME:-mcp-api}"
-CAMPAIGN="${CAMPAIGN:-my-campaign}"
+CAMPAIGN="${CAMPAIGN:--}"
 MODEL="${MODEL:-deepseek/deepseek-v4.1-flash}"
 PROVIDER="${PROVIDER:-openrouter}"
 SKIP_MODEL=0
@@ -34,7 +36,7 @@ Usage: scripts/install.sh [options]
   --profile NAME        Hermes profile to create or repair (default: ttrpg)
   --foundry-url URL     Foundry address (default: http://localhost:30000)
   --foundry-user NAME   Foundry user for the bridge (default: mcp-api)
-  --campaign NAME       campaign folder under campaigns/ (default: my-campaign)
+  --campaign NAME       verify an existing campaign folder (default: none)
   --model SLUG          model slug for the profile (default: deepseek/deepseek-v4.1-flash)
   --provider NAME       model provider (default: openrouter)
   --skip-model          leave the profile's model alone
@@ -127,7 +129,12 @@ ensure_kv() {
     echo "  $key written"
   fi
 }
-ensure_kv FOUNDRY_JOURNAL_TEXT_LIMIT 20000
+
+# no journal cap: drop any inherited or old cap so pages come back whole
+if grep -q '^FOUNDRY_JOURNAL_TEXT_LIMIT=' "$ENV_PATH"; then
+  grep -v '^FOUNDRY_JOURNAL_TEXT_LIMIT=' "$ENV_PATH" > "$ENV_PATH.tmp" && mv "$ENV_PATH.tmp" "$ENV_PATH"
+  echo "  removed FOUNDRY_JOURNAL_TEXT_LIMIT (pages are uncapped)"
+fi
 
 if ! grep -q '^MCP_FOUNDRY_PASSWORD=.\+' "$ENV_PATH"; then
   if [ -n "${MCP_FOUNDRY_PASSWORD:-}" ]; then
@@ -173,25 +180,26 @@ hermes -p "$PROFILE" config set mcp_servers.foundry.env.FOUNDRY_URL "$FOUNDRY_UR
 hermes -p "$PROFILE" config set mcp_servers.foundry.env.FOUNDRY_USERNAME "$FOUNDRY_USERNAME" >/dev/null
 hermes -p "$PROFILE" config set mcp_servers.foundry.env.FOUNDRY_PASSWORD '${env:MCP_FOUNDRY_PASSWORD}' >/dev/null
 hermes -p "$PROFILE" config set mcp_servers.foundry.env.FOUNDRY_WRITE_ENABLED true >/dev/null
-hermes -p "$PROFILE" config set mcp_servers.foundry.env.FOUNDRY_JOURNAL_TEXT_LIMIT 20000 >/dev/null
 echo "bridge configured: $NODE_BIN $BRIDGE_JS"
 
-step "Campaign: $CAMPAIGN"
-DEST="$REPO/campaigns/$CAMPAIGN"
-if [ -d "$DEST" ]; then
-  echo "campaign folder already exists: $DEST"
+step "Campaign"
+if [ "$CAMPAIGN" = "-" ]; then
+  echo "no campaign requested; nothing seeded (scripts/new-campaign.sh NAME when you have one)"
+elif [ -d "$REPO/campaigns/$CAMPAIGN" ]; then
+  echo "campaign folder exists: campaigns/$CAMPAIGN"
 else
-  mkdir -p "$DEST"
-  for f in "$REPO"/templates/campaign/*; do
-    name="$(basename "$f")"
-    sed "s/{{CAMPAIGN}}/$CAMPAIGN/g" "$f" > "$DEST/$name"
-  done
-  echo "campaign seeded: $DEST"
+  echo "campaign '$CAMPAIGN' does not exist; not seeding it"
+  echo "start one when you have an adventure: scripts/new-campaign.sh $CAMPAIGN"
+  CAMPAIGN="-"
 fi
 
 if [ "$SKIP_DOCTOR" -eq 0 ]; then
   step "Health check"
-  bash "$REPO/scripts/doctor.sh" --profile "$PROFILE" --foundry-url "$FOUNDRY_URL" --campaign "$CAMPAIGN"
+  if [ "$CAMPAIGN" = "-" ]; then
+    bash "$REPO/scripts/doctor.sh" --profile "$PROFILE" --foundry-url "$FOUNDRY_URL"
+  else
+    bash "$REPO/scripts/doctor.sh" --profile "$PROFILE" --foundry-url "$FOUNDRY_URL" --campaign "$CAMPAIGN"
+  fi
 fi
 
 cat <<EOF
@@ -199,6 +207,7 @@ cat <<EOF
 Next steps:
   1. In Foundry, make a user named '$FOUNDRY_USERNAME' with the Assistant GM role.
   2. Install your adventure module in Foundry (Setup, Add-on Modules).
-  3. Start the profile:  hermes -p $PROFILE
-  4. Read the module end to end before the first scene.
+  3. When you have an adventure: scripts/new-campaign.sh NAME
+  4. Start the profile:  hermes -p $PROFILE
+  5. Read the module end to end before the first scene.
 EOF

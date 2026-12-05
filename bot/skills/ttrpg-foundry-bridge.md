@@ -320,8 +320,8 @@ a note in the campaign folder so the next session keeps it consistent.
   nothing.
 - **Check what a read tool actually returns for your content shape before
   designing content around it.** Upstream `get_journal` hard-codes a 500-char
-  page cap. The vendored build raises it via `FOUNDRY_JOURNAL_TEXT_LIMIT`
-  (20000 in this setup). On a stock server, long pages truncate mid-sentence;
+  page cap. The vendored build returns pages in full; the env var is only an
+  optional operator cap. On a stock server, long pages truncate mid-sentence;
   author under ~450 chars per page, or read full text from a copy of the world
   data with `bridge/read-journals.py`.
 - **The printed module is the only authority for module canon; secondary

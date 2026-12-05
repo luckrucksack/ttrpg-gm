@@ -77,11 +77,6 @@ if [ -f "$ENV_PATH" ] && grep -q '^MCP_FOUNDRY_PASSWORD=.\+' "$ENV_PATH"; then
 else
   fail "MCP_FOUNDRY_PASSWORD missing in $ENV_PATH"
 fi
-if [ -f "$ENV_PATH" ] && grep -q '^FOUNDRY_JOURNAL_TEXT_LIMIT=.\+' "$ENV_PATH"; then
-  pass "FOUNDRY_JOURNAL_TEXT_LIMIT present"
-else
-  fail "FOUNDRY_JOURNAL_TEXT_LIMIT missing in $ENV_PATH"
-fi
 
 # --- MCP config ---------------------------------------------------------------
 if hermes -p "$PROFILE" config get mcp_servers.foundry.command >/dev/null 2>&1; then

@@ -3,6 +3,19 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-05 — Plug-and-play installer.**
+Added `scripts/install.sh`, `scripts/doctor.sh`, `scripts/new-campaign.sh`,
+`templates/campaign/`, `docs/quickstart.md`, and `docs/adventure-support.md`.
+The installer creates the profile, registers eleven skills, sets the model,
+configures the Foundry bridge, and runs the health check. It creates no campaign;
+`new-campaign.sh NAME` scaffolds one when an adventure exists. Journal pages are
+returned in full: the vendored bridge patch now defaults to no cap, with
+`FOUNDRY_JOURNAL_TEXT_LIMIT` left as an optional operator cap. The three runtime
+skills were vendored into `bot/skills/packages/` so the installer can register
+them. Verified end to end on a throwaway profile: eleven skills, model set, MCP
+configured, bridge live with 34 tools, doctor PASSED; a 6,388-character journal
+page came back whole; test profile and campaign deleted afterwards.
+
 **2026-12-03 — Doctrine transfer: the repo becomes the single home.**
 The non-adventure doctrine that had accumulated in the Extremophilia profile
 was moved into the tracked doctrine set. `ttrpg-dialogue-craft.md` is new: the
@@ -49,14 +62,6 @@ New "Campaign Timeline Index" section in `bot/skills/ttrpg-campaign-tools.md`
 Foundry journals via bridge), no backfill for finished campaigns; Session
 Conclusion now appends the timeline block (step 3). Graphiti stays parked
 per the temporal-facts evaluation; revisit only if the cheap path fails.
-
-**2026-12-05 — Plug-and-play installer.**
-Added `scripts/install.sh` and `scripts/doctor.sh`, `templates/campaign/`, and
-`docs/quickstart.md` + `docs/adventure-support.md`. Vendored the three runtime
-skills into `bot/skills/packages/` so the installer can register them. Verified
-end to end on a throwaway profile: eleven skills registered, model set, MCP
-configured, bridge live with 34 tools, campaign seeded, doctor PASSED. Test
-profile and campaign deleted afterwards.
 
 **2026-11-03 — Extremophilia bot profile.**
 Cloned the `ttrpg` profile into `extremophilia` (config, .env, SOUL, skills,

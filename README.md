@@ -23,19 +23,21 @@ Hermes Agent bot as the GM.
 ```bash
 git clone https://github.com/luckrucksack/ttrpg-gm.git
 cd ttrpg-gm
-scripts/install.sh --profile ttrpg --campaign my-campaign
+scripts/install.sh --profile ttrpg
 ```
 
 The installer creates the Hermes profile, installs the doctrine skills, points
-the profile at your model, configures the Foundry bridge, seeds a campaign
-folder, and runs a health check. It is safe to run again.
+the profile at your model, configures the Foundry bridge, and runs a health
+check. It is safe to run again. It does not create a campaign; that waits until
+you have an adventure, with `scripts/new-campaign.sh NAME`.
 
 Then:
 
 1. In Foundry, create a user named `mcp-api` with the Assistant GM role.
 2. Install your adventure module in Foundry (Setup, Add-on Modules).
-3. Start the GM: `hermes -p ttrpg`.
-4. Read the module end to end before the first scene.
+3. When you are ready to run it: `scripts/new-campaign.sh my-campaign`.
+4. Start the GM: `hermes -p ttrpg`.
+5. Read the module end to end before the first scene.
 
 Full instructions, including the non-interactive form and troubleshooting:
 `docs/quickstart.md`.

@@ -17,7 +17,7 @@ Foundry. About fifteen minutes, most of it waiting on installs.
 ```bash
 git clone https://github.com/luckrucksack/ttrpg-gm.git
 cd ttrpg-gm
-scripts/install.sh --profile ttrpg --campaign my-campaign
+scripts/install.sh --profile ttrpg
 ```
 
 What it asks for:
@@ -32,8 +32,10 @@ What it does:
 2. Installs eleven skills: eight doctrine files plus three runtime skills.
 3. Sets the profile's model and provider.
 4. Writes the bridge settings and the journal text limit.
-5. Seeds `campaigns/my-campaign/` from `templates/campaign/`.
-6. Runs `scripts/doctor.sh` and prints the result.
+5. Runs `scripts/doctor.sh` and prints the result.
+
+It does not create a campaign. That happens in step 4, once you have an
+adventure.
 
 Useful options: `--foundry-url`, `--foundry-user`, `--model`, `--provider`,
 `--skip-model`, `--skip-bridge-build`, `--skip-doctor`, `--non-interactive`.
@@ -59,7 +61,18 @@ change settings.
 4. Confirm the module added a journal with readable pages. That journal is what
    the GM reads. See `docs/adventure-support.md`.
 
-## Step 4: start the GM
+## Step 4: scaffold the campaign
+
+When you have an adventure in hand:
+
+```bash
+scripts/new-campaign.sh my-campaign
+```
+
+This copies `templates/campaign/` into `campaigns/my-campaign/` and nothing else.
+Fill it in before the first scene.
+
+## Step 5: start the GM
 
 ```bash
 hermes -p ttrpg
@@ -73,7 +86,7 @@ First message to send:
 The GM should read the doctrine, inspect the module, and ask for the missing
 prep rather than inventing it.
 
-## Step 5: verify
+## Step 6: verify
 
 ```bash
 scripts/doctor.sh --profile ttrpg --campaign my-campaign
@@ -88,9 +101,9 @@ Every line should say PASS. The two that matter most are the bridge check
 the password is wrong, or Foundry is not running. Check the user first, then
 rerun `bash bridge/check.sh`.
 
-**Foundry responds, but the GM cannot read journals.** Journals are truncated
-to 500 characters unless `FOUNDRY_JOURNAL_TEXT_LIMIT` is set. The installer
-sets it to 20000. Confirm it is in the profile `.env`.
+**The GM sees a truncated journal page.** The bridge returns pages in full by
+default. A cap only exists if someone set `FOUNDRY_JOURNAL_TEXT_LIMIT`; remove
+it from the profile `.env` and restart the gateway.
 
 **The GM answers like a generic assistant.** The doctrine skills did not load.
 Check `hermes -p ttrpg skills list` for `ttrpg-*` entries and re-run

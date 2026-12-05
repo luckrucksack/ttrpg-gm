@@ -14,7 +14,7 @@ Usage:
 Env overrides: HERMES_PROFILE_ENV (profile .env holding MCP_FOUNDRY_PASSWORD),
 MCP_CMD (full server command, shlex-split), MCP_PACKAGE (npm fallback),
 FOUNDRY_URL, FOUNDRY_USERNAME, BRIDGE_CWD (default ~/ttrpg_gm/bridge),
-FOUNDRY_JOURNAL_TEXT_LIMIT (page text budget; default 20000).
+FOUNDRY_JOURNAL_TEXT_LIMIT (optional page text cap; unset means no cap).
 
 By default it runs the VENDORED PATCHED build at
 ~/ttrpg_gm/bridge/vendor/foundryvtt-mcp (built by bridge/vendor/setup.sh) when
@@ -46,7 +46,7 @@ elif os.path.exists(VENDORED):
 else:
     CMD = ["npx", "-y", os.environ.get("MCP_PACKAGE", "foundryvtt-mcp@1.5.2")]
 # full page text by default (the patch reads this; stock builds ignore it)
-JOURNAL_LIMIT = os.environ.get("FOUNDRY_JOURNAL_TEXT_LIMIT", "20000")
+JOURNAL_LIMIT = os.environ.get("FOUNDRY_JOURNAL_TEXT_LIMIT", "")
 
 
 def password() -> str:
@@ -65,7 +65,7 @@ class Bridge:
             "FOUNDRY_USERNAME": os.environ.get("FOUNDRY_USERNAME", "mcp-api"),
             "FOUNDRY_PASSWORD": password(),
             "FOUNDRY_WRITE_ENABLED": "true",
-            "FOUNDRY_JOURNAL_TEXT_LIMIT": JOURNAL_LIMIT,
+            **({"FOUNDRY_JOURNAL_TEXT_LIMIT": JOURNAL_LIMIT} if JOURNAL_LIMIT else {}),
         })
         self.errlog = tempfile.NamedTemporaryFile("w+", prefix="foundry-call-", suffix=".log", delete=False)
         self.p = subprocess.Popen(CMD, stdin=subprocess.PIPE,
