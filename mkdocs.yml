@@ -5,6 +5,8 @@ repo_url: https://github.com/luckrucksack/ttrpg-gm
 
 nav:
   - Home: index.md
+  - Quick Start: quickstart.md
+  - Adventure Support: adventure-support.md
   - Architecture:
     - Current (2026-09-29): ttrpg-gm-architecture-2026-09-29.md
     - Offscreen World Engine: architecture/offscreen-world-engine.md

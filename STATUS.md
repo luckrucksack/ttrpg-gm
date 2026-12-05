@@ -69,6 +69,7 @@ offscreen world engine is built; the next test is running it in play.
 
 - Migration plan (Bmax mini PC): `docs/migration-mini-pc-2026-11-18.md`
 - Plug-and-play gap analysis: `docs/plug-and-play-2026-12-05.md`
+- Install and verify: `scripts/install.sh`, `scripts/doctor.sh`; guide in `docs/quickstart.md`
 - Future work with triggers: `docs/FUTURE.md`
 - History: `CHANGELOG.md`
 - Reading order and gaps: `docs/REPO-MAP.md`

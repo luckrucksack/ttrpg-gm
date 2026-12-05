@@ -50,6 +50,14 @@ Foundry journals via bridge), no backfill for finished campaigns; Session
 Conclusion now appends the timeline block (step 3). Graphiti stays parked
 per the temporal-facts evaluation; revisit only if the cheap path fails.
 
+**2026-12-05 — Plug-and-play installer.**
+Added `scripts/install.sh` and `scripts/doctor.sh`, `templates/campaign/`, and
+`docs/quickstart.md` + `docs/adventure-support.md`. Vendored the three runtime
+skills into `bot/skills/packages/` so the installer can register them. Verified
+end to end on a throwaway profile: eleven skills registered, model set, MCP
+configured, bridge live with 34 tools, campaign seeded, doctor PASSED. Test
+profile and campaign deleted afterwards.
+
 **2026-11-03 — Extremophilia bot profile.**
 Cloned the `ttrpg` profile into `extremophilia` (config, .env, SOUL, skills,
 plugins; messaging channels excluded). Verified: loads the six doctrine files

@@ -1,0 +1,16 @@
+# {{CAMPAIGN}} — declared scenario. Fill from the printed module.
+id: {{CAMPAIGN}}
+title: "{{CAMPAIGN}}"
+system: agnostic
+nodes:
+  - id: start
+    title: The opening scene
+    entry: true
+    summary: What the players see first.
+    printed: Introduction
+    yields: [briefed]
+clues: []
+conclusions: []
+ticks: []
+actors: []
+improv: []

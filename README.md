@@ -1,47 +1,63 @@
 # TTRPG Game Master — AI-Powered Published Adventure Runner
 
-An open-source AI Game Master system that runs published TTRPG adventures
-in Foundry VTT with a Hermes Agent Bot as the GM.
+An AI Game Master that runs published TTRPG adventures in Foundry VTT with a
+Hermes Agent bot as the GM.
 
-**What it does:**
-- Import a published adventure (buy the VTT module, or convert a PDF)
-- Talk to a GM Bot that narrates, runs combat, voices NPCs
-- Self-hosted core (Foundry, Hermes, memory); model calls through the
-  DeepSeek API (~$0.20–0.60 per active session hour — see the
-  token-reduction playbook)
+**What it does**
 
-**Architecture:**
-- **GM Bot** — Hermes agent profile (deepseek-flash) with skill + doctrine files
-- **Foundry VTT** — game mechanics, maps, actors, combat engine
-- **NPC dossiers** — each significant NPC's sheet lives in Foundry as a GM-only journal the GM reads on demand; single home, no repo copy
-- **Pipeline** — PDF → MarkItDown → LLM → Foundry JSON import (secondary path)
-- **Bridge** — MCP server (laurigates/foundryvtt-mcp, MIT) connects bot to Foundry
-- **Memory** — TencentDB Agent Memory for campaign persistence
+- You own the Foundry module; the GM reads it, preps it, and runs it.
+- It narrates, voices NPCs, tracks the clock, and advances an offscreen world.
+- It plays crunchy: real rolls, real sheets, real consequences.
+- It is system-agnostic in doctrine, tuned and tested first on Delta Green.
 
-## Quick Start
+**What you need**
+
+- Hermes Agent, installed and working
+- Foundry VTT with a world and a game system
+- Node 18 or newer
+- A model provider key (OpenRouter by default)
+- A published adventure you own, ideally with a Foundry module
+
+## Quick start
 
 ```bash
-# 1. Install Foundry MCP server
-npx -y foundryvtt-mcp
-
-# 2. Convert a PDF adventure
-python -m pipeline.ingest path/to/adventure.pdf
-
-# 3. Generate the Foundry import plan (executed by the GM Bot via MCP)
-python -m pipeline.import_foundry plan pipeline/output/<name>/
-
-# 4. Start playing via the GM Bot
-hermes -p ttrpg
+git clone https://github.com/luckrucksack/ttrpg-gm.git
+cd ttrpg-gm
+scripts/install.sh --profile ttrpg --campaign my-campaign
 ```
 
-## Repository Layout
+The installer creates the Hermes profile, installs the doctrine skills, points
+the profile at your model, configures the Foundry bridge, seeds a campaign
+folder, and runs a health check. It is safe to run again.
 
-```
-pipeline/       PDF adventure ingestion (MarkItDown + LLM)
-bridge/         Foundry MCP connection setup
-bot/            GM Bot config + skills (the AI GM doctrine set; see bot/README.md)
-docs/           Architecture docs + MkDocs site (auto-published)
-```
+Then:
+
+1. In Foundry, create a user named `mcp-api` with the Assistant GM role.
+2. Install your adventure module in Foundry (Setup, Add-on Modules).
+3. Start the GM: `hermes -p ttrpg`.
+4. Read the module end to end before the first scene.
+
+Full instructions, including the non-interactive form and troubleshooting:
+`docs/quickstart.md`.
+
+## What the installer does not do
+
+It does not install Foundry, buy or install modules, or copy licensed text into
+the repository. Campaign data lives under `campaigns/`, which is gitignored.
+
+## Repository layout
+
+- `pipeline/` — PDF adventure ingestion (MarkItDown and an LLM), the fallback
+  when a module has no readable Foundry text.
+- `bridge/` — the pinned, patched Foundry MCP bridge and its health check.
+- `bot/skills/` — the AI GM doctrine set, plus `packages/` with the runtime
+  skills the installer registers.
+- `playkit/` — the system-agnostic published-adventure runtime.
+- `worldengine/` — the offscreen timeline engine.
+- `scripts/` — `install.sh`, `doctor.sh`, `setup.sh`.
+- `templates/campaign/` — the campaign scaffold every campaign starts from.
+- `campaigns/` — private campaign data. Never committed.
+- `docs/` — architecture, operations, research, and the MkDocs site.
 
 ## License
 
