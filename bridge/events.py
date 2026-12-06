@@ -25,6 +25,7 @@ import hmac
 import json
 import os
 import re
+import subprocess
 import sys
 import threading
 import time
@@ -242,6 +243,28 @@ def read(limit: int, since: int, kind: str | None) -> int:
     return 0
 
 
+def token_cmd(clip: bool) -> int:
+    """Hand the module's shared token to the user without printing it.
+
+    The token is a secret; a terminal transcript is the wrong place for it. With
+    --clipboard it goes straight to the pasteboard, which is one paste into the
+    module's "Shared token" setting.
+    """
+    token = load_token()
+    if not token:
+        print(f"{TOKEN_KEY} is not set in {ENV_FILE}", file=sys.stderr)
+        return 2
+    if clip:
+        subprocess.run(["pbcopy"], input=token.encode(), check=True)
+        print(
+            f"copied {TOKEN_KEY} to the clipboard ({len(token)} chars) — "
+            "paste it into the module's Shared token setting"
+        )
+        return 0
+    print(f"{TOKEN_KEY} is set ({len(token)} chars). Pass --clipboard to copy it for the module setting.")
+    return 0
+
+
 def stats() -> int:
     rows = iter_events()
     by_type: dict[str, int] = {}
@@ -264,11 +287,15 @@ def main() -> int:
     rp.add_argument("--since", type=int, default=0)
     rp.add_argument("--type", default=None)
     sub.add_parser("stats")
+    tp = sub.add_parser("token", help="where the module's shared token lives")
+    tp.add_argument("--clipboard", action="store_true", help="copy it to the pasteboard instead of printing")
     args = ap.parse_args()
     if args.cmd == "read":
         return read(args.limit, args.since, args.type)
     if args.cmd == "stats":
         return stats()
+    if args.cmd == "token":
+        return token_cmd(args.clipboard)
     return serve(getattr(args, "port", DEFAULT_PORT))
 
 

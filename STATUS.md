@@ -1,9 +1,11 @@
 # STATUS
 
-**Current as of 2026-12-05.** The Convergence campaign is complete. The AI GM
+**Current as of 2026-12-06.** The Convergence campaign is complete. The AI GM
 doctrine set includes the Pre-Game Protocol (`bot/skills/ttrpg-prep.md`) and
 the consolidated voice directive (`bot/skills/ttrpg-voice-directive.md`). The
-offscreen world engine is built; the next test is running it in play.
+offscreen world engine is built and exercised end to end; the next test is
+running it in play. Actor reads are system-agnostic; a player-action feed exists
+and is off until the module is enabled in the world.
 
 ## Where things stand
 

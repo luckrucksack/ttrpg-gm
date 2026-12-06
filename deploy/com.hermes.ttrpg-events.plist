@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Receiver for player actions from the Foundry module (bridge/ttrpg-gm-bridge).
+	     Independent of Foundry: it is an HTTP sink, so it runs whether or not a
+	     world is open, and it never reads or writes game state.
+	     Token: TTRPG_EVENTS_TOKEN in ~/.hermes/profiles/ttrpg/.env, read by the
+	     script itself; no secret in this file. -->
+	<key>Label</key>
+	<string>com.hermes.ttrpg-events</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/local/bin/python3</string>
+		<string>/Users/chriscoon/ttrpg_gm/bridge/events.py</string>
+		<string>serve</string>
+		<string>--port</string>
+		<string>8765</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/Users/chriscoon/ttrpg_gm</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>10</integer>
+	<key>StandardOutPath</key>
+	<string>/Users/chriscoon/.hermes/logs/ttrpg-events.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/chriscoon/.hermes/logs/ttrpg-events.error.log</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PYTHONUNBUFFERED</key>
+		<string>1</string>
+	</dict>
+</dict>
+</plist>

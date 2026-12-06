@@ -65,21 +65,36 @@ queue survives a page reload.
          "$HOME/Library/Application Support/FoundryVTT/Data/modules/ttrpg-gm-bridge"
    ```
 
-2. Start the receiver:
+2. The receiver runs as a launchd agent — it starts at login, restarts itself if
+   it dies, and needs nothing from you at the table:
 
    ```sh
-   python3 bridge/events.py serve        # 127.0.0.1:8765
+   cp deploy/com.hermes.ttrpg-events.plist ~/Library/LaunchAgents/
+   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.hermes.ttrpg-events.plist
+   curl -s http://127.0.0.1:8765/health      # {"ok": true, ...}
+   ```
+
+   It is an HTTP sink with no dependency on Foundry: it runs whether or not a
+   world is open, sits idle at zero CPU, and never reads or writes game state.
+   With Foundry closed it simply receives nothing.
+
+   ```sh
+   launchctl kickstart -k gui/$(id -u)/com.hermes.ttrpg-events   # restart
+   launchctl bootout gui/$(id -u)/com.hermes.ttrpg-events        # stop
+   tail -f ~/.hermes/logs/ttrpg-events.log
    ```
 
 3. In Foundry: **Manage Modules → TTRPG GM Bridge → Enable**. The world's
    enabled-module list is a world setting; this repo does not touch it.
 
 4. Module settings (world scope):
-   - **Receiver URL** — default `http://127.0.0.1:8765/events`
-   - **Shared token** — must equal `TTRPG_EVENTS_TOKEN` from
-     `~/.hermes/profiles/ttrpg/.env`
+   - **Receiver URL** — default `http://127.0.0.1:8765/events`, correct as-is
+   - **Shared token** — `python3 bridge/events.py token --clipboard`, then paste
+     once. The token is `TTRPG_EVENTS_TOKEN` in
+     `~/.hermes/profiles/ttrpg/.env`; it is never printed, because a terminal
+     transcript is the wrong place for a secret.
 
-Read the feed with `python3 bridge/events.py read --limit 20`.
+Read the feed with `python3 bridge/events.py read --limit 20` (or `stats`).
 
 ## Why the WebSocket relay design is rejected
 

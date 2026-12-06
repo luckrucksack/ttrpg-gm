@@ -3,6 +3,56 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-06 (bridge) — actor reads resolve by meaning, not by system name.**
+`get_actor_details` no longer names D&D fields anywhere. One resolver
+(`bridge/systems/resolver.mjs`) scores a sheet's own fields for each role —
+health, willpower, sanity, armor, level — on name evidence, value shape and
+quorum presence across the world's actors, and accepts a role only above a
+confidence floor and by a margin over the runner-up. What it cannot resolve it
+reports as unresolved *with the field inventory*, so the caller decides instead
+of receiving a guess: Delta Green armor stays unresolved because nothing on the
+sheet is named armor, and no heuristic was added to invent one. Profiles are
+data, cached per system id in `bridge/systems/<id>.json` with provenance; a model
+is consulted at most once per unknown system and its proposal is validated
+against the inventory before it can reach a caller. System identity comes from
+`world.json`, never the folder name, and the world is never defaulted. The
+vendored patch is reproducible: `setup.sh` + `bridge/vendor/patches/` rebuild
+`client.js`, `actors.js`, `dice.js` and the resolver byte-identically from
+pristine 1.5.2 (verified by diffing a clean build against the live one).
+
+**2026-12-06 (bridge) — optional player-action feed: the module reports, the GM
+re-reads.** A Foundry module loads on *every* client and forwards only events
+whose acting user is a player (role PLAYER or TRUSTED) — chat, rolls, combat
+turns, token moves — each tagged with the acting user's id. GM and assistant-GM
+actions are dropped, which also stops the bridge's own account (`mcp-api`, role
+3) from echoing the GM's writes back as player events, so player actions arrive
+with no GM tab open. Ids are stable across clients (`chat:<messageId>`,
+`turn:<combat>:<round>:<turn>`, `move:<token>:<x>:<y>:<bucket>`) so several
+connected clients collapse to one log line. Events go to
+`bridge/events.py` on 127.0.0.1:8765 behind a bearer token, append to
+`campaigns/active/events.jsonl`, rotate at 5 MB and dedupe by id; the module
+queues through receiver downtime and page reloads with backoff. The receiver runs
+as launchd agent `com.hermes.ttrpg-events` (starts at login, restarts on crash,
+independent of Foundry — it is an HTTP sink and receives nothing when Foundry is
+closed). A GM roll through the bridge is now posted into Foundry chat whispered
+to the GM's user ids rather than publicly. The WebSocket relay that mirrors
+Foundry actor updates into `engine.json` is rejected in the module README with
+its seven reasons, so it is not re-proposed.
+
+**2026-12-06 (worldengine) — exercised end to end against a real record; one
+record bug fixed.** Every command was driven as the GM drives it: `init`,
+`clock set`, `tick --by`/`--to`, `actor add/set/list`, `event add/list/cancel`,
+`flag set/list`, `converge add/list/pay`, `wrapup --strict`, `migrate` (fresh,
+without `--force`, and twice with it). Everything held except one: a
+`WAITING-ON` reason survived into `ACTIVE`, so an actor read `ACTIVE (the
+samples)`. Fixed in both paths — a state change that names no new detail now
+clears the old one, on `actor set` and on a fired event — and `SCOPED_STATES`
+moved to `store.py` so the engine and the CLI cannot disagree.
+`tests/test_worldengine_cli.py` adds 22 command-level tests (63 total across the
+suite), including one that fails if the engine ever grows a reference to Foundry,
+`actor.system` or a live stat: `engine.json` is the campaign record, never a
+mirror.
+
 **2026-12-05 (bridge) — Delta Green actor reads report real numbers, and the
 patch survives a rebuild.**
 `get_actor_details` read `HP: Unknown` for every actor because upstream maps
