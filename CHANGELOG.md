@@ -3,6 +3,25 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-05 (bridge) — Delta Green actor reads report real numbers, and the
+patch survives a rebuild.**
+`get_actor_details` read `HP: Unknown` for every actor because upstream maps
+only D&D's `system.attributes.hp`; Delta Green keeps vitals at `system.health`,
+`wp` and `sanity`. Three swaps in `bridge/vendor/setup.sh` (steps 9–10) apply
+the mapping to `dist/foundry/client.js` and to the actor card in
+`tools/handlers/actors.js`, so the delta is no longer lost on a rebuild.
+Proven by npm-packing 1.5.2 fresh and running the heredoc: the regenerated
+`client.js` and `actors.js` are byte-identical to the live build. Reads agree
+with `bridge/read-world.cjs` — Ghent 15/15 HP, 14/14 WP, SAN 50, and all 11
+actors report HP instead of Unknown. The first sanity swap was a no-op:
+`system.sanity` is a record (`{value, max, ...}`), not a number, so it now
+reads `.value`. The write path is proven reversibly: `health.value` 3 → 2 → 3
+on an NPC, each step read back through both the MCP tool and the LevelDB
+reader, world left as found. New page
+`docs/foundry-operations/state-authority.md` names the owner of each store and
+says why a mirror desyncs; the bridge docs and the two skill files that still
+told the bot `get_actor_details` reports Unknown are corrected.
+
 **2026-12-05 (documents) — MarkItDown wired, judgment instead of a trigger.**
 MarkItDown 0.1.10 runs as a persistent uv tool with the PDF reader, plus a
 `pdf2md` wrapper. The PDF pipeline now calls the CLI instead of importing the

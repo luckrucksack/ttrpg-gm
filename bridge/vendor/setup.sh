@@ -193,6 +193,51 @@ newdef = ("            required: ['name', 'pages'],\n        },\n    },\n"
 s = swap(s, anchor, newdef, "delete tool definition")
 open(tdef, "w").write(s)
 
+# 9. client.js — Delta Green vitals. Upstream maps only the 5e path
+#    system.attributes.hp, so a Delta Green actor (vitals at system.health)
+#    reads 'HP: Unknown' on every sheet, search row and combat readout.
+client = sys.argv[1] + "/dist/foundry/client.js"
+s = open(client).read()
+s = swap(s,
+    "    const hpRaw = extractNested(sys, 'attributes', 'hp');\n"
+    "    const hp = isRecord(hpRaw) ? hpRaw : undefined;",
+    "    const hpRaw = extractNested(sys, 'attributes', 'hp');\n"
+    "    // local patch: systems without attributes.hp (Delta Green) keep vitals at\n"
+    "    // system.health; without this every actor reports HP: Unknown\n"
+    "    const healthRaw = isRecord(sys.health) ? sys.health : undefined;\n"
+    "    const hp = isRecord(hpRaw) ? hpRaw : healthRaw;",
+    "delta green health")
+s = swap(s,
+    "    if (ac && typeof ac.value === 'number') {\n"
+    "        actor.ac = { value: ac.value };\n"
+    "    }",
+    "    if (ac && typeof ac.value === 'number') {\n"
+    "        actor.ac = { value: ac.value };\n"
+    "    }\n"
+    "    // local patch: Delta Green willpower and sanity\n"
+    "    if (isRecord(sys.wp)) {\n"
+    "        actor.wp = {\n"
+    "            value: typeof sys.wp.value === 'number' ? sys.wp.value : 0,\n"
+    "            max: typeof sys.wp.max === 'number' ? sys.wp.max : 0,\n"
+    "        };\n"
+    "    }\n"
+    "    // local patch: Delta Green sanity is a record ({value, max, ...}), not a number\n"
+    "    const sanityRaw = isRecord(sys.sanity) ? sys.sanity.value : sys.sanity;\n"
+    "    if (typeof sanityRaw === 'number') {\n"
+    "        actor.sanity = sanityRaw;\n"
+    "    }",
+    "delta green willpower/sanity")
+open(client, "w").write(s)
+
+# 10. actors.js — show willpower and sanity on the actor detail card
+act = sys.argv[1] + "/dist/tools/handlers/actors.js"
+s = open(act).read()
+s = swap(s,
+    "**Armor Class:** ${actor.ac?.value || 'Unknown'}",
+    "**Armor Class:** ${actor.ac?.value || 'Unknown'}${actor.wp ? `\\n**Willpower:** ${actor.wp.value}/${actor.wp.max}` : ''}${typeof actor.sanity === 'number' ? `\\n**Sanity:** ${actor.sanity}` : ''}",
+    "actor card vitals")
+open(act, "w").write(s)
+
 print("patched OK")
 PY
 

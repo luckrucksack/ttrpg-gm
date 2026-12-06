@@ -1,6 +1,6 @@
 # STATUS
 
-**Current as of 2026-12-03.** The Convergence campaign is complete. The AI GM
+**Current as of 2026-12-05.** The Convergence campaign is complete. The AI GM
 doctrine set includes the Pre-Game Protocol (`bot/skills/ttrpg-prep.md`) and
 the consolidated voice directive (`bot/skills/ttrpg-voice-directive.md`). The
 offscreen world engine is built; the next test is running it in play.
@@ -27,8 +27,14 @@ offscreen world engine is built; the next test is running it in play.
   Foundry operations, NPC dossiers) now lives in this repo. The profile keeps
   its campaign files and history; the repo is the single home for doctrine.
   The deep Foundry reference is `docs/foundry-operations/`, and the bridge
-  helpers are `bridge/foundry-call.py`, `bridge/read-journals.py`, and
-  `bridge/read-leveldb.mjs`.
+  helpers are `bridge/foundry-call.py`, `bridge/read-world.cjs`, and
+  `bridge/read-journals.py`.
+- **Actor reads and writes (2026-12-05):** the vendored bridge maps Delta
+  Green's `system.health` / `wp` / `sanity`, so `get_actor_details` and
+  `search_actors` report real HP, WP and sanity instead of Unknown, and
+  `update_actor_attributes` is proven end to end against the world's LevelDB.
+  Who owns which copy of state, and why a mirror desyncs:
+  `docs/foundry-operations/state-authority.md`.
 - **Table rules in force:** crunchy with coaching; name the skill and the
   sheet value on every check; stop at every roll; real open GM rolls; doubles
   verified digit by digit; WP spent before the roll; marked failures improve
@@ -48,8 +54,8 @@ offscreen world engine is built; the next test is running it in play.
 - Foundry VTT 14.365 on `:30000`, launchd service, world `deltagreen`, system
   `deltagreen` 2.0.1 (upgraded from 1.7.0 and migrated 2026-11-03).
 - Bridge: vendored patched `foundryvtt-mcp` (full journal reads, journal
-  delete). `bash bridge/check.sh` is the gate. Tool count printed by the
-  script.
+  delete, Delta Green vitals mapped so actor reads report HP/WP/SAN).
+  `bash bridge/check.sh` is the gate. Tool count printed by the script.
 - Memory store: `~/.memory-tencentdb/ttrpg-memory`, embeddings on, hybrid
   search.
 
@@ -70,7 +76,9 @@ offscreen world engine is built; the next test is running it in play.
 - Migration plan (Bmax mini PC): `docs/migration-mini-pc-2026-11-18.md`
 - Plug-and-play gap analysis: `docs/plug-and-play-2026-12-05.md`
 - Install and verify: `scripts/install.sh`, `scripts/doctor.sh`; guide in `docs/quickstart.md`
-- Real state: `bridge/read-actor.cjs` (sheets), `playkit` `play-state.json`, `worldengine` `engine.json`
+- Real state: `bridge/read-world.cjs` (every collection), `playkit`
+  `play-state.json`, `worldengine` `engine.json`; who owns which copy:
+  `docs/foundry-operations/state-authority.md`
 - Future work with triggers: `docs/FUTURE.md`
 - History: `CHANGELOG.md`
 - Reading order and gaps: `docs/REPO-MAP.md`

@@ -43,8 +43,9 @@ logs.
 
 ## Actor data paths (Delta Green 2.x)
 
-`get_actor_details` reports `Unknown` for health and abilities. Read the
-actor's `system` block directly:
+`get_actor_details` reports health, WP and sanity through the vendored bridge
+patch; abilities stay `Unknown` (Delta Green has no D&D attributes). Read the
+actor's `system` block directly for everything else:
 
 - `system.health` — value and max.
 - `system.wp` — value and max.

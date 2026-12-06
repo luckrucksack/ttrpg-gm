@@ -265,10 +265,11 @@ read and follow them; do not restate them here.
   Foundry refuses to start with a licence error, compare `license.json`'s
   `host` to `scutil --get LocalHostName` before assuming corruption. Recipe:
   `references/upgrades-and-license.md`.
-- **Actor stat paths move between system majors.** On Delta Green 2.x,
-  `get_actor_details` reports Unknown; read `system.health`, `system.wp`,
-  `system.sanity`, and `system.skills` from the actor JSON, and re-probe after
-  every upgrade instead of trusting an old field map.
+- **Actor stat paths move between system majors.** On Delta Green 2.x the
+  stats sit at `system.health`, `system.wp`, `system.sanity`, `system.skills`,
+  not D&D's `system.attributes`; the vendored bridge patch maps the first
+  three so `get_actor_details` reports them, and the rest need the actor JSON.
+  Re-probe after every upgrade instead of trusting an old field map.
 - **A fresh profile needs its skills copied in, not merely pointed at.**
   `skills.external_dirs` does not enumerate in `hermes skills list`, and a new
   profile inherits nothing. Register by copying each skill to

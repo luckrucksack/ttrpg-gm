@@ -13,7 +13,10 @@ Foundry module; only the diagnostics and compendium extras do (below).
 The ttrpg world runs a **vendored, patched build** of the server
 (`~/ttrpg_gm/bridge/vendor/setup.sh`; re-run it after any version bump — the
 delta prints each run). It raises the journal page-text limit via
-`FOUNDRY_JOURNAL_TEXT_LIMIT` and adds `delete_journal_entry`.
+`FOUNDRY_JOURNAL_TEXT_LIMIT`, adds `delete_journal_entry`, and maps Delta
+Green's `system.health` / `wp` / `sanity` into the actor shape so
+`get_actor_details` and `search_actors` report real numbers instead of
+`Unknown`.
 
 ```yaml
 foundry:

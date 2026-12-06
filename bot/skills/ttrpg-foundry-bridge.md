@@ -253,8 +253,9 @@ Do that before reporting any world state as fact.
 Read the world through the readers, not the generic tools:
 
 - `node bridge/read-world.cjs actor <id|name>` — HP, WP, SAN, breaking point,
-  every skill proficiency, embedded items. `get_actor_details` reports Unknown
-  for Delta Green because health lives at `system.health`.
+  every skill proficiency, embedded items. The patched `get_actor_details`
+  reports HP, WP and SAN too; breaking point, skills and items still need the
+  reader.
 - `node bridge/read-world.cjs journal <id|name>` — every page, full text.
 - `node bridge/read-world.cjs scene <id|name>` — size, active flag, and every
   token with x, y, hidden, and actor id.
@@ -409,10 +410,11 @@ State found in `deltagreen` on 2026-10-25: one scene, the default blank canvas `
 
 The 2.0.1 actor schema keeps the stats at `system.health` ({min, value, max}),
 `system.wp`, `system.sanity` ({value, currentBreakingPoint, adaptations}), and
-`system.skills` (37 entries for an agent). The generic `get_actor_details` tool
-still reports Unknown for hit points and abilities because it looks for
-D&D-style `system.attributes`; read the actor document directly when the
-numbers matter. Musky verified after migration: health 14/14, WP 13/15, SAN 75,
+`system.skills` (37 entries for an agent). The vendored bridge patch reads
+these paths, so `get_actor_details` reports HP, WP and SAN; abilities stay
+Unknown because Delta Green has no D&D-style `system.attributes`. Read the
+actor document directly for breaking point, skills and items. Musky verified
+after migration: health 14/14, WP 13/15, SAN 75,
 breaking point 60, 19 embedded items.
 
 System 2.0.1 requires Foundry core 14. Pre-upgrade backup lives at
