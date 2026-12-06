@@ -250,11 +250,22 @@ Foundry's bundled `classic-level` at
 `/Applications/FoundryVTT.app/Contents/Resources/app/node_modules/classic-level`.
 Do that before reporting any world state as fact.
 
-For a player or NPC sheet, use the reader rather than the generic tool:
-`node bridge/read-actor.cjs <actor-id> [--json]`. `get_actor_details` reports
-Unknown for Delta Green because health lives at `system.health`; the reader
-returns HP, WP, SAN, breaking point, every skill proficiency, and the embedded
-items.
+Read the world through the readers, not the generic tools:
+
+- `node bridge/read-world.cjs actor <id|name>` — HP, WP, SAN, breaking point,
+  every skill proficiency, embedded items. `get_actor_details` reports Unknown
+  for Delta Green because health lives at `system.health`.
+- `node bridge/read-world.cjs journal <id|name>` — every page, full text.
+- `node bridge/read-world.cjs scene <id|name>` — size, active flag, and every
+  token with x, y, hidden, and actor id.
+- `node bridge/read-world.cjs messages [--limit N]` — the chat and dice log,
+  which is the table's own record of rolls.
+- `node bridge/read-world.cjs list actors|items|journals|scenes|combats` — names
+  and ids without opening each one.
+- `node bridge/read-world.cjs combat` — round, turn, initiative order, defeated
+  and hidden flags.
+
+`read-actor.cjs` remains as an alias for the actor command.
 
 ### Cast and content: as written first, invention as bridge
 

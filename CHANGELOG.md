@@ -3,6 +3,16 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-05 (readers) — Ground truth for every collection the table uses.**
+Replaced the actor-only reader with `bridge/read-world.cjs`, which reads the
+world's LevelDB directly: actors (HP, WP, SAN, breaking point, skills, embedded
+items), journals with every page in full, scenes with token positions and hidden
+flags, the chat and dice log, combats with initiative order, and world items.
+`read-actor.cjs` stays as an alias. Verified against the live world: Musky
+10/14 HP and 10/15 WP, Oakley's dossier 11 pages, six scenes listed, dice-log
+messages readable, four world items. `doctor.sh` now proves the reader works.
+Docs and the bridge doctrine point at the readers instead of the generic tools.
+
 **2026-12-05 (audit) — Removed the shortcuts that made real state look real.**
 Audited the running system against its claims. Fixed: the Extremophilia dossier
 index listed three journal ids that do not exist (Ghent, McCaslan, Jimenez); the

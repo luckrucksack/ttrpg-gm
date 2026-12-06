@@ -31,7 +31,9 @@ qualify. Image-only modules, or modules that only bundle art and a PDF, do not.
 ## How the GM reads a module
 
 1. **Bridge first.** `search_journals` and `get_journal` read the text through
-   the Foundry MCP connection. The vendored bridge returns each page in full;
+   the Foundry MCP connection. For ground truth while the bridge cache lies,
+   `node bridge/read-world.cjs journal <id|name>` reads the same pages from the
+   world's LevelDB. The vendored bridge returns each page in full;
    there is no default cap. A cap exists only if `FOUNDRY_JOURNAL_TEXT_LIMIT`
    is set by the operator.
 2. **The pack second.** When the bridge cannot reach a document, the GM reads

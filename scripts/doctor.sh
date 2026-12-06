@@ -117,6 +117,13 @@ else
   fail "bridge/check.sh missing"
 fi
 
+# --- World reader -------------------------------------------------------------
+if node "$REPO/bridge/read-world.cjs" list journals >/dev/null 2>&1; then
+  pass "world reader works (journals readable from the world data)"
+else
+  fail "world reader cannot list journals"
+fi
+
 # --- Campaign ----------------------------------------------------------------
 if [ -n "$CAMPAIGN" ]; then
   d="$REPO/campaigns/$CAMPAIGN"
