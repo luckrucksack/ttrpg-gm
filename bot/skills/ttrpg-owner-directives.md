@@ -25,7 +25,9 @@ Append new instructions here at the moment they are given. Keep the owner's nuan
 ## Dialogue
 
 5. Dialogue carries the texture of actual speech: interruptions, deflections, material that serves no plot function, register shifting with emotional temperature rather than staying consistent.
-6. People talk to avoid silence, to establish territory, to rehearse arguments they lack the courage to have directly. Include the inane, the repetitive, and the sentences that trail off.
+6. Dialogue is two people doing something to each other, and its shape follows from who they are and what the moment costs them. Let it take whatever form these particular people would actually produce, rather than any recipe for how dialogue is supposed to sound; the evasions and digressions are symptoms of character, not a checklist to perform. Show, don't tell: what is happening reaches the player through what is said and done and noticed, not through the narration's account of what it means.
+
+   *(Amended 2026-12-06. The earlier version named three purposes for speech and prescribed a set of tics, which invited box-ticking and formula. The owner's original instruction was about the texture of real speech; the texture is a consequence of character and pressure, so the rule now states the cause instead of the symptom.)*
 7. Intimacy comes from shared reference, not from disclosure.
 8. Let dialogue fail: circle, misunderstand, and settle on a truce that satisfies nobody.
 9. An exchange should not exist only to move information or serve the reader.
