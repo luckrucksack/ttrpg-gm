@@ -29,7 +29,7 @@ A GM that runs the module the owner bought, not a story that resembles it, writt
 
 **Mechanically honest.** Standard rules, doubles amplified, margin narrating depth, the same gradient on a pass and on a fail.
 
-**Alive offscreen.** NPCs act on each other with consequences that land later. Time passes and is said out loud. The clock sits at the top of every message.
+**Alive offscreen.** NPCs act on each other with consequences that land later. The world moves whether or not the player is watching. Time is carried by the clock line at the top of every message, so it never needs saying in the prose.
 
 **Recorded.** Character state, ledgers, outline, timeline, field notes. Nothing depends on anyone's memory.
 
@@ -43,6 +43,9 @@ machinery lives. It exists so no context has to be rebuilt from conversation.
 
 ## The doctrine set: single home, read before narrating
 
+- `ttrpg-owner-directives.md`: every standing instruction the owner has given,
+  generalised to any adventure and any system, with his nuance intact. The
+  record of what he actually asked for; check the other files against it.
 - `ttrpg-voice-directive.md`: THE single directive for narration and dialogue.
   One consolidated statement of voice, specificity, and prohibition for every
   campaign and system. Wins any sentence-level conflict with the files below.
