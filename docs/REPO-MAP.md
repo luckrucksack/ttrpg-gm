@@ -9,6 +9,34 @@ A working AI Game Master: Hermes Agent as the GM, Foundry VTT as the game
 engine, a vendored MCP bridge, GM doctrine files, and the docs that explain
 how it all fits together.
 
+## The three homes, and what belongs in each
+
+The system has three storage layers that look similar and are not. Keeping them
+straight is the whole organizational model.
+
+1. **This repo is the source of truth for the GM itself.** Doctrine skills,
+   installer, bridge, playkit, worldengine, templates, docs. Generic, shippable,
+   public. If it would help a stranger run their own table, it belongs here.
+2. **A Hermes profile is an install, not a home.** `~/.hermes/profiles/<name>/`
+   holds a copy of the skills, the model config, and the secrets. Edit doctrine
+   in the repo, then run `scripts/sync-skills.sh --profile <name>`. Edits made
+   directly in a profile are drift and `doctor.sh` will call them out.
+3. **`campaigns/<id>/` is private state.** The module you bought, the prep, the
+   clock, the ledger, the NPC dossiers index, the player's sheet mirror. It is
+   gitignored and never enters the public repo. Foundry holds the live world;
+   the campaign folder holds the GM's working copy.
+
+Secrets live in the profile `.env` only. Never in the repo, never in a campaign
+folder, never in chat.
+
+Reads come from the world through `bridge/read-world.cjs` (actors, journals,
+scenes and tokens, chat and dice log, combats, items). Writes go through the
+bridge tools, because LevelDB cannot be written safely while Foundry is running.
+
+The one open organizational decision: where private campaign data is versioned.
+Until there is a private repo, `campaigns/` exists on this machine and in local
+tarballs only.
+
 ## Reading order
 
 For a human, or a new GM instance orienting itself:
