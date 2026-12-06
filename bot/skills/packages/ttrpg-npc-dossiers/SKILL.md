@@ -28,17 +28,15 @@ repo copy, point here first.
 - Anything that would have touched `~/.hermes/profiles/npc-*`, `bot/npc-maker/`,
   or `campaigns/*/npcs/` (all gone; see *Retired* below).
 
-## What exists in the world (`deltagreen`)
+## Finding dossiers in the world
 
-- Six dossiers, `<Name> — NPC Dossier (Convergence)`, GM-only, 11 pages each
-  (*Brief & knowledge line*, sections 1–9, Appendix):
-  Billy Ray Spivey `03iFuNup3AnIRQ5z` · Sheriff Dan Oakley `HpblMVKt45NhKDuc` ·
-  Frank Carincola `k7gQAI7TFzFN8t5b` · Jane Allen `UWwckRuYYZ0WapTM` ·
-  Angel Spivey `NvFH5rcxn4zp0s6O` · James Derringer `PvKsEBS02JYiXgC9`.
-- The authoring standard + blank sheet: `NPC Dossier — Writing Standard (GM)`,
-  `rfxnUrfYBhhCdnAE`. A new NPC is made by **duplicating that entry in Foundry's
-  Journals tab**, renaming it, deleting the standard page from the copy, and
-  filling in the blank pages.
+Search, do not index: `search_journals` with the NPC's name, then `get_journal`
+with the id it returns. The authoring standard and blank sheet are found the
+same way, under `NPC Dossier` and `Writing Standard`.
+
+Campaign-specific IDs, journal names, and the world name live with the campaign,
+in `campaigns/<campaign>/npc-dossiers.md` (private, gitignored). Never hard-code
+a world id or a campaign name into this skill.
 
 ## Hard rules (always on)
 

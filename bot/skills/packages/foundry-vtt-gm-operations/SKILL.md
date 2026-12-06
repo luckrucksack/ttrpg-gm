@@ -173,6 +173,15 @@ read and follow them; do not restate them here.
 4. **Drive state only through the documented tools** — see
    `references/mcp-bridge.md` for the tool set, exact parameter names, and the
    stubs to avoid.
+5. **Deploy or repair through the installer, then prove it.**
+   `scripts/install.sh --profile <p>` creates or refreshes the profile,
+   registers the skills, sets the model, and writes the bridge config. It
+   creates no campaign and writes no journal cap: limits stay opt-in and
+   scaffolds wait for an adventure. `scripts/new-campaign.sh NAME` creates the
+   campaign folder when one exists to run. `scripts/doctor.sh` is the gate:
+   every line passes or the install is not done. Test install changes on a
+   throwaway profile, never the owner's live one. Recipe:
+   `references/install-and-profiles.md`.
 
 ## Pitfalls that cost time
 
@@ -205,13 +214,14 @@ read and follow them; do not restate them here.
   prunes idle entries — re-derive rather than count on them. Module maps and
   handouts (`*.webp` under the module folder) read directly with vision for
   street and building labels.
-- **Check what a read tool actually returns for your content shape before
-  designing content around it.** Upstream `get_journal` hard-codes a 500-char
-  page cap (`"long pages come back partial"` — its own description). The ttrpg
-  world's vendored build raises it via `FOUNDRY_JOURNAL_TEXT_LIMIT` (set to
-  20000) and renders pages readably, so full sheets come back whole; on a stock
-  server, long pages truncate mid-sentence — author under ~450 chars per page,
-  or read full text from a copy of the world data with `scripts/read-journals.py`.
+- **Check what a read tool actually returns before designing content around
+  it, and never bake a cap in to be safe.** Upstream `get_journal` hard-codes a
+  500-char page cap; the vendored build removes it, returning each page in
+  full, with `FOUNDRY_JOURNAL_TEXT_LIMIT` left as an optional operator cap
+  (unset or invalid means uncapped). Do not author around a limit or set one
+  "for safety" — a number becomes the permanent ceiling for every future read.
+  On a stock server, long pages still truncate mid-sentence; read full text
+  from a copy of the world data with `scripts/read-journals.py`.
 - **A hard limit or a missing tool in the bridge is patchable — patch the tool,
   don't reshape the content around it.** The profile runs a vendored build
   (`bridge/vendor/setup.sh` regenerates it from the pinned npm package and
@@ -239,7 +249,9 @@ read and follow them; do not restate them here.
   browser flow), journals, sheets, directories, and forms all still work via
   the DOM — don't burn time chasing map visuals.
 - **Verify every new doctrine file actually loads as a skill.** Files in
-  `bot/skills/` load by name as Hermes skills; an unquoted colon in the
+  `bot/skills/` load by name in the owner's profile through external dirs; a
+  fresh profile gets them only through the installer's copy step. An unquoted
+  colon in the
   frontmatter `description` breaks the YAML parse, and the fallback parser
   then misreads `platforms`, so `skill_view` refuses the file with a
   misleading "not supported on this platform" while its siblings load fine.
@@ -247,6 +259,27 @@ read and follow them; do not restate them here.
   file there, check `skill_view(name)` → `readiness_status: available`. The
   CLI `hermes skills list` does not enumerate these external files — loading
   by name is the check.
+- **An upgrade is a one-way migration, and the licence signature covers the
+  hostname.** Back up the world data and the old system tree before installing
+  a new system version; read the log for the migration-success line; when
+  Foundry refuses to start with a licence error, compare `license.json`'s
+  `host` to `scutil --get LocalHostName` before assuming corruption. Recipe:
+  `references/upgrades-and-license.md`.
+- **Actor stat paths move between system majors.** On Delta Green 2.x,
+  `get_actor_details` reports Unknown; read `system.health`, `system.wp`,
+  `system.sanity`, and `system.skills` from the actor JSON, and re-probe after
+  every upgrade instead of trusting an old field map.
+- **A fresh profile needs its skills copied in, not merely pointed at.**
+  `skills.external_dirs` does not enumerate in `hermes skills list`, and a new
+  profile inherits nothing. Register by copying each skill to
+  `profiles/<p>/skills/ttrpg/<name>/SKILL.md`, then verify with a live turn.
+  `hermes config set` accepts dotted keys and parses JSON values, which is how
+  the MCP server block is written without the interactive `hermes mcp add`.
+  Recipe: `references/install-and-profiles.md`.
+- **A cloned bot profile also needs its roster entry and its `Bot Chat`
+  session.** `hermes profile create --clone-from` copies config but not the
+  `ui_meta.hermes-bots` block or the canonical session titled exactly
+  `Bot Chat`; without both, Hermex reports the bot cannot load. Same file.
 - **Adding a doctrine file is a sweep, not a single write.** The set is
   enumerated by hand in `README.md`, `bot/README.md`, `docs/index.md`,
   `STATUS.md`, and the current architecture doc (older dated snapshots stay
@@ -270,6 +303,13 @@ read and follow them; do not restate them here.
 - `references/session-orientation.md` — arriving briefed: where the ops trail,
   handoff docs, and campaign memory live; how to read them (state-DB queries,
   full-read discipline, long-line wrapping).
+- `references/install-and-profiles.md` — one-command install, the no-cap and
+  no-seeded-campaign rules, doctor checks, skill registration layout,
+  `hermes config set` semantics, bot-profile cloning, the throwaway-profile
+  test ritual, the uncapped-journal proof, and the MkDocs colon trap.
+- `references/upgrades-and-license.md` — backing up before a game-system
+  upgrade, the one-way migration, the hostname licence trap and its fix, and
+  versioned actor data paths.
 - `references/table-and-combat.md` — turn-by-turn combat ritual (initiative
   board, reactions, armor math, acid-weapon house numbers), creature
   description on first sight, the stall-and-notes protocol, weapon-model

@@ -56,7 +56,7 @@ the repository. Campaign data lives under `campaigns/`, which is gitignored.
   skills the installer registers.
 - `playkit/` — the system-agnostic published-adventure runtime.
 - `worldengine/` — the offscreen timeline engine.
-- `scripts/` — `install.sh`, `doctor.sh`, `setup.sh`.
+- `scripts/` — `install.sh`, `new-campaign.sh`, `sync-skills.sh`, `doctor.sh`, `setup.sh`.
 - `templates/campaign/` — the campaign scaffold every campaign starts from.
 - `campaigns/` — private campaign data. Never committed.
 - `docs/` — architecture, operations, research, and the MkDocs site.

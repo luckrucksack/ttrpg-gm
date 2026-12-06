@@ -3,6 +3,19 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-05 (later) — Repo and bots synced both ways.**
+The repo is canonical for generic doctrine; the installed copies now match it
+exactly. Captured what the live profiles had added: the Foundry operations skill
+gained `install-and-profiles.md` and `upgrades-and-license.md`, plus the
+installer, uncapped-journal, and licence-migration guidance. Campaign material
+was pulled out of the shipped NPC-dossier skill: dossier ids and world names now
+live in `campaigns/<campaign>/npc-dossiers.md` (private), and the generic skill
+says to look them up there. Added `scripts/sync-skills.sh` (repo to profile, with
+`--check`, backups of any divergent installed copy under the gitignored
+`campaigns/.skill-sync/`), a skill-drift check in `doctor.sh`, and an
+`npc-dossiers.md` entry in the campaign scaffold. Both `ttrpg` and
+`extremophilia` verified: 11 skills each, zero drift, doctor PASSED.
+
 **2026-12-05 — Plug-and-play installer.**
 Added `scripts/install.sh`, `scripts/doctor.sh`, `scripts/new-campaign.sh`,
 `templates/campaign/`, `docs/quickstart.md`, and `docs/adventure-support.md`.

@@ -62,6 +62,16 @@ else
   info "re-run: scripts/install.sh --profile $PROFILE"
 fi
 
+# --- Skill sync ---------------------------------------------------------------
+if [ -x "$REPO/scripts/sync-skills.sh" ]; then
+  if bash "$REPO/scripts/sync-skills.sh" --check --profile "$PROFILE" >/dev/null 2>&1; then
+    pass "installed skills match the repo"
+  else
+    fail "installed skills drifted from the repo"
+    info "run: scripts/sync-skills.sh --profile $PROFILE"
+  fi
+fi
+
 # --- Model -------------------------------------------------------------------
 model="$(hermes -p "$PROFILE" config get model.default 2>/dev/null | tail -1)"
 if [ -n "$model" ] && [ "$model" != "None" ]; then
@@ -111,7 +121,7 @@ fi
 if [ -n "$CAMPAIGN" ]; then
   d="$REPO/campaigns/$CAMPAIGN"
   missing=0
-  for f in README.md gm-notes.md timeline.md offscreen-ledger.md scenario.yaml npc-voices.md; do
+  for f in README.md gm-notes.md timeline.md offscreen-ledger.md scenario.yaml npc-voices.md npc-dossiers.md; do
     [ -f "$d/$f" ] || missing=$((missing + 1))
   done
   if [ -d "$d" ] && [ "$missing" -eq 0 ]; then

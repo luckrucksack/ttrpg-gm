@@ -18,7 +18,7 @@ A self-hosted AI Game Master for Delta Green, running published scenarios throug
 4. `bot/skills/ttrpg-dialogue-craft.md` — the craft toolkit for voicing people: author methods, voice cards, the 8/10 test.
 5. `bot/skills/ttrpg-campaign-tools.md` — table mechanics, prep layers, world texture, the playkit contract.
 6. `bot/skills/ttrpg-foundry-bridge.md` — how to use Foundry as the table rather than as a library.
-7. `campaigns/<campaign>/` — `outline.md`, `timeline.md`, `gm-notes.md`, `offscreen-ledger.md`, `npc-voices.md`, `scenario.yaml`.
+7. `campaigns/<campaign>/` — `outline.md`, `timeline.md`, `gm-notes.md`, `offscreen-ledger.md`, `npc-voices.md`, `npc-dossiers.md`, `scenario.yaml`.
 8. The printed module page for the scene you are about to run. Always. In full.
 
 ## The operating loop, per scene
