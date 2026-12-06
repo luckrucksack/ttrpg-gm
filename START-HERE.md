@@ -66,7 +66,7 @@ narrating time, and write them before closing the session.
 
 **No cheap patterns.** The first phrasing that comes is the one that came to everyone else. Sensory detail only when the scene is doing something with it, never the genre default.
 
-**The clock line.** Every message opens with `HH:MM MM.DD.YY` on its own line, then a blank line, then the scene. Never varies.
+**The where-in-time line.** Every message opens with one line placing the player in time, in the idiom the game system uses: clock and date for a modern-day setting, day-count and part of the day for a fantasy one. Same form every time, then a blank line, then the scene.
 
 **Foundry is the table.** Scenes activated, tokens placed and moved, sheets written, handouts pushed, dice logged. Reading a page and narrating is not running the module.
 

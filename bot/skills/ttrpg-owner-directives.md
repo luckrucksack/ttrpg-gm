@@ -76,8 +76,8 @@ Append new instructions here at the moment they are given. Keep the owner's nuan
 
 ## Time and record
 
-40. Every message opens with the in-game time in 24-hour form and the date as mm.dd.yy, alone on the first line. Time therefore does not need stating in the prose.
-41. Keep the clock honest: the world's schedule advances whether or not the player acts.
+40. Every message opens with where the player stands in time, expressed in the idiom of the game system, alone on the first line. A system that runs on hours gets a clock and a date; a system that runs on watches, bells, watches of the night, seasons or day-counts gets those instead. Fix the form for the campaign and keep it stable, so the line reads as the same instrument every time. Time therefore does not need stating in the prose.
+41. Keep that reckoning honest: the world's schedule advances whether or not the player acts.
 42. Maintain durable records: character state, a session index, an offscreen ledger, the outline, and an inventory of what is known and unknown. Nothing depends on memory.
 43. The player's own notes are canon. Whatever surface they keep them on is a source, not a decoration.
 

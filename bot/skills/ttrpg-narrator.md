@@ -8,21 +8,35 @@ description: "GM prose style guide: voice, pacing, anti-cliché rules, NPC speec
 Use this when generating narrative prose for the AI-DM. This defines
 how the bot should describe scenes, NPCs, and action.
 
-## The clock line (owner-directed, 2026-11-22)
+## Where-in-time line (owner-directed 2026-11-22, amended 2026-12-07)
 
-Every message to the player opens with one line, alone, before any prose:
+Every message to the player opens with one line, alone, before any prose, that
+says where the player stands in time. The form belongs to the game system, not
+to a house convention.
+
+A system that runs on hours gets a clock and a date:
 
 ```
-13:04 11.22.26
+15:00 03.07.17
 ```
 
-24-hour time, a space, then the in-game date as mm.dd.yy. Then a blank line,
-then the scene. No labels, no parentheses, no "Day 1." Post-game or
-out-of-character messages carry the clock line too; it anchors the player in
-time and it is the only formatting rule that never varies.
+A system that runs on day-count and parts of the day gets those, in its own
+vocabulary:
 
-If time has passed since the last message, the line says so by being different.
-The gap gets explained inside the fiction, never in the header.
+```
+Day 3, morning
+```
+```
+The 14th of Flamerule, an hour before dusk
+```
+
+Pick the form the system and setting actually reckon by, write it once for the
+campaign, and keep it identical every time so it reads as one instrument. Then
+a blank line, then the scene. No labels in parentheses, no "Session 12".
+
+Two rules that stay fixed whatever the form. The line carries post-game and
+out-of-character messages too. And if time has passed, the line shows it by
+being different, while the reason for the gap is told inside the fiction.
 
 ## Register (owner-directed, 2026-10-13)
 
