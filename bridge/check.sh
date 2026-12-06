@@ -182,14 +182,15 @@ if not init or "result" not in init:
 send({"jsonrpc": "2.0", "method": "notifications/initialized"})
 send({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
 tl = read_until(lambda m: m.get("id") == 2)
-proc.kill()
 if not tl or "result" not in tl:
+    proc.kill()
     print("  FAIL no tool list returned")
     dump_stderr()
     sys.exit(1)
 
 tools = [t["name"] for t in tl["result"].get("tools", [])]
 if not tools:
+    proc.kill()
     print("  FAIL server started but registered zero tools")
     sys.exit(1)
 
@@ -197,6 +198,35 @@ print(f"  PASS bridge live — {len(tools)} tools registered as mcp_foundry_*")
 if show_list:
     for name in sorted(tools):
         print(f"       mcp_foundry_{name}")
+
+# --- 4. Is the bridge module enabled in this world? --------------------------
+# A module that is not enabled never runs, and every roll that depends on it
+# degrades without saying so. The tool is idempotent: it turns the module on
+# when it is off, writes nothing when it is already on, and re-reads the world
+# setting either way, so this check both proves and repairs the state.
+module_ok = False
+module_text = ""
+if "ensure_module_enabled" in tools:
+    send({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+          "params": {"name": "ensure_module_enabled", "arguments": {}}})
+    mc = read_until(lambda m: m.get("id") == 3)
+    if mc and "result" in mc:
+        module_text = " ".join(
+            part.get("text", "") for part in mc["result"].get("content", [])
+        ).strip()
+        module_ok = "— enabled in this world" in module_text
+proc.kill()
+if module_ok:
+    first = module_text.splitlines()[0].replace("**", "").strip()
+    print(f"  PASS module enabled in the world — {first}")
+    if "Turned on now" in module_text:
+        print("       it was off; it is on now (a reload of open clients picks it up)")
+else:
+    print("  FAIL the bridge module is NOT enabled in this world")
+    print("       skill and stat rolls cannot run through the system without it")
+    for line in (module_text or "no response from ensure_module_enabled").splitlines():
+        print(f"       {line}")
+    sys.exit(1)
 PY
 status=$?
 

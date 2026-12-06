@@ -326,6 +326,13 @@ s = swap(s, """                if (reason) {
             }""",
     "rest roll post")
 
+s = swap(s, """    fallbackDiceRoll(formula, reason) {""",
+"""    // --- world module configuration (patched in; see patches/module-settings.js)
+""" + open(_os.path.join(patches, "module-settings.js")).read().rstrip() + """
+
+    fallbackDiceRoll(formula, reason) {""",
+    "module settings methods")
+
 s = swap(s, """        return this.fallbackDiceRoll(formula, reason);
     }""",
 """        const local = this.fallbackDiceRoll(formula, reason);
@@ -341,6 +348,46 @@ s = swap(s, """        return this.fallbackDiceRoll(formula, reason);
 # the tool card is replaced wholesale: composition, engine, and where it posted
 _shutil.copy(_os.path.join(patches, "dice-handler.js"),
              sys.argv[1] + "/dist/tools/handlers/dice.js")
+
+# module settings: a module only runs where it is enabled, and that is a world
+# setting. One tool turns it on without touching any other entry.
+_shutil.copy(_os.path.join(patches, "settings-handler.js"),
+             sys.argv[1] + "/dist/tools/handlers/module-settings.js")
+
+_rt = sys.argv[1] + "/dist/tools/router.js"
+_r = open(_rt).read()
+_r = swap(_r, "import { handleRollDice } from './handlers/dice.js';",
+    "import { handleRollDice } from './handlers/dice.js';\nimport { handleEnsureModuleEnabled } from './handlers/module-settings.js';",
+    "router import")
+_r = swap(_r, """        case 'roll_dice':""",
+    """        case 'ensure_module_enabled':
+            return handleEnsureModuleEnabled(args, foundryClient);
+        case 'roll_dice':""",
+    "router case")
+open(_rt, "w").write(_r)
+
+_d = sys.argv[1] + "/dist/tools/definitions.js"
+_dt = open(_d).read()
+_dt = _dt.replace("""export function getAllTools() {""",
+"""export const moduleTools = [
+    {
+        name: 'ensure_module_enabled',
+        description: "Turn a Foundry module on in the active world. Enabling is a world setting (core.moduleConfiguration): it persists, needs no repeat per session, and open clients must reload before the module runs. Idempotent, and it reads the setting, merges, writes back and re-reads it, so every other module entry is preserved; the response reports anything that was lost or changed. Use when: a module-dependent feature reports that the module is not loaded.",
+        inputSchema: {
+            type: 'object',
+            properties: {
+                moduleId: {
+                    type: 'string',
+                    description: "Module id from its module.json (default ttrpg-gm-bridge).",
+                },
+            },
+            required: [],
+        },
+    },
+];
+export function getAllTools() {""", 1)
+_dt = _dt.replace("        ...diceTools,", "        ...diceTools,\n        ...moduleTools,", 1)
+open(_d, "w").write(_dt)
 
 # the description the model reads: public by default, secret on request, and the
 # truth about which engine rolls (this transport evaluates in the bridge)

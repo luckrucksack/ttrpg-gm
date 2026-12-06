@@ -1,8 +1,9 @@
 # TTRPG GM Bridge — Foundry module
 
-A Foundry VTT module that tells a local receiver what the players did. It is an
-emitter, nothing else: no state is mirrored, no writes are made, no campaign
-record is updated.
+A Foundry VTT module that tells a local receiver what the players did, and that
+runs dice checks on the GM's behalf through the game system's own roll code. It
+never mirrors state and never updates the campaign record: Foundry stays the only
+authority.
 
 ```
 player client (Foundry)          bridge/events.py            GM (agent)
@@ -84,17 +85,58 @@ queue survives a page reload.
    tail -f ~/.hermes/logs/ttrpg-events.log
    ```
 
-3. In Foundry: **Manage Modules → TTRPG GM Bridge → Enable**. The world's
-   enabled-module list is a world setting; this repo does not touch it.
+3. Enable it from the bridge, not by hand. `ensure_module_enabled` (exposed as
+   `mcp_foundry_ensure_module_enabled`) writes the world setting
+   `core.moduleConfiguration`, preserving every other module entry, and writes
+   the module's two settings — receiver URL and shared token — from the
+   environment. It is idempotent and it verifies by reading the setting back.
 
-4. Module settings (world scope):
-   - **Receiver URL** — default `http://127.0.0.1:8765/events`, correct as-is
-   - **Shared token** — `python3 bridge/events.py token --clipboard`, then paste
-     once. The token is `TTRPG_EVENTS_TOKEN` in
-     `~/.hermes/profiles/ttrpg/.env`; it is never printed, because a terminal
-     transcript is the wrong place for a secret.
+   ```sh
+   bash bridge/check.sh     # PASS means it is enabled; it repairs it if not
+   ```
+
+   Enabling is a **world setting**: it persists in the world, so there is nothing
+   to re-run per session and nothing to remember at the table. A running client
+   must reload once after the module is first enabled, because Foundry builds a
+   client's module list when it joins.
+
+   The token is `TTRPG_EVENTS_TOKEN` in `~/.hermes/profiles/ttrpg/.env`; it is
+   never printed, because a terminal transcript is the wrong place for a secret.
 
 Read the feed with `python3 bridge/events.py read --limit 20` (or `stats`).
+
+## Rolls
+
+A skill or stat check is executed **inside a Foundry client**, by the game
+system's own roll entry point — for Delta Green that is
+`createDGRollFromDataset` → `processDGRoll`, named as data in
+`bridge/systems/<id>.json`. The module receives
+`{actorId, module: {import, factory, process, dataset}, modifier, messageMode}`,
+imports the system's roll module, builds the roll, sets `roll.modifier` from the
+request, sets `options.messageMode`, and lets the system evaluate and post. It
+reports back `{total, target, baseTarget, modifier, formula, messageMode,
+chatMessageId}`.
+
+What that buys, and why it is not done in the bridge:
+
+- **The system owns the target.** The roll class reads the actor's sheet, applies
+  active effects, and clamps the result. A bridge-side calculation would be a
+  second, disagreeing implementation of the rules.
+- **The system owns the card.** Visibility is `options.messageMode`, a key of
+  `CONFIG.ChatMessage.modes` — `public` by default, `gm` when the GM says why.
+- **The system owns the dice.** Foundry's evaluator produces the number; no
+  model invents one.
+
+**Rolls need a GM page client open; the feed does not.** The feed queues and
+delivers later. A check cannot: with no client connected the request fails
+loudly (`503 no Foundry client is connected`), nothing is posted, and the GM is
+told the check did not happen. A bare die is never substituted for a check —
+that would look like a result while silently dropping the target.
+
+A GM client polls `GET /roll/queue` every second and identifies itself with
+`x-foundry-client: 1`; only that header refreshes the heartbeat, so a health
+probe or a test cannot make a roll look deliverable when nobody is there to run
+it.
 
 ## Why the WebSocket relay design is rejected
 

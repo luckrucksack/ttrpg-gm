@@ -7,13 +7,24 @@ offscreen world engine is built and exercised end to end; the next test is
 running it in play. Actor reads are system-agnostic; a player-action feed exists
 and is off until the module is enabled in the world.
 
-**Dice.** Rolls compose from the actor's sheet and post publicly by default;
-`secret` is a per-roll exception with a stated reason. The numbers come from the
-bridge's own evaluator, not Foundry's: `/api/dice/roll` is 404 on 14.365, so the
-REST path in the vendored client is dead. Uniformity is measured, not assumed
-(`node tests/rng_proof.mjs 10000`). Rolling inside Foundry needs the module to
-run the roll in a browser client, which is the next piece of work and needs the
-module enabled first.
+**Dice.** Checks run inside a Foundry client through the game system's own roll
+entry point (`createDGRollFromDataset` → `processDGRoll`, named as data in
+`bridge/systems/deltagreen.json`): the system reads the target off the sheet,
+applies the situational modifier to it, evaluates Foundry's dice, and posts its
+own card. Public by default; `secret` maps to `options.messageMode = "gm"` and is
+a per-roll exception with a stated reason. Proven live on 2026-12-06 against
+Ghent: `Alertness` target 30, then target 10 with a −20 modifier, three distinct
+totals, cards read back from Foundry's chat log with matching numbers, secret
+card whispered. With no GM client connected a check fails loudly and posts
+nothing — a bare die is never substituted. Bare formulas (damage, tables) still
+use the local evaluator and say so on the card; uniformity there is measured, not
+asserted (`node tests/rng_proof.mjs 10000`).
+
+**Module.** Enabling is a world setting and the bridge writes it:
+`ensure_module_enabled` (35th tool) merges `ttrpg-gm-bridge: true` into
+`core.moduleConfiguration` preserving every other entry, writes the module's
+receiver URL and token, and proves it by reading the setting back. `bridge/check.sh`
+reports it and repairs it. A client must reload once after first enabling.
 
 ## Where things stand
 

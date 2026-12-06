@@ -3,6 +3,40 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-06 (dice, live) — the game system rolls it, in a real client.**
+A check now runs through the system's own entry point. The module polls the
+receiver for roll requests (`x-foundry-client: 1` marks the heartbeat, so a health
+probe cannot make a roll look deliverable), imports the system's roll module named
+in the profile (`/systems/deltagreen/module/roll/roll.js`), builds the roll with
+`createDGRollFromDataset`, sets `roll.modifier` from the request, sets
+`options.messageMode` (`public` / `gm`), and lets `processDGRoll` evaluate and post.
+The module returns `{total, target, baseTarget, modifier, formula, messageMode,
+chatMessageId}`; `target` is the system's own `effectiveTarget`, so the situational
+modifier is visible in the arithmetic.
+
+Proven against a real browser client on Ghent, 2026-12-06: `Alertness` target 30,
+then target 10 with `modifier: -20`; totals 46, 72 and 90 across three calls; the
+three ChatMessage documents read back from Foundry say `Alertness : 30%`, `Alertness
+: 10%` and `Alertness : 10%` with matching totals, and the secret one carries a
+whisper array. With the client unloaded, the same call fails loudly (`503 no
+Foundry client is connected`), posts nothing, and does not substitute a bare die.
+
+Two defects found by that test and fixed here: the key handed to the system was the
+resolved leaf (`proficiency`) instead of the skill name, so the target came back
+null and the card read `null: null%`; and the bridge reported `roll.target` instead
+of `effectiveTarget`, which hid the modifier's effect on the target.
+
+Enabling is no longer a click. `ensure_module_enabled` (35th tool) merges
+`ttrpg-gm-bridge: true` into `core.moduleConfiguration` — reading, merging, writing,
+re-reading, and reporting any other entry that moved — then writes the module's
+receiver URL and token and verifies each by reading it back. Idempotent; a second
+run writes nothing. `bridge/check.sh` reports the module and repairs it. Also fixed:
+the module's `authorization` header had been written as a mangled template literal
+since it was created, so the feed had never authenticated; and the receiver sent no
+CORS headers, so every browser-side fetch from `localhost:30000` to
+`127.0.0.1:8765` failed as an opaque network error — both were silent failures that
+made a working module look dead.
+
 **2026-12-06 (dice) — composed from the sheet, open to the table, proven real.**
 The whisper default was wrong and is gone: `roll_dice` posts to public chat, and
 `secret=true` is a per-roll opt-in the GM asks for when seeing the number would

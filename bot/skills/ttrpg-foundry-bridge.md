@@ -297,9 +297,11 @@ Never narrate a number the bridge did not return — not a roll, not a total, no
 "the die comes up 43." If a roll is called for, call `roll_dice` and read the
 answer. This is the anti-fake rule at the table, and it has no exceptions.
 
-**Compose, do not hand-build.** `roll_dice(actor="Ghent", check="Alertness",
-modifier=-20)` reads the value off that actor's own sheet, applies the modifier,
-and returns the arithmetic. Pass the skill or attribute as the sheet spells it.
+**The system rolls it, not you.** `roll_dice(actor="Ghent", check="Alertness",
+modifier=-20)` runs the check through the game system's own roll entry point
+inside a Foundry client: the system reads the target off the sheet, applies the
+modifier to it, evaluates Foundry's dice, and posts its own card. Pass the skill
+or attribute as the sheet spells it.
 The result always prints formula, total, breakdown and check line, so a dropped
 adjustment is visible to everyone instead of quietly changing the odds. If the
 check cannot be found the tool refuses and names the fields that come close;
@@ -329,10 +331,16 @@ same tool — the system's own skills and attributes, resolved from the actor, n
 a hardcoded list of checks. A hazard with no actor of its own takes a bare
 formula (`roll_dice(formula="1d100")`), still a real tool call.
 
-**Posting.** Rolls post to chat by default. `post=false` rolls without posting,
-for prep and audits. The result says which engine produced the numbers; when it
-says the local evaluator, Foundry did not roll it and the chat card will not
-look like a Foundry roll.
+**No client, no check.** A check needs a Foundry GM client open, because that is
+where the system's code runs. With no client connected the tool refuses and says
+the check did not happen — believe it. Do not narrate a result, do not "roll it
+yourself" with a bare formula, and do not tell the players a number. Say the
+check could not be made. Damage and random tables take a bare `formula`, which
+needs no client.
+
+**Posting.** Checks post to chat by default and the card is the system's own.
+`post=false` applies to bare formulas used in prep; a check always posts, because
+the players are meant to see it.
 
 ## Error handling
 

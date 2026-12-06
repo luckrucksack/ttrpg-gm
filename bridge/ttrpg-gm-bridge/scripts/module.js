@@ -109,11 +109,12 @@ async function flush() {
   flushing = true;
   try {
     const batch = queue.slice(0, BATCH);
+    const authHeader = "Bearer " + setting("token");
     const res = await fetch(setting("endpoint"), {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        authorization: `Bearer ${setting("token")}`,
+        authorization: authHeader,
       },
       body: JSON.stringify({ events: batch }),
     });
@@ -163,6 +164,11 @@ function buildEvent(id, type, user, actor, data) {
 Hooks.once("ready", () => {
   loadQueue();
   scheduleFlush(0);
+
+  // Only a GM client runs checks: it owns the chat message and the visibility.
+  if (game.user?.isGM) {
+    setInterval(pollRolls, 1000);
+  }
 
   // Chat and dice rolls: one event per message.
   Hooks.on("createChatMessage", (message, options, userId) => {
@@ -229,6 +235,88 @@ Hooks.once("ready", () => {
     pendingMoves.set(key, timer);
   });
 
+  // -------------------------------------------------------------------------
+  // Rolls: the game system owns the math, so the roll runs here, in a client
+  // -------------------------------------------------------------------------
+  // A GM client polls for roll requests. A request names the system's own
+  // factory, its process function, and the dataset they take; no game system is
+  // named in this file. If the system cannot roll, the caller is told why. This
+  // module never substitutes a bare die for a check.
+  let rollBusy = false;
+
+  const receiverBase = () => setting("endpoint").replace(/\/events$/, "");
+
+  async function reportRoll(id, result) {
+    const token = setting("token");
+    try {
+      await fetch(receiverBase() + "/roll/result", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + token },
+        body: JSON.stringify({ id, ...result }),
+      });
+    } catch (error) {
+      console.warn(`${MODULE_ID}: could not report roll ${id} (${error.message})`);
+    }
+  }
+
+  async function runRoll(req) {
+    let result;
+    try {
+      const actor = game.actors.get(req.actorId);
+      if (!actor) throw new Error(`no actor ${req.actorId} in this world`);
+      const mod = await import(req.module.import);
+      const factory = mod[req.module.factory];
+      const process = mod[req.module.process];
+      if (typeof factory !== "function" || typeof process !== "function") {
+        throw new Error(`${req.module.import} exports no ${req.module.factory} / ${req.module.process}`);
+      }
+      const roll = factory(req.module.dataset ?? {}, { actor, item: null, token: null });
+      roll.modifier = Number(req.modifier ?? 0);
+      if (req.messageMode) roll.options.messageMode = req.messageMode;
+      const seen = new Set(game.messages.keys());
+      await process(undefined, roll);
+      const message = game.messages.contents.filter((m) => !seen.has(m.id)).pop();
+      // effectiveTarget is the system's own arithmetic: base target plus any
+      // active-effect modifier plus the situational modifier the GM passed.
+      // Report both so a dropped adjustment is visible on the table.
+      const effective = roll.effectiveTarget ?? null;
+      result = {
+        ok: true,
+        total: roll.total,
+        target: effective ?? roll.target ?? null,
+        baseTarget: roll.target ?? null,
+        modifier: roll.modifier ?? 0,
+        formula: roll.formula,
+        messageMode: roll.options?.messageMode ?? "public",
+        chatMessageId: message?.id ?? null,
+      };
+    } catch (error) {
+      result = { ok: false, error: error?.message || String(error) };
+    }
+    await reportRoll(req.id, result);
+  }
+
+  async function pollRolls() {
+    if (rollBusy) return;
+    const token = setting("token");
+    if (!token) return;
+    rollBusy = true;
+    try {
+      const res = await fetch(receiverBase() + "/roll/queue", {
+        headers: { authorization: "Bearer " + token, "x-foundry-client": "1" },
+      });
+      if (!res.ok) return;
+      const body = await res.json();
+      for (const req of body.requests ?? []) await runRoll(req);
+    } catch (error) {
+      // The receiver is allowed to be down. The GM's request times out and
+      // says so; nothing is faked here.
+    } finally {
+      rollBusy = false;
+    }
+  }
+
+
   game.modules.get(MODULE_ID).api = {
     get queued() {
       return queue.length;
@@ -238,5 +326,6 @@ Hooks.once("ready", () => {
     },
     flush,
     peek: () => queue.slice(),
+    pollRolls,
   };
 });

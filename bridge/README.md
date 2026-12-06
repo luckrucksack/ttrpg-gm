@@ -107,7 +107,7 @@ them apart.
 
 ## Available Tools
 
-Verified against the vendored `foundryvtt-mcp@1.5.2` + local patch (34 tools:
+Verified against the vendored `foundryvtt-mcp@1.5.2` + local patch (35 tools:
 33 upstream + `delete_journal_entry`).
 
 Read / query:

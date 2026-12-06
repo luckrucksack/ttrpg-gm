@@ -29,6 +29,7 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -44,6 +45,88 @@ DEDUPE_MEMORY = 5000
 DEFAULT_PORT = 8765
 
 _lock = threading.Lock()
+
+# --- roll queue -----------------------------------------------------------
+# The GM asks for a check; a Foundry GM client executes it with the game
+# system's own roll functions and reports back. This process never rolls: it
+# only carries the request and the answer. If no client has polled recently the
+# request fails loudly instead of being faked.
+_rolls: dict[str, dict] = {}
+_rolls_lock = threading.Lock()
+_last_poll = 0.0
+CLIENT_SILENCE = 5.0   # seconds without a poll => no Foundry client connected
+ROLL_WAIT = 25.0       # seconds to wait for the client to answer
+ROLL_KEEP = 300.0      # forget finished requests after this long
+
+
+def _client_connected() -> bool:
+    return (time.time() - _last_poll) < CLIENT_SILENCE
+
+
+def _prune_rolls() -> None:
+    now = time.time()
+    with _rolls_lock:
+        for rid, rec in list(_rolls.items()):
+            if rec["result"] is not None and now - rec["created"] > ROLL_KEEP:
+                _rolls.pop(rid, None)
+            elif rec["result"] is None and now - rec["created"] > ROLL_KEEP:
+                _rolls.pop(rid, None)
+
+
+def request_roll(request: dict, wait: float = ROLL_WAIT) -> tuple[int, dict]:
+    """Queue a roll for the Foundry client and wait for its answer.
+
+    Returns (http_status, payload). 503 means no client is connected, which is
+    the caller's cue to fail loudly rather than invent a number.
+    """
+    _prune_rolls()
+    if not _client_connected():
+        return 503, {
+            "ok": False,
+            "error": "no Foundry client is connected: the roll did not happen",
+            "hint": "open Foundry in a browser and log in as the GM; the module runs the roll",
+        }
+    rid = uuid.uuid4().hex[:12]
+    rec = {"id": rid, "request": request, "result": None, "taken": False,
+           "created": time.time(), "event": threading.Event()}
+    with _rolls_lock:
+        _rolls[rid] = rec
+    if not rec["event"].wait(wait):
+        with _rolls_lock:
+            _rolls.pop(rid, None)
+        return 504, {"ok": False, "error": f"the Foundry client did not answer within {int(wait)}s"}
+    return 200, rec["result"]
+
+
+def take_rolls(mark: bool = True) -> list[dict]:
+    """Hand the client every request it has not taken yet.
+
+    Only a caller that identifies itself as the Foundry module counts as the
+    client heartbeat; anything else (a health probe, a test) must not make a
+    roll look deliverable when nobody is there to run it.
+    """
+    global _last_poll
+    if mark:
+        _last_poll = time.time()
+    out = []
+    with _rolls_lock:
+        for rec in _rolls.values():
+            if rec["result"] is None and not rec["taken"]:
+                rec["taken"] = True
+                out.append({**rec["request"], "id": rec["id"]})
+    return out
+
+
+def resolve_roll(rid: str, result: dict) -> bool:
+    with _rolls_lock:
+        rec = _rolls.get(rid)
+    if not rec:
+        return False
+    rec["result"] = result
+    rec["event"].set()
+    return True
+
+
 _seen: list[str] = []
 _seen_set: set[str] = set()
 _seq = 0
@@ -131,11 +214,28 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):  # noqa: A002 - matches the base signature
         sys.stderr.write("events: " + (format % args) + "\n")
 
+    def _cors(self) -> None:
+        """The Foundry page is a different origin (localhost:30000), so the
+        module's fetches are cross-origin and carry an authorization header,
+        which the browser preflights. Without these headers every module
+        request fails as an opaque network error and the module looks dead."""
+        self.send_header("access-control-allow-origin", "*")
+        self.send_header("access-control-allow-methods", "GET, POST, OPTIONS")
+        self.send_header("access-control-allow-headers", "authorization, content-type, x-foundry-client")
+        self.send_header("access-control-max-age", "600")
+
+    def do_OPTIONS(self):  # noqa: N802
+        self.send_response(204)
+        self._cors()
+        self.send_header("content-length", "0")
+        self.end_headers()
+
     def _reply(self, code: int, payload: dict) -> None:
         body = json.dumps(payload).encode()
         self.send_response(code)
         self.send_header("content-type", "application/json")
         self.send_header("content-length", str(len(body)))
+        self._cors()
         self.end_headers()
         self.wfile.write(body)
 
@@ -160,11 +260,53 @@ class Handler(BaseHTTPRequestHandler):
                     "queued": _seq,
                     "file": str(EVENTS_FILE),
                     "bytes": EVENTS_FILE.stat().st_size if EVENTS_FILE.exists() else 0,
+                    "foundry_client": _client_connected(),
+                    "rolls_pending": sum(1 for r in _rolls.values() if r["result"] is None),
                 },
             )
+        if self.path == "/roll/queue":
+            if not self._authorised():
+                return
+            mark = self.headers.get("x-foundry-client", "") == "1"
+            return self._reply(200, {"ok": True, "requests": take_rolls(mark)})
         return self._reply(404, {"ok": False, "error": "not found"})
 
+    def _read_json(self):
+        try:
+            length = int(self.headers.get("content-length", "0"))
+        except ValueError:
+            return None, (400, {"ok": False, "error": "bad content-length"})
+        if length <= 0 or length > MAX_BODY:
+            return None, (413, {"ok": False, "error": "body too large or empty"})
+        try:
+            return json.loads(self.rfile.read(length)), None
+        except Exception as exc:
+            return None, (400, {"ok": False, "error": f"bad json: {exc}"})
+
     def do_POST(self):  # noqa: N802
+        if self.path == "/roll/request":
+            if not self._authorised():
+                return
+            payload, err = self._read_json()
+            if err:
+                return self._reply(*err)
+            if not isinstance(payload, dict) or not payload.get("actorId"):
+                return self._reply(400, {"ok": False, "error": "expected {actorId, module, ...}"})
+            code, result = request_roll(payload)
+            return self._reply(code, result)
+
+        if self.path == "/roll/result":
+            if not self._authorised():
+                return
+            payload, err = self._read_json()
+            if err:
+                return self._reply(*err)
+            rid = payload.get("id") if isinstance(payload, dict) else None
+            if not rid:
+                return self._reply(400, {"ok": False, "error": "expected {id, ...}"})
+            found = resolve_roll(rid, payload)
+            return self._reply(200 if found else 404, {"ok": found})
+
         if self.path != "/events":
             return self._reply(404, {"ok": False, "error": "not found"})
         if not self._authorised():
