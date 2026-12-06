@@ -39,7 +39,7 @@ mv "$WORK/package" "$TARGET"
 cp "$TARGET/dist/tools/handlers/journals.js" "$TARGET/dist/tools/handlers/journals.js.pristine"
 cp "$TARGET/dist/tools/definitions.js" "$TARGET/dist/tools/definitions.js.pristine"
 
-python3 - "$TARGET" <<'PY'
+python3 - "$TARGET" "$HERE/patches" "$HERE/../systems/resolver.mjs" <<'PY'
 import sys
 
 target = sys.argv[1] + "/dist/tools/handlers/journals.js"
@@ -193,50 +193,117 @@ newdef = ("            required: ['name', 'pages'],\n        },\n    },\n"
 s = swap(s, anchor, newdef, "delete tool definition")
 open(tdef, "w").write(s)
 
-# 9. client.js — Delta Green vitals. Upstream maps only the 5e path
-#    system.attributes.hp, so a Delta Green actor (vitals at system.health)
-#    reads 'HP: Unknown' on every sheet, search row and combat readout.
+# 9. client.js — actor vitals, for any game system.
+#    Upstream maps D&D's system.attributes.hp and nothing else, so every other
+#    world reads "HP: Unknown". Rather than add a branch per system, the build
+#    ships one resolver (bridge/systems/resolver.mjs) that reads a sheet's
+#    fields, decides what they mean, and caches the mapping as a profile keyed
+#    by system id. No system name appears in this patch or in the resolver.
+import os as _os, shutil as _shutil
+_sys_dir = sys.argv[1] + "/dist/systems"
+_os.makedirs(_sys_dir, exist_ok=True)
+_shutil.copy(sys.argv[3], _os.path.join(_sys_dir, "resolver.mjs"))
+
+patches = sys.argv[2]
 client = sys.argv[1] + "/dist/foundry/client.js"
 s = open(client).read()
+
 s = swap(s,
-    "    const hpRaw = extractNested(sys, 'attributes', 'hp');\n"
-    "    const hp = isRecord(hpRaw) ? hpRaw : undefined;",
-    "    const hpRaw = extractNested(sys, 'attributes', 'hp');\n"
-    "    // local patch: systems without attributes.hp (Delta Green) keep vitals at\n"
-    "    // system.health; without this every actor reports HP: Unknown\n"
-    "    const healthRaw = isRecord(sys.health) ? sys.health : undefined;\n"
-    "    const hp = isRecord(hpRaw) ? hpRaw : healthRaw;",
-    "delta green health")
+    "import { VISIBILITY_LEVELS } from './types.js';",
+    "import { VISIBILITY_LEVELS } from './types.js';\n"
+    "// local patch: one resolver decides what an actor's vitals mean, for any system\n"
+    "import { resolveActorVitals } from '../systems/resolver.mjs';",
+    "resolver import")
+
 s = swap(s,
-    "    if (ac && typeof ac.value === 'number') {\n"
-    "        actor.ac = { value: ac.value };\n"
-    "    }",
-    "    if (ac && typeof ac.value === 'number') {\n"
-    "        actor.ac = { value: ac.value };\n"
-    "    }\n"
-    "    // local patch: Delta Green willpower and sanity\n"
-    "    if (isRecord(sys.wp)) {\n"
-    "        actor.wp = {\n"
-    "            value: typeof sys.wp.value === 'number' ? sys.wp.value : 0,\n"
-    "            max: typeof sys.wp.max === 'number' ? sys.wp.max : 0,\n"
-    "        };\n"
-    "    }\n"
-    "    // local patch: Delta Green sanity is a record ({value, max, ...}), not a number\n"
-    "    const sanityRaw = isRecord(sys.sanity) ? sys.sanity.value : sys.sanity;\n"
-    "    if (typeof sanityRaw === 'number') {\n"
-    "        actor.sanity = sanityRaw;\n"
-    "    }",
-    "delta green willpower/sanity")
+    "const actors = results.slice(0, limit).map(worldActorToFoundry);",
+    "const actors = results.slice(0, limit).map((a) => worldActorToFoundry(a, this.worldData?.system, this.worldData?.actors));",
+    "search actors map")
+
+s = swap(s,
+    "        return worldActorToFoundry(actor);",
+    "        return worldActorToFoundry(actor, this.worldData.system, this.worldData.actors);",
+    "get actor map")
+
+s = swap(s,
+    "        validateAttributePatch(patch, actor, rawSystem);",
+    "        validateAttributePatch(patch, actor, rawSystem, this.worldData?.system);",
+    "validate call")
+
+s = swap(s, """     * Client-side validation, using the actor's current data, rejects:
+     *  - HP value exceeding `max + temp`,
+     *  - spell-slot value exceeding its `max`,
+     *  - exhaustion outside `0–10` (2024 rules) or `0–6` (2014 rules).""",
+"""     * Client-side validation, using the actor's current data, rejects any write
+     * above a pool's maximum or below zero — for whatever pools the system's
+     * profile resolved (health, willpower, sanity, armor). It holds no rules for
+     * any particular game: an unknown system is not judged by another's rules.""",
+    "validator doc")
+
+# 9b. roll_dice — a GM roll is the GM's side of the table. The result is posted
+#     into Foundry chat whispered to the GM, never publicly. In a browser the
+#     recipients come from ChatMessage.getWhisperRecipients("GM"); the MCP server
+#     has no ChatMessage class, so postRollToGm reads the world's GAMEMASTER users.
+#     Posting is best-effort: the roll's numbers are returned either way.
+s = swap(s, """            const onSession = (data) => {
+                if (!data?.userId) {""",
+"""            const onSession = (data) => {
+                // local patch: remember who we are — a chat message needs an author
+                this.sessionUserId = data?.userId ?? null;
+                if (!data?.userId) {""",
+    "session user id")
+
+s = swap(s, """                if (reason) {
+                    result.reason = reason;
+                }
+                return result;
+            }""",
+"""                if (reason) {
+                    result.reason = reason;
+                }
+                result.posted = await this.postRollToGm(result, reason);
+                return result;
+            }""",
+    "rest roll whisper")
+
+s = swap(s, """        return this.fallbackDiceRoll(formula, reason);
+    }""",
+"""        const local = this.fallbackDiceRoll(formula, reason);
+        local.posted = await this.postRollToGm(local, reason);
+        return local;
+    }
+""" + open(_os.path.join(patches, "roll-whisper.js")).read().rstrip("\n"),
+    "local roll whisper")
+
+# the tool card says where the roll went, so a missing whisper is visible
+_dice = sys.argv[1] + "/dist/tools/handlers/dice.js"
+_d = open(_dice).read()
+_d = swap(_d, "**Timestamp:** ${result.timestamp}`);",
+"**Timestamp:** ${result.timestamp}\n"
+"${result.posted?.posted ? `**Posted:** whispered to the GM (${result.posted.whisper.length} recipient${result.posted.whisper.length === 1 ? '' : 's'})` : `**Posted:** not in chat${result.posted?.error ? ` — ${result.posted.error}` : ''}`}`);",
+    "dice card whisper")
+open(_dice, "w").write(_d)
+
+def replace_span(text, start_marker, end_marker, new_text, label):
+    i = text.index(start_marker)
+    j = text.index(end_marker, i)
+    return text[:i] + new_text + text[j:]
+
+s = replace_span(s,
+    "function worldActorToFoundry(a) {",
+    "\nfunction worldSceneToFoundry(s) {",
+    open(_os.path.join(patches, "actor-mapping.js")).read(),
+    "actor mapping")
+
+# the D&D-only validator (and its exhaustion clamp) go away entirely: bounds now
+# come from whatever pools the profile resolved.
+_v = s.index("/**\n * Reads the actor's game-system id from raw world data, when available.")
+s = s[:_v] + open(_os.path.join(patches, "actor-validation.js")).read()
 open(client, "w").write(s)
 
-# 10. actors.js — show willpower and sanity on the actor detail card
-act = sys.argv[1] + "/dist/tools/handlers/actors.js"
-s = open(act).read()
-s = swap(s,
-    "**Armor Class:** ${actor.ac?.value || 'Unknown'}",
-    "**Armor Class:** ${actor.ac?.value || 'Unknown'}${actor.wp ? `\\n**Willpower:** ${actor.wp.value}/${actor.wp.max}` : ''}${typeof actor.sanity === 'number' ? `\\n**Sanity:** ${actor.sanity}` : ''}",
-    "actor card vitals")
-open(act, "w").write(s)
+# 10. actors.js — the card renders resolved roles, not HP/AC/Level by name
+_act = sys.argv[1] + "/dist/tools/handlers/actors.js"
+_shutil.copy(_os.path.join(patches, "actors-handlers.js"), _act)
 
 print("patched OK")
 PY
