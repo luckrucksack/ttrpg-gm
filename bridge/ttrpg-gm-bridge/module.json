@@ -1,0 +1,21 @@
+{
+  "id": "ttrpg-gm-bridge",
+  "title": "TTRPG GM Bridge",
+  "description": "Reports player-initiated actions (chat, rolls, combat turns, token moves) to a local GM receiver. Foundry remains the sole authority for game state; this module only reports what happened.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "12",
+    "verified": "14"
+  },
+  "esmodules": [
+    "scripts/module.js"
+  ],
+  "socket": false,
+  "authors": [
+    {
+      "name": "Chris Coon"
+    }
+  ],
+  "url": "https://github.com/luckrucksack/ttrpg-gm",
+  "flags": {}
+}
