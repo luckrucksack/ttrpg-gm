@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .clock import Clock, format_iso, parse_duration, parse_iso
-from .store import ACTOR_STATES, Store, StoreError, new_convergence, new_event
+from .store import ACTOR_STATES, SCOPED_STATES, Store, StoreError, new_convergence, new_event
 
 APPLY_FIELDS = ("state", "state_detail", "where", "wants", "next")
 
@@ -71,6 +71,11 @@ def _fire(store: Store, event: dict, now_iso: str) -> None:
         for field in APPLY_FIELDS:
             if applied.get(field):
                 actor[field] = applied[field]
+        # A state change that names no new detail clears the old one: the reason
+        # an actor was WAITING-ON must not survive into ACTIVE.
+        if applied.get("state") and not applied.get("state_detail"):
+            if actor["state"] not in SCOPED_STATES:
+                actor["state_detail"] = ""
         if actor["state"] == "WAITING-ON" and "state" not in applied:
             actor["state"] = "ACTIVE"
             actor["state_detail"] = ""

@@ -28,9 +28,7 @@ from .engine import (
     wrapup,
 )
 from .migrate import migrate_file
-from .store import ACTOR_KINDS, ACTOR_STATES, Store, StoreError, new_event
-
-SCOPED_STATES = ("WAITING-ON", "STILLED-BY")
+from .store import ACTOR_KINDS, ACTOR_STATES, SCOPED_STATES, Store, StoreError, new_event
 
 
 def campaign_dir(name: str) -> Path:
@@ -48,6 +46,10 @@ def _state_with_detail(state: str | None, detail: str | None) -> dict:
     payload: dict = {}
     if state:
         payload["state"] = state
+        if detail is None and state not in SCOPED_STATES:
+            # leaving a scoped state drops its reason; keeping it would attach
+            # "waiting on the samples" to an ACTIVE actor
+            payload["state_detail"] = ""
     if detail is not None:
         payload["state_detail"] = detail
     return payload

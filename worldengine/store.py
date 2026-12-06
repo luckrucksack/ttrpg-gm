@@ -17,6 +17,8 @@ from .clock import Clock, format_iso, parse_iso
 
 SCHEMA_VERSION = 1
 ACTOR_STATES = ("ACTIVE", "WAITING-ON", "STILLED-BY", "DONE", "UNREVIEWED")
+# states that are meaningless without a named cause
+SCOPED_STATES = ("WAITING-ON", "STILLED-BY")
 ACTOR_KINDS = ("npc", "faction", "creature", "place", "other")
 EVENT_KINDS = ("scheduled", "semantic")
 
