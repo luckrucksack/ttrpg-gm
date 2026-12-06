@@ -127,9 +127,12 @@ What was taken from that design, because it was better than the original brief:
 
 - **Emitter inversion.** Capture on every client, filter by acting user, not on
   "is this the GM's tab" — otherwise nothing is captured while the GM is away.
-- **Secret rolls.** When the GM rolls through the bridge, the result is
-  whispered to the GM rather than posted publicly
-  (`ChatMessage.getWhisperRecipients("GM")` is the browser-side call; the MCP
-  server has no `ChatMessage` class, so it whispers to the world's GM user ids).
+- **Secret rolls, as an exception.** The mechanism was right — a GM roll can be
+  whispered to the GM's user ids (`ChatMessage.getWhisperRecipients("GM")` is the
+  browser-side call; the MCP server has no `ChatMessage` class, so it whispers to
+  the world's GM user ids) — but the default it implied was wrong. The owner's
+  rule is that GM rolls are seen by the players, and only a roll whose number
+  would settle a question should be secret. So the whisper is now opt-in per
+  roll, and public chat is the ordinary path.
 
 Nothing else from that design is wanted.

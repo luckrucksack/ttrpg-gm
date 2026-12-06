@@ -3,6 +3,38 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-06 (dice) — composed from the sheet, open to the table, proven real.**
+The whisper default was wrong and is gone: `roll_dice` posts to public chat, and
+`secret=true` is a per-roll opt-in the GM asks for when seeing the number would
+settle a question. The doctrine lives in `bot/skills/ttrpg-foundry-bridge.md`,
+not in code: a trap is rolled openly and the consequence narrated only if it
+sprung; an NPC's lie is secret because the number answers the scene's question;
+anything else is open, and a secret roll states its reason.
+
+Rolls are now composed instead of hand-built. `roll_dice(actor="Ghent",
+check="Alertness", modifier=-20)` reads the value off that actor's own sheet
+(`bridge/systems/roll.mjs`), applies the modifier, and prints the arithmetic on
+the tool card and in the chat card, so a dropped adjustment is visible instead
+of quietly changing the odds. The die and the roll direction come from the
+system profile (`roll: {die, mode}`), which is data; nothing in the code names a
+game system. A check that cannot be found is refused with the fields that come
+close, and a named field that holds no number is named rather than read as zero.
+
+The RNG was measured, not asserted: 10,000 d100 through the real MCP server —
+chi-square 102.08 against df 99 (critical value 148.23 at p=0.001), mean 50.54,
+every face present, worst face 24% above expectation, longest repeating run 3,
+lag-1 correlation -0.0135, and a fresh server process sharing 0 of its first 20
+results with the first. `tests/rng_proof.mjs` re-runs it.
+
+The measurement also exposed the real problem: **Foundry does not roll these
+dice.** `POST /api/dice/roll` returns 404 on 14.365, so the REST branch in the
+vendored client is dead and every roll is evaluated by the bridge's own
+`Math.random()`. The numbers are uniform and honest, but they are not Foundry's
+Roll engine and the chat card is not a Foundry roll. Every result now names the
+engine that produced it, on the tool card and in chat. Rolling through Foundry
+itself needs the module to execute the roll in a browser client; that is the
+next piece of work, and it needs the module enabled in the world first.
+
 **2026-12-06 (bridge) — actor reads resolve by meaning, not by system name.**
 `get_actor_details` no longer names D&D fields anywhere. One resolver
 (`bridge/systems/resolver.mjs`) scores a sheet's own fields for each role —

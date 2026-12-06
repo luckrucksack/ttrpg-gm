@@ -108,5 +108,11 @@
     "resolved_at": "2026-12-06",
     "world": "deltagreen",
     "source": "bridge/read-world.cjs dump actors"
+  },
+  "roll": {
+    "die": "1d100",
+    "mode": "under",
+    "provenance": "inferred",
+    "why": "skills and statistics on these sheets are percentile targets and the sheet itself carries the x5 form of each statistic (statistics.str.x5), so the roll is d100 under the value the caller names; nothing is multiplied here"
   }
 }

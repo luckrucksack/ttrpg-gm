@@ -124,7 +124,7 @@ mcp_foundry_get_combat_state()
 mcp_foundry_set_initiative(combatantId="...", initiative=18)
 mcp_foundry_next_turn(skipDefeated=true)
 mcp_foundry_end_combat()
-mcp_foundry_roll_dice(formula="1d20+2")
+mcp_foundry_roll_dice(actor="Ghent", check="Firearms", modifier=-20, reason="shooting in the dark")
 ```
 
 Marking a combatant defeated is **not a tool**. Set the actor's health/wound
@@ -214,10 +214,11 @@ recovery only.
 
 ### During the scene
 
-- Opposed rolls use the NPC's own sheet skill value. Never invent a target
-  number when the actor has the skill.
-- GM rolls go through the Foundry dice roller so they land in the chat log with
-  the formula visible. The player rolls his own and reports numbers.
+- Every roll is composed from the sheet, posted with its arithmetic visible,
+  and open to the table unless a reason makes it secret. See **Dice** below.
+  Never invent a target number when the actor has the skill.
+- The player rolls his own and reports the number; you roll yours through the
+  bridge and read the result back.
 - Handouts are pushed, not described. The module's Handouts journal holds the
   dashboard footage, the tape, notes, the sandstone chunk, the green box
   contents. When the fiction hands one over, put it in front of the player.
@@ -288,6 +289,50 @@ cannot name its tether, it is drift, and drift is what we are avoiding.
 Practical shape of a bridge invention: the smallest thing that satisfies the
 moment (a name, a job, one habit, one want), knowledge bounded by the job, and
 a note in the campaign folder so the next session keeps it consistent.
+
+## Dice
+
+**A result that did not come back from a tool call is a fabricated result.**
+Never narrate a number the bridge did not return — not a roll, not a total, not
+"the die comes up 43." If a roll is called for, call `roll_dice` and read the
+answer. This is the anti-fake rule at the table, and it has no exceptions.
+
+**Compose, do not hand-build.** `roll_dice(actor="Ghent", check="Alertness",
+modifier=-20)` reads the value off that actor's own sheet, applies the modifier,
+and returns the arithmetic. Pass the skill or attribute as the sheet spells it.
+The result always prints formula, total, breakdown and check line, so a dropped
+adjustment is visible to everyone instead of quietly changing the odds. If the
+check cannot be found the tool refuses and names the fields that come close;
+if a name matches more than one field it lists them and you pass the path you
+mean. Report a refusal; never substitute a number.
+
+**Open by default.** The GM's rolls are the table's to see. `secret=true` is the
+exception, used only when seeing the number would settle a question the players
+are meant to keep open:
+
+- **A trap or hazard.** Call for the roll openly, in front of them. If it
+  springs, narrate the consequence. If it does not, stay silent and let them
+  walk on. The roll is visible; the outcome is what stays hidden.
+- **An NPC's lie or honesty.** That roll is secret, because the players reading
+  the number settles the question the scene exists to ask.
+- Anything else where the number *is* the answer is secret. Everything else is
+  public.
+
+When a roll is secret, the `reason` says why in a few words, so the chat log
+explains itself later. A secret roll with no stated reason is a GM hiding a
+roll for no reason.
+
+**Roll unprompted.** A good GM rolls things the players never asked about: an
+NPC's reaction, whether a guard notices, whether the weather turns, what happens
+offscreen while they argue. These are composed from the same sheets through the
+same tool — the system's own skills and attributes, resolved from the actor, not
+a hardcoded list of checks. A hazard with no actor of its own takes a bare
+formula (`roll_dice(formula="1d100")`), still a real tool call.
+
+**Posting.** Rolls post to chat by default. `post=false` rolls without posting,
+for prep and audits. The result says which engine produced the numbers; when it
+says the local evaluator, Foundry did not roll it and the chat card will not
+look like a Foundry roll.
 
 ## Error handling
 

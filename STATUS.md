@@ -7,6 +7,14 @@ offscreen world engine is built and exercised end to end; the next test is
 running it in play. Actor reads are system-agnostic; a player-action feed exists
 and is off until the module is enabled in the world.
 
+**Dice.** Rolls compose from the actor's sheet and post publicly by default;
+`secret` is a per-roll exception with a stated reason. The numbers come from the
+bridge's own evaluator, not Foundry's: `/api/dice/roll` is 404 on 14.365, so the
+REST path in the vendored client is dead. Uniformity is measured, not assumed
+(`node tests/rng_proof.mjs 10000`). Rolling inside Foundry needs the module to
+run the roll in a browser client, which is the next piece of work and needs the
+module enabled first.
+
 ## Where things stand
 
 - **Campaign:** `delta-green-convergence` finished. The world `deltagreen`

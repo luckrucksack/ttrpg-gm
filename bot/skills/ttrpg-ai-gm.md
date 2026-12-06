@@ -56,7 +56,8 @@ machinery lives. It exists so no context has to be rebuilt from conversation.
 - `ttrpg-campaign-tools.md`: Table & Mechanics Doctrine; Table craft (combat,
   creatures, stalls, pressure); Running people at the table; Checks and
   information; session, memory, and NPC-dossier practice.
-- `ttrpg-foundry-bridge.md`: the Foundry tool reference and the GM operations
+- `ttrpg-foundry-bridge.md`: the Foundry tool reference, the dice doctrine
+  (composed rolls, open by default, never narrated), and the GM operations
   that keep the world honest (bridge check, failure modes, content
   provisioning, verification).
 - `ttrpg-prep.md`: the Pre-Game Protocol. Read the adventure and write the

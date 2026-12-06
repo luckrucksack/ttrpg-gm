@@ -40,6 +40,56 @@ cp "$TARGET/dist/tools/handlers/journals.js" "$TARGET/dist/tools/handlers/journa
 cp "$TARGET/dist/tools/definitions.js" "$TARGET/dist/tools/definitions.js.pristine"
 
 python3 - "$TARGET" "$HERE/patches" "$HERE/../systems/resolver.mjs" <<'PY'
+_DICE_TOOLS = """export const diceTools = [
+    {
+        name: 'roll_dice',
+        description: ROLL_DICE_DESCRIPTION,
+        inputSchema: {
+            type: 'object',
+            properties: {
+                formula: {
+                    type: 'string',
+                    description: "Dice formula, e.g. 1d20+5. Omit when composing from a sheet with actor + check.",
+                },
+                actor: {
+                    type: 'string',
+                    description: "Actor name whose sheet the check is read from (e.g. Ghent). Required with check.",
+                },
+                check: {
+                    type: 'string',
+                    description: "Skill or attribute to test, as the sheet names it (e.g. Alertness, or statistics.str.x5). Composed from that actor sheet.",
+                },
+                modifier: {
+                    type: 'number',
+                    description: "Situational adjustment the GM intends, e.g. -20 for darkness.",
+                },
+                secret: {
+                    type: 'boolean',
+                    description: "Whisper to the GM only. Use ONLY when seeing the number would spoil the answer; rolls are public by default.",
+                },
+                post: {
+                    type: 'boolean',
+                    description: "Post to Foundry chat (default true). False rolls without posting, for prep and audits.",
+                },
+                reason: {
+                    type: 'string',
+                    description: "Short reason for the roll, shown in chat and the log.",
+                },
+            },
+            required: [],
+        },
+    },
+];"""
+_ROLL_DICE = (
+    "Roll dice and return the total with a per-term breakdown, or compose a named check from an actor sheet. "
+    "Bare formula: dice terms and whole numbers joined by + or -, e.g. 1d20+5 or 2d6 + 1d4; every term counts. "
+    "Named check: pass actor and check (the skill or attribute as the sheet names it, e.g. Alertness or STR) and the value is read off that sheet and applied for you, with any situational modifier; the arithmetic is printed so a dropped adjustment is visible on the table. "
+    "A named check that cannot be found on the sheet is refused with the fields that come close, never guessed. "
+    "Rolls post to Foundry chat publicly by default: a GM roll is the table to see. Set secret true ONLY when seeing the number would settle a question the players are meant to keep open, such as whether an NPC is lying or a hidden hazard triggered. "
+    "Set post false to roll without posting, for prep and audits. "
+    "This transport evaluates the roll in the bridge, not in Foundry, and the result always says which engine produced it. "
+    "Use when: the user asks for a check, save, attack, damage, or any random result."
+)
 import sys
 
 target = sys.argv[1] + "/dist/tools/handlers/journals.js"
@@ -240,11 +290,13 @@ s = swap(s, """     * Client-side validation, using the actor's current data, re
      * any particular game: an unknown system is not judged by another's rules.""",
     "validator doc")
 
-# 9b. roll_dice — a GM roll is the GM's side of the table. The result is posted
-#     into Foundry chat whispered to the GM, never publicly. In a browser the
-#     recipients come from ChatMessage.getWhisperRecipients("GM"); the MCP server
-#     has no ChatMessage class, so postRollToGm reads the world's GAMEMASTER users.
-#     Posting is best-effort: the roll's numbers are returned either way.
+# 9b. roll_dice — public by default; secret only when the caller asks; the card
+#     names the engine that produced the numbers. A named check is composed from
+#     the actor's own sheet (bridge/systems/roll.mjs) so the skill value and any
+#     situational modifier are in the formula instead of in the GM's head.
+_shutil.copy(_os.path.join(_os.path.dirname(sys.argv[3]), "roll.mjs"),
+             _os.path.join(_sys_dir, "roll.mjs"))
+
 s = swap(s, """            const onSession = (data) => {
                 if (!data?.userId) {""",
 """            const onSession = (data) => {
@@ -252,6 +304,11 @@ s = swap(s, """            const onSession = (data) => {
                 this.sessionUserId = data?.userId ?? null;
                 if (!data?.userId) {""",
     "session user id")
+
+s = swap(s, "    async rollDice(formula, reason) {",
+"""    async rollDice(formula, reason, opts = {}) {
+        const { secret = false, post = true } = opts;""",
+    "roll dice signature")
 
 s = swap(s, """                if (reason) {
                     result.reason = reason;
@@ -261,28 +318,45 @@ s = swap(s, """                if (reason) {
 """                if (reason) {
                     result.reason = reason;
                 }
-                result.posted = await this.postRollToGm(result, reason);
+                result.engine = 'foundry';
+                if (post) {
+                    result.posted = await this.postRoll(result, reason, { secret });
+                }
                 return result;
             }""",
-    "rest roll whisper")
+    "rest roll post")
 
 s = swap(s, """        return this.fallbackDiceRoll(formula, reason);
     }""",
 """        const local = this.fallbackDiceRoll(formula, reason);
-        local.posted = await this.postRollToGm(local, reason);
+        local.engine = 'local';
+        if (post) {
+            local.posted = await this.postRoll(local, reason, { secret });
+        }
         return local;
     }
-""" + open(_os.path.join(patches, "roll-whisper.js")).read().rstrip("\n"),
-    "local roll whisper")
+""" + open(_os.path.join(patches, "roll-post.js")).read().rstrip(),
+    "local roll post")
 
-# the tool card says where the roll went, so a missing whisper is visible
-_dice = sys.argv[1] + "/dist/tools/handlers/dice.js"
-_d = open(_dice).read()
-_d = swap(_d, "**Timestamp:** ${result.timestamp}`);",
-"**Timestamp:** ${result.timestamp}\n"
-"${result.posted?.posted ? `**Posted:** whispered to the GM (${result.posted.whisper.length} recipient${result.posted.whisper.length === 1 ? '' : 's'})` : `**Posted:** not in chat${result.posted?.error ? ` — ${result.posted.error}` : ''}`}`);",
-    "dice card whisper")
-open(_dice, "w").write(_d)
+# the tool card is replaced wholesale: composition, engine, and where it posted
+_shutil.copy(_os.path.join(patches, "dice-handler.js"),
+             sys.argv[1] + "/dist/tools/handlers/dice.js")
+
+# the description the model reads: public by default, secret on request, and the
+# truth about which engine rolls (this transport evaluates in the bridge)
+_tdef = sys.argv[1] + "/dist/tools/definitions.js"
+_t = open(_tdef).read()
+_i = _t.index("export const ROLL_DICE_DESCRIPTION = '")
+_j = _t.index("';", _i)
+_t = _t[:_i] + "export const ROLL_DICE_DESCRIPTION = '" + _ROLL_DICE + "';" + _t[_j + 2:]
+
+# the schema the model reads: actor/check/modifier/secret/post are part of the
+# tool, and formula is no longer required (a composed check supplies it).
+# Replaced as a whole array so the build cannot depend on upstream whitespace.
+_di = _t.index("export const diceTools = [")
+_dj = _t.index("];", _di) + 2
+_t = _t[:_di] + _DICE_TOOLS + _t[_dj:]
+open(_tdef, "w").write(_t)
 
 def replace_span(text, start_marker, end_marker, new_text, label):
     i = text.index(start_marker)
