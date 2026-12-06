@@ -3,6 +3,15 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-05 (documents) — MarkItDown wired, judgment instead of a trigger.**
+MarkItDown 0.1.10 runs as a persistent uv tool with the PDF reader, plus a
+`pdf2md` wrapper. The PDF pipeline now calls the CLI instead of importing the
+package, so a Hermes update cannot wipe it. The global `markitdown-automation`
+skill was rewritten: it used to say "always convert every file," which is
+pattern matching; it now says to convert when the task needs the document's
+content or structure, and to read the better copy when the text already exists
+(repo, web page, Foundry module). Installed in every profile.
+
 **2026-12-05 (readers) — Ground truth for every collection the table uses.**
 Replaced the actor-only reader with `bridge/read-world.cjs`, which reads the
 world's LevelDB directly: actors (HP, WP, SAN, breaking point, skills, embedded

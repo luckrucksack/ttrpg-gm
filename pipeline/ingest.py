@@ -30,11 +30,24 @@ MAX_PDF_PAGES_CHUNK = 20  # Process in chunks to avoid context overflow
 # ── Stage 1: MarkItDown ────────────────────────────────────────────────
 
 def markitdown_convert(pdf_path: str) -> str:
-    """Convert PDF to markdown text via MarkItDown with OCR."""
-    from markitdown import MarkItDown
-    md = MarkItDown(enable_plugins=True)
-    result = md.convert(pdf_path)
-    return result.text_content
+    """Convert a document to markdown with the MarkItDown CLI.
+
+    Uses the persistent uv-tool install (~/.local/bin/markitdown), not an
+    in-process import: Hermes updates rebuild their Python environments and
+    would silently drop a package installed there.
+    """
+    import shutil
+    import subprocess
+
+    exe = shutil.which("markitdown") or os.path.expanduser("~/.local/bin/markitdown")
+    if not os.path.exists(exe):
+        raise RuntimeError(
+            "markitdown not found; install it with: uv tool install 'markitdown[pdf]'"
+        )
+    proc = subprocess.run([exe, pdf_path], capture_output=True, text=True, timeout=600)
+    if proc.returncode != 0:
+        raise RuntimeError("markitdown failed: " + (proc.stderr or "").strip()[:500])
+    return proc.stdout
 
 
 # ── Stage 2: LLM Extraction ─────────────────────────────────────────────
