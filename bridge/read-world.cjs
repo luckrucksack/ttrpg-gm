@@ -16,7 +16,13 @@
  *   node bridge/read-world.cjs scene <id|name>
  *   node bridge/read-world.cjs messages [--limit N]
  *   node bridge/read-world.cjs combat
+ *   node bridge/read-world.cjs dump <collection>   # raw documents, for the resolver
  * Add --json for machine output.
+ *
+ * Actor vitals are resolved by meaning (bridge/systems/resolver.mjs), not by
+ * this world's system name: the world's system id picks a cached profile, and
+ * an unknown system falls back to a heuristic mapping that reports what it
+ * could not resolve instead of guessing.
  *
  * Env: FOUNDRY_WORLD (default deltagreen)
  *      CLASSIC_LEVEL (default Foundry's bundled module)
@@ -32,18 +38,41 @@ const limitIdx = argv.indexOf("--limit");
 const limit = limitIdx >= 0 ? Number(argv[limitIdx + 1]) || 20 : 20;
 if (limitIdx >= 0) argv.splice(limitIdx, 2);
 
-const world = process.env.FOUNDRY_WORLD || "deltagreen";
-const dataRoot = path.join(
-  os.homedir(),
-  "Library/Application Support/FoundryVTT/Data/worlds",
-  world,
-  "data"
-);
+const WORLDS_ROOT = path.join(os.homedir(), "Library/Application Support/FoundryVTT/Data/worlds");
+// Never assume a world name: honour the env var, else use the only world there
+// is, else say which ones exist.
+function pickWorld() {
+  if (process.env.FOUNDRY_WORLD) return process.env.FOUNDRY_WORLD;
+  let dirs = [];
+  try {
+    dirs = fs.readdirSync(WORLDS_ROOT, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  } catch (e) {
+    throw new Error("no Foundry data directory at " + WORLDS_ROOT);
+  }
+  if (dirs.length === 1) return dirs[0];
+  throw new Error(`several worlds (${dirs.join(", ")}) — set FOUNDRY_WORLD`);
+}
+const world = pickWorld();
+const dataRoot = path.join(WORLDS_ROOT, world, "data");
 const classicPath =
   process.env.CLASSIC_LEVEL ||
   "/Applications/FoundryVTT.app/Contents/Resources/app/node_modules/classic-level";
 
+// The world's own manifest names its game system. Never infer it from the
+// world folder name, and never hardcode a system id.
+function worldSystem() {
+  const manifest = path.join(path.dirname(dataRoot), "world.json");
+  try {
+    const w = JSON.parse(fs.readFileSync(manifest, "utf8"));
+    return { id: w.system || "unknown", title: w.title || w.id || "unknown", version: w.systemVersion || null };
+  } catch (e) {
+    return { id: "unknown", title: "unknown", version: null };
+  }
+}
+
 let ClassicLevel;
+// loaded in main(): the resolver is ESM, this file is CommonJS
+let resolveActorVitals, formatVitals;
 try {
   ({ ClassicLevel } = require(classicPath));
 } catch (e) {
@@ -58,6 +87,7 @@ const COLLECTIONS = {
   scenes: "scenes",
   messages: "messages",
   combats: "combats",
+  users: "users",
 };
 
 function stripHtml(html) {
@@ -162,22 +192,22 @@ async function readActor(id) {
   });
 }
 
-function actorSummary(a, embedded) {
+function actorSummary(a, embedded, system, samples) {
   const sys = a.system || {};
-  const num = (v) => (v && typeof v === "object" ? v.value : v);
-  const max = (v) => (v && typeof v === "object" ? v.max : undefined);
+  const v = resolveActorVitals(sys, { systemId: system.id, sampleActors: samples });
   return {
     id: a._id,
     name: a.name,
     type: a.type,
-    health: { value: num(sys.health), max: max(sys.health) },
-    wp: { value: num(sys.wp), max: max(sys.wp) },
-    sanity: num(sys.sanity),
-    breaking_point: num(sys.breaking_point),
+    system: system.id,
+    profile: v.method,
+    vitals: v.roles,
+    unresolved: v.unresolved,
+    available: v.available,
     skills: Object.fromEntries(
-      Object.entries(sys.skills || {}).map(([k, v]) => [
+      Object.entries(sys.skills || {}).map(([k, v2]) => [
         k,
-        v && typeof v === "object" ? v.proficiency ?? v.value ?? null : v,
+        v2 && typeof v2 === "object" ? v2.proficiency ?? v2.value ?? null : v2,
       ])
     ),
     items: embedded,
@@ -185,12 +215,12 @@ function actorSummary(a, embedded) {
 }
 
 function printActor(s) {
-  console.log(`${s.name} (${s.type})`);
-  console.log(
-    `HP ${s.health.value}/${s.health.max}  WP ${s.wp.value}/${s.wp.max}` +
-      (s.sanity != null ? `  SAN ${s.sanity}` : "") +
-      (s.breaking_point != null ? `  BP ${s.breaking_point}` : "")
-  );
+  console.log(`${s.name} (${s.type}) [system: ${s.system}, profile: ${s.profile}]`);
+  console.log(formatVitals({ roles: s.vitals, unresolved: s.unresolved }) || "(no vitals resolved)");
+  if (s.unresolved.length) {
+    const avail = s.available.slice(0, 8).map((f) => `${f.path} ${f.shape}`).join(", ");
+    if (avail) console.log(`unresolved ${s.unresolved.join(", ")} — fields present: ${avail}`);
+  }
   const skills = Object.entries(s.skills || {})
     .sort((x, y) => String(x[0]).localeCompare(String(y[0])))
     .map(([k, v]) => `${k} ${v}`)
@@ -200,11 +230,16 @@ function printActor(s) {
 }
 
 async function main() {
+  ({ resolveActorVitals, formatVitals } = await import(path.join(__dirname, "systems", "resolver.mjs")));
   const cmd = argv[0];
   if (!cmd) {
-    console.error("usage: read-world.cjs <list|actor|item|journal|scene|messages|combat> ...");
+    console.error("usage: read-world.cjs <list|actor|item|journal|scene|messages|combat|dump> ...");
     process.exit(2);
   }
+  // One actor set for the whole run: the heuristic profile is built from all of
+  // them, so a blank field on one sheet does not look like a missing stat.
+  let allActors = null;
+  const actorSamples = async () => (allActors ??= await loadAll("actors"));
 
   if (cmd === "list") {
     const name = argv[1];
@@ -223,12 +258,21 @@ async function main() {
     return;
   }
 
+  if (cmd === "dump") {
+    const name = argv[1];
+    if (!COLLECTIONS[name]) {
+      console.error("unknown collection: " + name);
+      process.exit(2);
+    }
+    return console.log(JSON.stringify(await loadAll(name)));
+  }
+
   if (cmd === "actor") {
     const docs = await loadAll("actors");
     const hit = findByName(docs, argv[1]);
     if (!hit) throw new Error("actor not found: " + argv[1]);
     const full = await readActor(hit._id);
-    const s = actorSummary(full.doc, full.items);
+    const s = actorSummary(full.doc, full.items, worldSystem(), await actorSamples());
     if (asJson) return console.log(JSON.stringify(s, null, 1));
     return printActor(s);
   }

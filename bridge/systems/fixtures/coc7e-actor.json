@@ -1,0 +1,28 @@
+{
+  "_id": "FixtureCoC7eActor1",
+  "name": "Fixture Investigator",
+  "type": "character",
+  "system": {
+    "attribs": {
+      "str": { "value": 50 },
+      "con": { "value": 60 },
+      "siz": { "value": 55 },
+      "dex": { "value": 45 },
+      "app": { "value": 50 },
+      "int": { "value": 70 },
+      "pow": { "value": 65 },
+      "edu": { "value": 80 },
+      "hp": { "value": 11, "max": 11 },
+      "mp": { "value": 13, "max": 13 },
+      "san": { "value": 65, "max": 99 },
+      "luck": { "value": 40 }
+    },
+    "skills": {
+      "Accounting": { "value": 5, "base": 5 },
+      "Dodge": { "value": 22, "base": 22 },
+      "Library Use": { "value": 20, "base": 20 }
+    },
+    "conditions": { "prone": false, "unconscious": false, "dying": false },
+    "details": { "age": 34, "occupation": "Journalist", "biography": { "value": "" } }
+  }
+}

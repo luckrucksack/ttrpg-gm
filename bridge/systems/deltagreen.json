@@ -1,0 +1,112 @@
+{
+  "system": "deltagreen",
+  "title": "Delta Green",
+  "version": "2.0.1",
+  "roles": {
+    "health": {
+      "path": "health",
+      "value_path": "health.value",
+      "max_path": "health.max",
+      "label": "Health",
+      "confidence": 0.83,
+      "why": [
+        "name evidence on \"health\"",
+        "shape {value, max}",
+        "present on 11/11 actors"
+      ]
+    },
+    "willpower": {
+      "path": "wp",
+      "value_path": "wp.value",
+      "max_path": "wp.max",
+      "label": "WP",
+      "confidence": 0.83,
+      "why": [
+        "name evidence on \"wp\"",
+        "shape {value, max}",
+        "present on 11/11 actors"
+      ]
+    },
+    "sanity": {
+      "path": "sanity",
+      "value_path": "sanity.value",
+      "max_path": "sanity.max",
+      "label": "Sanity",
+      "confidence": 0.83,
+      "why": [
+        "name evidence on \"sanity\"",
+        "shape {value, max}",
+        "present on 9/11 actors"
+      ]
+    }
+  },
+  "unresolved": [
+    "armor",
+    "level"
+  ],
+  "stats": [
+    {
+      "path": "statistics.str",
+      "label": "Str",
+      "shape": "{value}"
+    },
+    {
+      "path": "statistics.con",
+      "label": "Con",
+      "shape": "{value}"
+    },
+    {
+      "path": "statistics.dex",
+      "label": "Dex",
+      "shape": "{value}"
+    },
+    {
+      "path": "statistics.int",
+      "label": "Int",
+      "shape": "{value}"
+    },
+    {
+      "path": "statistics.pow",
+      "label": "Pow",
+      "shape": "{value}"
+    },
+    {
+      "path": "statistics.cha",
+      "label": "Cha",
+      "shape": "{value}"
+    },
+    {
+      "path": "corruption",
+      "label": "Corruption",
+      "shape": "{value}"
+    },
+    {
+      "path": "hit_points",
+      "label": "Hit points",
+      "shape": "{value, max}"
+    },
+    {
+      "path": "willpower_points",
+      "label": "Willpower points",
+      "shape": "{value, max}"
+    },
+    {
+      "path": "sanity_points",
+      "label": "Sanity points",
+      "shape": "{value, max}"
+    },
+    {
+      "path": "breaking_point",
+      "label": "Breaking point",
+      "shape": "{value, max}"
+    }
+  ],
+  "provenance": {
+    "method": "heuristic",
+    "sample_actor": "The Baby",
+    "actors_sampled": 11,
+    "resolved_at": "2026-12-06",
+    "world": "deltagreen",
+    "source": "bridge/read-world.cjs dump actors"
+  }
+}
