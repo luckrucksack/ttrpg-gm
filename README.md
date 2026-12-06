@@ -50,7 +50,8 @@ the repository. Campaign data lives under `campaigns/`, which is gitignored.
 ## Repository layout
 
 - `pipeline/` — PDF adventure ingestion (MarkItDown and an LLM), the fallback
-  when a module has no readable Foundry text.
+  when a module has no readable Foundry text. Experimental: needs MarkItDown
+  installed, and the installer does not install it.
 - `bridge/` — the pinned, patched Foundry MCP bridge and its health check.
 - `bot/skills/` — the AI GM doctrine set, plus `packages/` with the runtime
   skills the installer registers.

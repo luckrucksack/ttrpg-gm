@@ -28,6 +28,11 @@ for f in "$REPO"/templates/campaign/*; do
   sed "s/{{CAMPAIGN}}/$NAME/g" "$f" > "$DEST/$(basename "$f")"
 done
 
+( cd "$REPO" && python3 -m playkit brief "$DEST/scenario.yaml" >/dev/null ) \
+  && echo "play state initialized: $DEST/play-state.json"
+( cd "$REPO" && python3 -m worldengine init "$NAME" --label "Day 1" >/dev/null ) \
+  && echo "world engine initialized: $DEST/engine.json"
+
 cat <<EOF
 Campaign scaffolded: $DEST
 

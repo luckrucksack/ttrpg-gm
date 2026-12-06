@@ -250,6 +250,12 @@ Foundry's bundled `classic-level` at
 `/Applications/FoundryVTT.app/Contents/Resources/app/node_modules/classic-level`.
 Do that before reporting any world state as fact.
 
+For a player or NPC sheet, use the reader rather than the generic tool:
+`node bridge/read-actor.cjs <actor-id> [--json]`. `get_actor_details` reports
+Unknown for Delta Green because health lives at `system.health`; the reader
+returns HP, WP, SAN, breaking point, every skill proficiency, and the embedded
+items.
+
 ### Cast and content: as written first, invention as bridge
 
 The written material is followed as written whenever it can be. That is the

@@ -1,3 +1,8 @@
+> **Status 2026-12-05:** the installer, doctor, campaign scaffold, skill sync,
+> and quickstart are implemented and tested (see `docs/quickstart.md`). Still
+> open: the clean-room run on another machine, a private campaign-data repo, and
+> a second game system.
+
 # Plug and play: what ships, what does not, and what it takes
 
 Written 2026-12-05. The goal: a stranger with Hermes, a Foundry account, and a

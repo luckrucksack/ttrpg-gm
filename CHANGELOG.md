@@ -3,6 +3,24 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-05 (audit) — Removed the shortcuts that made real state look real.**
+Audited the running system against its claims. Fixed: the Extremophilia dossier
+index listed three journal ids that do not exist (Ghent, McCaslan, Jimenez); the
+index now says no dossiers are written and lists who needs one. Actor sheets were
+read through `get_actor_details`, which reports Unknown for Delta Green; added
+`bridge/read-actor.cjs`, which reads the world's actors LevelDB and returns HP,
+WP, SAN, breaking point, every skill, and the embedded items (verified: Musky
+10/14 HP, 10/15 WP, SAN 75). `playkit` defaulted its state to `state.json` in the
+working directory, so sessions never persisted it; state now lives beside the
+scenario as `play-state.json`, and `brief` writes it on first use. The offscreen
+engine had no state for the active campaign; it is now initialized with the real
+clock (2017-03-07T15:00, the module's year), all twelve scenario actors, and
+`engine.json` in the campaign folder. `new-campaign.sh` now initializes both.
+`doctor.sh` checks for `play-state.json` and `engine.json`. Also: `setup.sh` is
+now a wrapper for `install.sh` (it still described the old npx path), the PDF
+pipeline is labeled experimental and exits nonzero on a missing input, and the
+plug-and-play note carries its current status. Skills re-synced to both profiles.
+
 **2026-12-05 (later) — Repo and bots synced both ways.**
 The repo is canonical for generic doctrine; the installed copies now match it
 exactly. Captured what the live profiles had added: the Foundry operations skill

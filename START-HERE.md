@@ -21,6 +21,27 @@ A self-hosted AI Game Master for Delta Green, running published scenarios throug
 7. `campaigns/<campaign>/` — `outline.md`, `timeline.md`, `gm-notes.md`, `offscreen-ledger.md`, `npc-voices.md`, `npc-dossiers.md`, `scenario.yaml`.
 8. The printed module page for the scene you are about to run. Always. In full.
 
+## Mechanical session bookends
+
+Start of session, from the repo root:
+
+```
+python3 -m playkit brief campaigns/<campaign>/scenario.yaml
+python3 -m worldengine status <campaign>
+node bridge/read-actor.cjs <actor-id>        # the player's real sheet
+```
+
+Scene break, after the ledger entry:
+
+```
+python3 -m worldengine tick <campaign>       # fires what is due, advances the clock
+python3 -m playkit visit campaigns/<campaign>/scenario.yaml <node> --at HH:MM
+```
+
+`playkit` keeps its state in `campaigns/<campaign>/play-state.json`; the engine
+keeps `engine.json` beside it. Both are real state, not notes: read them before
+narrating time, and write them before closing the session.
+
 ## The operating loop, per scene
 
 1. Read the printed page for this scene from Foundry.

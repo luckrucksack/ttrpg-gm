@@ -121,7 +121,7 @@ fi
 if [ -n "$CAMPAIGN" ]; then
   d="$REPO/campaigns/$CAMPAIGN"
   missing=0
-  for f in README.md gm-notes.md timeline.md offscreen-ledger.md scenario.yaml npc-voices.md npc-dossiers.md; do
+  for f in README.md gm-notes.md timeline.md offscreen-ledger.md scenario.yaml npc-voices.md npc-dossiers.md play-state.json engine.json; do
     [ -f "$d/$f" ] || missing=$((missing + 1))
   done
   if [ -d "$d" ] && [ "$missing" -eq 0 ]; then

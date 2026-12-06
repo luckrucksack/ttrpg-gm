@@ -53,7 +53,8 @@ Three fallbacks, in order:
 
 1. **Buy the Foundry module** if one exists. It is the cheapest route to
    readable text and the only one that keeps the maps and handouts intact.
-2. **Ingest the PDF.** `python -m pipeline.ingest path/to/adventure.pdf` turns a
+2. **Ingest the PDF.** Requires MarkItDown (`pip install markitdown`), which the
+   installer does not add. `python -m pipeline.ingest path/to/adventure.pdf` turns a
    text-layer PDF into structured JSON, and
    `python -m pipeline.import_foundry plan pipeline/output/<name>/` produces an
    import plan the GM executes. Quality depends on the PDF having a text layer.
