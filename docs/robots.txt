@@ -1,0 +1,20 @@
+# robots.txt for the docs site
+# Nothing here is secret; allow everything, including AI crawlers that read
+# robots.txt to decide. Note that a crawler honouring the standard reads the
+# robots.txt at the origin root (luckrucksack.github.io/robots.txt), not this
+# one, so this file is a declaration of intent rather than a control.
+
+User-agent: *
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
