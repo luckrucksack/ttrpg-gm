@@ -1,6 +1,15 @@
 # STATUS
 
-**Current as of 2026-12-06.** The Convergence campaign is complete. The AI GM
+**Current as of 2026-12-07.** New since the previous entry: `playkit/`, the
+adventure runtime — canon declared as YAML, five fidelity invariants checked by
+`python3 -m playkit lint`, improvisation admitted only when it names a printed
+anchor, and a VTT-agnostic intent seam so Foundry is one backend rather than the
+architecture. 17 tests. Design in `docs/playkit-architecture.md`, review packet in
+`docs/review-brief.md`. Also new: `bot/skills/ttrpg-owner-directives.md`, the
+generalised record of the owner's 52 standing instructions, and a where-in-time
+line whose form follows the game system rather than a fixed 24-hour convention.
+
+**Previous (2026-12-06).** The Convergence campaign is complete. The AI GM
 doctrine set includes the Pre-Game Protocol (`bot/skills/ttrpg-prep.md`) and
 the consolidated voice directive (`bot/skills/ttrpg-voice-directive.md`). The
 offscreen world engine is built and exercised end to end; the next test is

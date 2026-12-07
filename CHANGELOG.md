@@ -3,6 +3,18 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-07 (playkit, doctrine) — the adventure runtime, and the owner's rules written down.**
+`playkit/` added: a scenario is declared as data (nodes, clues, conclusions, clock,
+cast), fidelity is checked rather than hoped for, and improvisation is admitted
+only when it names a printed anchor. Five invariants, a drift report combining
+provenance counts with coverage and bypassed nodes, and a `Backend` protocol so
+the VTT is one implementation and not the architecture. 17 tests; 870 lines with
+tests. `bot/skills/ttrpg-owner-directives.md` added, 52 numbered instructions
+generalised to any adventure and any system, with a rule against compressing a
+correction into a slogan. The where-in-time line was generalised: its form now
+follows the game system instead of a fixed 24-hour date stamp. Reviewer packet
+at `docs/review-brief.md`.
+
 **2026-12-06 (dice, live) — the game system rolls it, in a real client.**
 A check now runs through the system's own entry point. The module polls the
 receiver for roll requests (`x-foundry-client: 1` marks the heartbeat, so a health

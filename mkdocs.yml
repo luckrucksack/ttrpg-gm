@@ -10,6 +10,7 @@ nav:
   - Architecture:
     - Current (2026-09-29): ttrpg-gm-architecture-2026-09-29.md
     - Offscreen World Engine: architecture/offscreen-world-engine.md
+    - Adventure Runtime (playkit): playkit-architecture.md
     - Archive:
       - Previous (2026-09-25): archive/ttrpg-gm-architecture-2026-09-25.md
       - Previous (2026-09-01): archive/ttrpg-gm-architecture-2026-09-01.md
