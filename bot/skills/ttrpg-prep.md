@@ -30,6 +30,36 @@ After the read-through, write a prep document in the campaign folder. A human GM
 
 Keep the prep in the campaign folder, not in chat. It is the GM's memory. Update it when the table changes it.
 
+## 2b. Ground the printed word in the real world
+
+An adventure names a town, a road, a company, a federal agency. Those are anchors,
+and the prep is to find what they touch in the real world before the first scene,
+then drop the fiction into the gaps the text leaves. A player who looks up the
+address and finds a real building trusts the table; a player who finds a made-up
+street learns the world is scenery.
+
+Do this at prep time, once, and keep it in the campaign folder as a dossier.
+
+- **Look up every real thing the text names.** Street addresses, agencies, phone
+  numbers, hospitals, courthouses, airports, the local paper. Printed addresses
+  are often real, and when they are, use them exactly. Do not improve them.
+- **Find the jurisdiction and write it down.** Who answers a call at 3 a.m., who
+  decides charges, which county the woods are actually in, where the county line
+  runs against the text. Jurisdictional seams are story, not paperwork. A printed
+  location that turns out to sit in the next county is a gift, and it is now canon.
+- **Pin the places to coordinates and real map imagery.** A dossier without
+  coordinates cannot be used at the table. Each site gets a name, a coordinate, a
+  map grab, and a note on what is really there.
+- **Invent only on top of something real, and write the invention down.** Tag every
+  entry as printed, real, or anchored invention. An invention that is not recorded
+  gets mistaken for the module text by the next session, including by the GM.
+- **Set the story in the present.** Current year, current agencies, current
+  businesses, current radio. The module's own timeline is the clock, but the world
+  around it is the world the player lives in.
+- **Keep it usable.** One file, skimmed before each session, with the map files
+  beside it and every one of them also a scene in the VTT. A dossier that needs
+  study is a dossier that will not be read.
+
 ## 3. Start the clock before the first scene
 
 In-game time starts before the player arrives.

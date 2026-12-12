@@ -5,6 +5,18 @@ gitignored (licensed PDFs, character sheets, world state, session logs) and neve
 enters the repo or GitHub. This README is the only tracked file here — it
 documents the layout contract.
 
+## Which campaign folder is live
+
+- **`extremophilia2/` — LIVE.** Played by the `extremophilia2` bot. Holds the
+  hyperlocal dossier, the map set, the scenario declaration and the play state.
+- **`extremophilia/` — RETIRED.** The first playtest. Kept as a journal of
+  mistakes. Do not append play material there.
+- `delta-green-convergence/`, `dying_earth/` — finished or dormant; read for
+  continuity only.
+- `active/` — the bridge's event log and scratch state, not a campaign.
+
+A game master bot reads its own campaign folder, never a sibling's.
+
 ## Layout
 
 ```
