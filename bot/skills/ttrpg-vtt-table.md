@@ -120,6 +120,13 @@ drawings are refused by this build no matter what fields are attached, so a labe
 goes into chat, not onto the canvas. Verified by trial: rectangle, ellipse and
 polygon create; circle-as-radius and text create nothing.
 
+## The machinery, in detail
+
+`references/vtt-canvas-operations.md` carries the architecture: the exec queue beside
+the roll queue, the endpoints, why the client executes and the bridge never writes
+world files, and what each failure mode means. Read it when the tool misbehaves, not
+before every scene.
+
 ## Pitfalls, learned the hard way
 
 - **No Foundry client means nothing happened.** If no GM browser tab has the
