@@ -57,6 +57,10 @@ _last_poll = 0.0
 CLIENT_SILENCE = 5.0   # seconds without a poll => no Foundry client connected
 ROLL_WAIT = 25.0       # seconds to wait for the client to answer
 ROLL_KEEP = 300.0      # forget finished requests after this long
+# The one instruction that gets a caller back on the API road instead of the
+# visible UI. Reused so every failure message says the same thing.
+GM_HINT = ("run `node ~/ttrpg_gm/bridge/gm-client.mjs ensure` (headless GM client, "
+           "no window, no focus change), then retry")
 
 
 # --- exec queue -----------------------------------------------------------
@@ -76,7 +80,7 @@ def request_exec(op: dict, wait: float = EXEC_WAIT) -> tuple[int, dict]:
         return 503, {
             "ok": False,
             "error": "no Foundry client is connected: nothing was executed",
-            "hint": "open Foundry at http://localhost:30000 and log in as the GM; the ttrpg-gm-bridge module runs the operation",
+            "hint": GM_HINT,
         }
     rid = uuid.uuid4().hex[:12]
     rec = {"id": rid, "op": op, "result": None, "taken": False,
@@ -86,7 +90,8 @@ def request_exec(op: dict, wait: float = EXEC_WAIT) -> tuple[int, dict]:
     if not rec["event"].wait(wait):
         with _execs_lock:
             _execs.pop(rid, None)
-        return 504, {"ok": False, "error": f"the Foundry client did not answer within {int(wait)}s"}
+        return 504, {"ok": False, "error": f"the Foundry client did not answer within {int(wait)}s",
+                     "hint": "the client stopped polling mid-request; " + GM_HINT}
     return 200, rec["result"]
 
 
@@ -142,7 +147,7 @@ def request_roll(request: dict, wait: float = ROLL_WAIT) -> tuple[int, dict]:
         return 503, {
             "ok": False,
             "error": "no Foundry client is connected: the roll did not happen",
-            "hint": "open Foundry in a browser and log in as the GM; the module runs the roll",
+            "hint": GM_HINT,
         }
     rid = uuid.uuid4().hex[:12]
     rec = {"id": rid, "request": request, "result": None, "taken": False,
@@ -152,7 +157,8 @@ def request_roll(request: dict, wait: float = ROLL_WAIT) -> tuple[int, dict]:
     if not rec["event"].wait(wait):
         with _rolls_lock:
             _rolls.pop(rid, None)
-        return 504, {"ok": False, "error": f"the Foundry client did not answer within {int(wait)}s"}
+        return 504, {"ok": False, "error": f"the Foundry client did not answer within {int(wait)}s",
+                     "hint": "the client stopped polling mid-request; " + GM_HINT}
     return 200, rec["result"]
 
 
