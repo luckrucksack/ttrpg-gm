@@ -317,6 +317,206 @@ Hooks.once("ready", () => {
   }
 
 
+
+  // -------------------------------------------------------------------------
+  // VTT operations: scenes, tokens, drawings, pings, chat
+  // -------------------------------------------------------------------------
+  // The GM (an AI or a person) queues an operation; the Foundry client runs it
+  // with Foundry's own API and permission model and reports what happened. The
+  // bridge never writes world files directly, so there is one writer: Foundry.
+  let execBusy = false;
+
+  async function reportExec(id, result) {
+    const token = setting("token");
+    try {
+      await fetch(receiverBase() + "/exec/result", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + token },
+        body: JSON.stringify({ id, ...result }),
+      });
+    } catch (error) {
+      console.warn(`${MODULE_ID}: could not report exec ${id} (${error.message})`);
+    }
+  }
+
+  const sceneById = (id) => (id ? game.scenes.get(id) : canvas?.scene);
+  const sceneByName = (name) => game.scenes.find((s) => s.name === name);
+
+  function arrowPoints(x1, y1, x2, y2, head) {
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const h = Math.max(6, head || 18);
+    const spread = Math.PI / 7;
+    const ax = x2 - h * Math.cos(ang - spread), ay = y2 - h * Math.sin(ang - spread);
+    const bx = x2 - h * Math.cos(ang + spread), by = y2 - h * Math.sin(ang + spread);
+    return [x1, y1, x2, y2, ax, ay, x2, y2, bx, by].map((n) => Math.round(n));
+  }
+
+  async function runExec(req) {
+    let result;
+    try {
+      switch (req.op) {
+        case "scene.create": {
+          const data = {
+            name: req.name,
+            width: req.width,
+            height: req.height,
+            padding: req.padding ?? 0,
+            background: { src: req.image },
+            grid: {
+              size: req.grid ?? 100,
+              type: 1,
+              units: req.units ?? "m",
+              distance: req.distance ?? 1.5,
+              color: "#000000",
+              alpha: 0.18,
+            },
+            navigation: req.navigation ?? true,
+            globalLight: req.globalLight ?? true,
+            tokenVision: req.tokenVision ?? false,
+            fog: { exploration: false },
+            flags: { [MODULE_ID]: { scale: req.scale ?? null, built: new Date().toISOString() } },
+          };
+          const [scene] = await Scene.createDocuments([data]);
+          result = { ok: true, sceneId: scene.id, name: scene.name, width: scene.width, height: scene.height, grid: scene.grid?.size ?? null };
+          break;
+        }
+        case "scene.update": {
+          const scene = sceneById(req.sceneId);
+          if (!scene) throw new Error(`no scene ${req.sceneId}`);
+          await scene.update(req.patch ?? {});
+          result = { ok: true, sceneId: scene.id };
+          break;
+        }
+        case "scene.activate": {
+          const scene = req.sceneId ? sceneById(req.sceneId) : sceneByName(req.name);
+          if (!scene) throw new Error(`no scene ${req.sceneId ?? req.name}`);
+          await scene.activate();
+          result = { ok: true, sceneId: scene.id, name: scene.name };
+          break;
+        }
+        case "token.create": {
+          const scene = sceneById(req.sceneId) ?? sceneByName(req.sceneName);
+          if (!scene) throw new Error("no scene given");
+          const actor = req.actorId ? game.actors.get(req.actorId) : game.actors.getName(req.actorName ?? "");
+          const doc = {
+            name: req.name ?? actor?.name ?? "Token",
+            actorId: actor?.id ?? null,
+            actorLink: false,
+            x: req.x, y: req.y,
+            width: req.width ?? 1, height: req.height ?? 1,
+            texture: { src: req.img ?? actor?.img ?? null },
+            disposition: req.disposition ?? 1,
+            hidden: req.hidden ?? false,
+            vision: false,
+          };
+          if (!doc.texture.src) delete doc.texture;
+          const [tok] = await scene.createEmbeddedDocuments("Token", [doc]);
+          result = { ok: true, tokenId: tok.id, sceneId: scene.id, x: tok.x, y: tok.y, width: tok.width, height: tok.height };
+          break;
+        }
+        case "token.move": {
+          const scene = sceneById(req.sceneId);
+          if (!scene) throw new Error(`no scene ${req.sceneId}`);
+          const tok = scene.tokens.get(req.tokenId);
+          if (!tok) throw new Error(`no token ${req.tokenId}`);
+          await tok.update({ x: req.x, y: req.y });
+          result = { ok: true, tokenId: tok.id, x: tok.x, y: tok.y };
+          break;
+        }
+        case "draw.create": {
+          const scene = sceneById(req.sceneId) ?? sceneByName(req.sceneName);
+          if (!scene) throw new Error("no scene given");
+          const docs = (req.shapes ?? []).map((s) => {
+            const base = {
+              author: game.user.id,
+              x: s.x ?? 0, y: s.y ?? 0,
+              hidden: false, locked: false,
+              strokeWidth: s.strokeWidth ?? 4,
+              strokeColor: s.color ?? "#d21f1f",
+              strokeAlpha: s.strokeAlpha ?? 1,
+              fillType: s.fill ? 1 : 0,
+              fillColor: s.color ?? "#d21f1f",
+              fillAlpha: s.fillAlpha ?? 0.15,
+            };
+            if (s.type === "circle") return { ...base, shape: { type: "c", x: 0, y: 0, radius: s.radius } };
+            if (s.type === "ellipse") return { ...base, shape: { type: "e", x: 0, y: 0, width: s.width, height: s.height } };
+            if (s.type === "rect") return { ...base, shape: { type: "r", x: 0, y: 0, width: s.width, height: s.height } };
+            if (s.type === "arrow") return { ...base, shape: { type: "p", points: arrowPoints(0, 0, s.dx, s.dy, s.head) } };
+            if (s.type === "line") return { ...base, shape: { type: "p", points: [0, 0, s.dx, s.dy] } };
+            if (s.type === "text") return {
+              ...base, fillType: 0, strokeWidth: 0,
+              shape: { type: "t", x: 0, y: 0, width: s.width ?? 300, height: s.height ?? 60 },
+              text: s.text ?? "", fontSize: s.fontSize ?? 32, fontFamily: "Signika",
+              textColor: s.color ?? "#d21f1f", textAlpha: 1,
+            };
+            throw new Error(`unknown shape ${s.type}`);
+          });
+          const created = await scene.createEmbeddedDocuments("Drawing", docs);
+          result = { ok: true, sceneId: scene.id, drawingIds: created.map((d) => d.id) };
+          break;
+        }
+        case "draw.clear": {
+          const scene = sceneById(req.sceneId) ?? sceneByName(req.sceneName);
+          if (!scene) throw new Error("no scene given");
+          const ids = scene.drawings.map((d) => d.id);
+          if (ids.length) await scene.deleteEmbeddedDocuments("Drawing", ids);
+          result = { ok: true, removed: ids.length };
+          break;
+        }
+        case "ping": {
+          if (!canvas?.ping) throw new Error("canvas not ready");
+          await canvas.ping({ x: req.x, y: req.y });
+          result = { ok: true };
+          break;
+        }
+        case "chat": {
+          const msg = await ChatMessage.create({
+            content: req.content,
+            whisper: req.gmOnly ? game.users.filter((u) => u.isGM).map((u) => u.id) : [],
+          });
+          result = { ok: true, messageId: msg?.id ?? null };
+          break;
+        }
+        case "journal.create": {
+          const pages = (req.pages ?? [{ name: req.name, text: req.content ?? "" }]).map((p) => ({
+            name: p.name ?? req.name,
+            type: "text",
+            text: { content: p.text ?? p.content ?? "", format: 1 },
+          }));
+          const [entry] = await JournalEntry.createDocuments([{ name: req.name, pages }]);
+          result = { ok: true, journalId: entry.id, name: entry.name };
+          break;
+        }
+        default:
+          throw new Error(`unknown op ${req.op}`);
+      }
+    } catch (error) {
+      result = { ok: false, error: error?.message || String(error) };
+    }
+    await reportExec(req.id, result);
+  }
+
+  async function pollExecs() {
+    if (execBusy || !game.user?.isGM) return;
+    const token = setting("token");
+    if (!token) return;
+    execBusy = true;
+    try {
+      const res = await fetch(receiverBase() + "/exec/queue", {
+        headers: { authorization: "Bearer " + token, "x-foundry-client": "1" },
+      });
+      if (!res.ok) return;
+      const body = await res.json();
+      for (const req of body.requests ?? []) await runExec(req);
+    } catch (error) {
+      /* receiver down: the caller times out and says so */
+    } finally {
+      execBusy = false;
+    }
+  }
+
+  setInterval(pollExecs, 1000);
+
   game.modules.get(MODULE_ID).api = {
     get queued() {
       return queue.length;
@@ -327,5 +527,6 @@ Hooks.once("ready", () => {
     flush,
     peek: () => queue.slice(),
     pollRolls,
+    pollExecs,
   };
 });

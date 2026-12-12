@@ -59,6 +59,64 @@ ROLL_WAIT = 25.0       # seconds to wait for the client to answer
 ROLL_KEEP = 300.0      # forget finished requests after this long
 
 
+# --- exec queue -----------------------------------------------------------
+# VTT operations (scenes, tokens, drawings, pings, chat) are executed by the
+# Foundry client, never here. This process carries the request and the answer,
+# exactly like the roll queue, so the GM's table manipulation runs in Foundry
+# with Foundry's own permission model instead of writing files behind its back.
+_execs: dict[str, dict] = {}
+_execs_lock = threading.Lock()
+EXEC_WAIT = 20.0
+
+
+def request_exec(op: dict, wait: float = EXEC_WAIT) -> tuple[int, dict]:
+    """Queue a VTT operation for the Foundry client and wait for its answer."""
+    _prune_rolls()
+    if not _client_connected():
+        return 503, {
+            "ok": False,
+            "error": "no Foundry client is connected: nothing was executed",
+            "hint": "open Foundry at http://localhost:30000 and log in as the GM; the ttrpg-gm-bridge module runs the operation",
+        }
+    rid = uuid.uuid4().hex[:12]
+    rec = {"id": rid, "op": op, "result": None, "taken": False,
+           "created": time.time(), "event": threading.Event()}
+    with _execs_lock:
+        _execs[rid] = rec
+    if not rec["event"].wait(wait):
+        with _execs_lock:
+            _execs.pop(rid, None)
+        return 504, {"ok": False, "error": f"the Foundry client did not answer within {int(wait)}s"}
+    return 200, rec["result"]
+
+
+def take_execs(mark: bool = True) -> list[dict]:
+    global _last_poll
+    if mark:
+        _last_poll = time.time()
+    out = []
+    now = time.time()
+    with _execs_lock:
+        for rid, rec in list(_execs.items()):
+            if rec["result"] is not None and now - rec["created"] > ROLL_KEEP:
+                _execs.pop(rid, None)
+                continue
+            if rec["result"] is None and not rec["taken"]:
+                rec["taken"] = True
+                out.append({**rec["op"], "id": rid})
+    return out
+
+
+def resolve_exec(rid: str, result: dict) -> bool:
+    with _execs_lock:
+        rec = _execs.get(rid)
+    if not rec:
+        return False
+    rec["result"] = result
+    rec["event"].set()
+    return True
+
+
 def _client_connected() -> bool:
     return (time.time() - _last_poll) < CLIENT_SILENCE
 
@@ -262,6 +320,7 @@ class Handler(BaseHTTPRequestHandler):
                     "bytes": EVENTS_FILE.stat().st_size if EVENTS_FILE.exists() else 0,
                     "foundry_client": _client_connected(),
                     "rolls_pending": sum(1 for r in _rolls.values() if r["result"] is None),
+                    "execs_pending": sum(1 for r in _execs.values() if r["result"] is None),
                 },
             )
         if self.path == "/roll/queue":
@@ -269,6 +328,11 @@ class Handler(BaseHTTPRequestHandler):
                 return
             mark = self.headers.get("x-foundry-client", "") == "1"
             return self._reply(200, {"ok": True, "requests": take_rolls(mark)})
+        if self.path == "/exec/queue":
+            if not self._authorised():
+                return
+            mark = self.headers.get("x-foundry-client", "") == "1"
+            return self._reply(200, {"ok": True, "requests": take_execs(mark)})
         return self._reply(404, {"ok": False, "error": "not found"})
 
     def _read_json(self):
@@ -305,6 +369,29 @@ class Handler(BaseHTTPRequestHandler):
             if not rid:
                 return self._reply(400, {"ok": False, "error": "expected {id, ...}"})
             found = resolve_roll(rid, payload)
+            return self._reply(200 if found else 404, {"ok": found})
+
+        if self.path == "/exec/request":
+            if not self._authorised():
+                return
+            payload, err = self._read_json()
+            if err:
+                return self._reply(*err)
+            if not isinstance(payload, dict) or not payload.get("op"):
+                return self._reply(400, {"ok": False, "error": "expected {op, ...}"})
+            code, result = request_exec(payload)
+            return self._reply(code, result)
+
+        if self.path == "/exec/result":
+            if not self._authorised():
+                return
+            payload, err = self._read_json()
+            if err:
+                return self._reply(*err)
+            rid = payload.get("id") if isinstance(payload, dict) else None
+            if not rid:
+                return self._reply(400, {"ok": False, "error": "expected {id, ...}"})
+            found = resolve_exec(rid, payload)
             return self._reply(200 if found else 404, {"ok": found})
 
         if self.path != "/events":

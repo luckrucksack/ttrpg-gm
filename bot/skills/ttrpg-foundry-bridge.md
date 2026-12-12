@@ -5,6 +5,11 @@ description: "MCP tool reference for Foundry VTT operations: actor, journal, com
 
 # TTRPG Foundry Bridge: MCP Tool Reference
 
+> Operating the canvas itself (scenes, tokens, drawings, pings, chat) is its own
+> skill: `ttrpg-vtt-table.md`. The MCP server has no scene or drawing tools, so
+> the canvas runs through `bridge/vtt.py` and the ttrpg-gm-bridge module. Read
+> that skill before putting anything on the screen.
+
 The GM Bot talks to Foundry VTT through Hermes' native MCP client, which
 launches `laurigates/foundryvtt-mcp`. All Foundry tools are prefixed
 `mcp_foundry_*` and are first-class Hermes tools.

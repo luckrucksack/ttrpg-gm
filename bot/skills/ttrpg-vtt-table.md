@@ -1,0 +1,133 @@
+---
+name: ttrpg-vtt-table
+description: "Run a virtual table like a person: scenes, tokens, drawings, pings."
+version: 1.0.0
+metadata:
+  hermes:
+    category: ttrpg
+    tags: [foundry, vtt, scenes, tokens, maps, drawings, gm]
+---
+
+# Running the virtual table like a person
+
+A tabletop GM at a screen does a small, consistent set of physical things. They
+put the right map up, put the pieces on it, point at what matters, roll in the
+open where the players can see it, and hand over the paper. That is the whole
+vocabulary. Do those things, in that order, and the table feels attended to.
+Skip them and the game becomes a chat log with a link.
+
+This skill is system-agnostic in its doctrine and Foundry-specific in its tool.
+The tool is `bridge/vtt.py`; the doctrine applies to any VTT.
+
+## What a human GM actually does
+
+1. **Change the scene when the place changes.** One scene per location, named
+   plainly ("Lewis and Clark County LEC", "York", "Benthic Gate Road"). A GM does
+   not run four locations off one map. The active scene is what the players see,
+   so activating it is the act that says "we are here now".
+2. **Calibrate the grid once, then leave it alone.** The grid is the ground
+   scale. A table where the GM keeps resizing tokens is a table that cannot
+   judge distance. Derive the grid from the map's real ground scale, then a
+   person is a person and a truck is a truck on every map.
+3. **Token only what is positioned.** Players, and any NPC whose distance from
+   them could matter, get tokens. A crowd does not. A town of two thousand does
+   not. Abstract markers are honest: a single party token on a street map is
+   what a person would do too.
+4. **Point with the drawing tools.** A circle around the shed, an arrow down the
+   access road, a bracket around the two dates that do not match. This is the
+   VTT equivalent of tapping the map with a pencil, and it is the single highest
+   value thing the GM does with a canvas.
+5. **Clear the marks when the beat is over.** Annotations are ephemeral. A map
+   still covered in last scene's circles teaches the players to ignore circles.
+6. **Ping for "look here", once.** A ping is a gesture, not a sentence. Two pings
+   in a row is noise.
+7. **Roll in the open, whisper only what must stay hidden.** The dice tray is
+   public by default. Whispers are for the one thing seeing the number would
+   settle, such as whether an NPC is lying.
+8. **Hand over the paper.** Anything the players would physically receive goes
+   into a journal or a chat handout, not into the narration as a description of
+   a document they cannot see.
+9. **Never move the player's piece for them.** Move NPCs, hazards, and the
+   scenery. The player's token moves when the player says it moves.
+10. **Describe first, show second, by one breath.** The prose does the work; the
+    canvas confirms it. Showing a map before the sentence that motivates it
+    makes the map the subject.
+
+## The arithmetic
+
+OpenStreetMap tiles have a known ground scale at every zoom:
+
+    metres per pixel = 156543.03392 * cos(latitude) / 2^zoom
+
+Pick a square size from a round list (1.5, 3, 5, 10, 15, 30, 50, 100, 150, 250,
+500, 1000, 2000, 5000 m) such that the square lands between 48 and 128 pixels.
+That is the legible range: small enough to count, large enough to see.
+
+Then a token's width in squares is its real footprint divided by the square size.
+A person is 1.5 m. A car is 5 m. A shipping container is 12 m. On a city map a
+person is a sliver of a square, so it clamps to the smallest legible size, which
+is exactly the abstraction a human GM makes when they drop a party pin on a
+street map.
+
+`vtt.py` does all of this. The scene stores its scale in flags, so a later
+session can recover what a square meant without guessing.
+
+## The tool
+
+All commands queue an operation for the live Foundry client and wait for the
+result. Nothing is written to world files behind Foundry's back: Foundry is the
+only writer, and its permission model applies.
+
+```bash
+V=~/ttrpg_gm/bridge/vtt.py
+
+python3 $V status                       # receiver health, is a client listening
+
+# scenes
+python3 $V scene create --name "LEC" --image map.png --zoom 16 --lat 46.5865 \
+    --foundry-path assets/maps/lec_221_breckenridge.png
+python3 $V scene activate --name "LEC"
+
+# tokens: coordinates are fractions of the image, 0 to 1
+python3 $V token add --scene "LEC" --actor "Musky Jouse" --x 0.48 --y 0.62 \
+    --footprint-m 1.5 --square-m 30
+
+# annotations
+python3 $V draw circle --scene "LEC" --x 0.52 --y 0.40 --r 0.06
+python3 $V draw arrow  --scene "LEC" --from 0.20,0.75 --to 0.55,0.45
+python3 $V draw rect   --scene "LEC" --x 0.10 --y 0.10 --w 0.22 --h 0.12
+python3 $V draw text   --scene "LEC" --x 0.05 --y 0.05 --text "Briefing room"
+python3 $V ping --x 0.5 --y 0.5
+python3 $V chat --content "The gate opens."
+
+# every map in coords.json becomes a scene, grid derived from the tile scale
+python3 $V burn
+```
+
+Coordinates are fractions, not pixels, because the GM is pointing at a thing on
+an image, and the image size is an implementation detail. The CLI converts.
+
+## Pitfalls, learned the hard way
+
+- **No Foundry client means nothing happened.** If no GM browser tab has the
+  module loaded, every operation returns 503 with a plain message. That is
+  correct behaviour: a faked scene is worse than a missing one. Open Foundry and
+  log in as the GM.
+- **The module must be reloaded after its code changes.** A browser tab holds
+  the old module code until the page is refreshed.
+- **Foundry is the only writer.** Never edit world data files while Foundry is
+  running. Read them for ground truth, write through Foundry.
+- **Read back after writing.** `search_world` and the scene reader are cheap; a
+  write returning success is not proof that the world changed. The MCP cache in
+  particular reports stale documents, so confirm against the LevelDB store before
+  believing either a success or a failure.
+- **Drawings live on the scene, not the token.** Delete them by scene when the
+  beat ends, and never leave a scene annotated across a session break.
+- **Grid changes invalidate token scale.** If the grid must change, re-place the
+  tokens rather than leaving mismatched sizes on the canvas.
+
+## Editing this skill
+
+Anything learned about operating the table goes here, in the imperative, with the
+reason attached. Anything learned about one adventure belongs in that campaign's
+files, not in this skill.

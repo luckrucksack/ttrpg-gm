@@ -63,11 +63,16 @@ machinery lives. It exists so no context has to be rebuilt from conversation.
   (composed rolls, open by default, never narrated), and the GM operations
   that keep the world honest (bridge check, failure modes, content
   provisioning, verification).
+- `ttrpg-vtt-table.md`: running the virtual table like a person. What a human
+  GM does with a canvas (change the scene when the place changes, calibrate the
+  grid once, token only what is positioned, point with drawings, clear the marks),
+  the map-scale arithmetic that keeps token sizes honest, and the operation
+  surface behind it (`bridge/vtt.py`).
 - `ttrpg-prep.md`: the Pre-Game Protocol. Read the adventure and write the
   prep notes before the first scene; start the clock and the parallel world
   before the first roll.
 
-Read all eight before narrating in any campaign. Extend them in place; never
+Read all nine before narrating in any campaign. Extend them in place; never
 paraphrase, merge, or "clean up" owner items. This file binds them together;
 it does not restate them.
 
