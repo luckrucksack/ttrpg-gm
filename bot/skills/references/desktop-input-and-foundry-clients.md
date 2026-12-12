@@ -18,19 +18,35 @@ just literature.
    the bridge module only polls its queue when `game.user.isGM` is true and no
    GM-role browser client was connected. Every canvas command in that state
    returns 503.
-3. **A hidden GM client fixes it.** A `browser_exec` session (headless Chromium,
-   no window) loaded `http://localhost:30000`, submitted `#join-game-form` with
-   the `Gamemaster` option, and reached `game.user.isGM = true`, `game.ready =
-   true`. `vtt.py status` immediately read `"foundry_client": true` and
-   `vtt.py scene list` returned the full scene directory. No window opened, no
-   focus changed.
-4. **The join page is a form, not a user list.** Foundry v14 renders
+3. **A hidden GM client fixes it.** Two routes were tried. A `browser_exec`
+   session (headless Chromium) loaded `http://localhost:30000`, submitted
+   `#join-game-form` with the `Gamemaster` option, and reached `game.user.isGM =
+   true`; `vtt.py status` read `"foundry_client": true` within seconds. That route
+   dies with the session: Hermes reaps an idle browser after about two minutes,
+   and `foundry_client` read false again shortly after. The durable route is
+   `bridge/gm-client.mjs ensure`, which launches its own detached headless
+   Chromium (profile `~/.ttrpg_gm/gm-client-profile`, debugging port 9222), joins
+   the same seat, and stays up across turns. Verified: `ensure` returned
+   `{ok, ready, user: Gamemaster, isGM: true, scene: Malmstrom AFB}`, `vtt.py
+   status` read true, `vtt.py scene list` returned 28 scenes through the queue,
+   the window list was unchanged, and the frontmost app was still Chrome.
+4. **Headless needs software GL.** With `--disable-gpu` the page sits on
+   Foundry's splash forever: `document.body` is just "Delta Green / Version 14
+   Build 365" and `#join-game-form` never appears. `--use-gl=angle
+   --use-angle=swiftshader --enable-unsafe-swiftshader` gives WebGL 2.0 and the
+   client boots normally.
+5. **Two races, both real.** The join form is drawn by the client app after boot,
+   so a submit fired on the first tick finds an empty document. The bridge
+   module's first queue poll also lands a few seconds after `game.ready`. A cold
+   start therefore needs roughly fifteen seconds before `vtt.py status` can be
+   trusted; a single early check will read false and be wrong.
+6. **The join page is a form, not a user list.** Foundry v14 renders
    `#join-game-form` with `select[name=userid]`; `mcp-api` is present but
    `disabled` because the socket already holds it; `Gamemaster` has no password.
    Submit the form, do not click a row. The page also throws a
-   "requires 1024x768" warning under a small viewport, which `Emulation.setDeviceMetricsOverride`
-   resolves and which does not block play.
-5. **Background capture does not steal focus.** `computer_use` `capture` of the
+   "requires 1024x768" warning under a small viewport, which
+   `Emulation.setDeviceMetricsOverride` resolves and which does not block play.
+7. **Background capture does not steal focus.** `computer_use` `capture` of the
    System Settings window while Chrome was frontmost returned that window's
    contents, and `frontmost` still read Google Chrome afterwards. Window-targeted
    capture is safe to use while he is working.

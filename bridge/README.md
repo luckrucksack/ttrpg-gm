@@ -97,6 +97,26 @@ build is generated from that exact version, so a version bump means re-running
 bash bridge/check.sh
 ```
 
+## The hidden GM client (canvas road)
+
+`bridge/vtt.py` parks canvas operations on a queue and waits for a client in a GM
+seat to run them. With no such client every canvas command answers 503, which is
+correct and also the exact condition that tempts a bot to start clicking through
+the visible UI. So there is a second client that never appears on the desktop:
+
+```bash
+node bridge/gm-client.mjs ensure     # start or reuse a headless Gamemaster client
+node bridge/gm-client.mjs status     # who is up, which world, which scene
+node bridge/gm-client.mjs eval "game.scenes.active.name"   # read world state
+node bridge/gm-client.mjs stop
+```
+
+It runs its own headless Chromium (profile `~/.ttrpg_gm/gm-client-profile`,
+debugging port 9222), joins through Foundry's own join form, and needs about
+fifteen seconds on a cold start before `vtt.py status` reads
+`"foundry_client": true`. `--disable-gpu` breaks this: Foundry needs a WebGL
+canvas, so the script passes SwiftShader flags.
+
 ## Verifying the bridge
 
 `bridge/check.sh` proves all four links in one shot: Foundry reachable → service

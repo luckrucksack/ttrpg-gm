@@ -59,47 +59,41 @@ running the bridge module in a GM seat to collect it. No such client means every
 canvas command returns 503, and 503 is the exact condition that tempts a bot to
 start clicking.
 
-So before any canvas work, check, and if the answer is no, make one:
+One command, and it is idempotent:
 
 ```bash
-python3 ~/ttrpg_gm/bridge/vtt.py status    # "foundry_client": true is the green light
+node ~/ttrpg_gm/bridge/gm-client.mjs ensure    # ok, Gamemaster, isGM true, ready true
+python3 ~/ttrpg_gm/bridge/vtt.py status        # then: "foundry_client": true
 ```
 
-If it reads false, open a hidden browser session and join the GM seat in it:
-
-```python
-# browser_exec, named session so it survives between calls
-new_tab("http://localhost:30000"); wait_for_load()
-cdp('Emulation.setDeviceMetricsOverride', width=1400, height=900, deviceScaleFactor=1, mobile=False)
-js("""(() => {
-  const f = document.querySelector('#join-game-form');
-  const s = f.querySelector('select[name=userid]');
-  const opt = [...s.options].find(o => !o.disabled && o.text.trim().toLowerCase().startsWith('gamemaster'));
-  s.value = opt.value; s.dispatchEvent(new Event('change', {bubbles:true}));
-  f.requestSubmit(f.querySelector('button[name=join]'));
-  return opt.text;
-})()""")
-```
-
-Then confirm the seat is real before trusting anything downstream:
-
-```python
-js("game.user.name + ' GM=' + game.user.isGM + ' ready=' + game.ready + ' scene=' + game.scenes.active.name")
-```
+`gm-client.mjs` starts a headless Chromium with its own profile
+(`~/.ttrpg_gm/gm-client-profile`) and its own debugging port (9222), loads the
+world, joins the GM seat through Foundry's own join form, and leaves it running.
+Nothing appears on the desktop and nothing takes focus. The other verbs:
+`status` (what is up, which world, who am I), `stop`, and `eval "<expression>"`
+(run JS in the game page, which is how you read world state without a canvas op).
 
 Three facts about this seat, all verified on this machine:
 
-- The GM user is named `Gamemaster`, has no password, and joins with that one
-  form submit. Select it by its label, never by its id; the id changes if the
-  world is rebuilt.
+- The GM user is named `Gamemaster`, has no password, and joins with one form
+  submit. Select it by its label, never by its id; the id changes if the world is
+  rebuilt.
 - `mcp-api` appears in the same dropdown, disabled, because the MCP server
   already holds that connection. Do not try to log in as it.
-- Foundry warns the headless viewport is under 1024x768. The game runs anyway;
-  set the device metrics once and the warning stops mattering.
+- Two waits are real. The join form is drawn after the client app boots, so a
+  submit fired on the first tick lands in an empty document and looks like a
+  hung login. The bridge module also needs a few seconds for its first poll
+  before `vtt.py status` reads true. Budget about fifteen seconds for a cold
+  start and do not conclude failure before that.
 
 A hidden client is not a second GM at the table. It is the bot's own hands
 holding the same world. It costs Chris nothing and it makes every later canvas
 call an API call.
+
+Fallback, if the script cannot run on some machine: a named `browser_exec`
+session pointed at `http://localhost:30000` with the same form submit works for
+a few minutes, but Hermes reaps idle browser sessions, so the seat disappears
+between turns and `vtt.py` goes back to 503. Prefer the script.
 
 ## 4. Observing him without touching him
 
@@ -182,4 +176,5 @@ Three visible symptoms, one root cause.
 
 The fix is structural, not behavioural: a GM client that is never on screen
 (section 3), so the canvas road is always open and the screen road is never
-needed.
+needed. A browser session the harness reaps is not that client; it works for two
+minutes and then quietly puts you back where you started.
