@@ -2,6 +2,7 @@
 name: ttrpg-dialogue-craft
 description: "Use for NPC dialogue. Show, never narrate delivery. Author toolkit, voice cards, 8/10 test."
 ---
+<!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # Dialogue Craft
 

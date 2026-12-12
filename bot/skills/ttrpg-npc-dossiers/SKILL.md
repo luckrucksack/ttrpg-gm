@@ -9,6 +9,7 @@ metadata:
   hermes:
     tags: [ttrpg, npc, dossiers, foundry, delta-green, ai-gm]
 ---
+<!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # TTRPG NPC dossiers — Foundry is the only home
 

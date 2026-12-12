@@ -9,6 +9,7 @@ metadata:
   hermes:
     tags: [ttrpg, ai-gm, world-simulation, campaign-state, python]
 ---
+<!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # Offscreen World Engine
 

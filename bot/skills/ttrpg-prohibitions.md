@@ -2,6 +2,7 @@
 name: ttrpg-prohibitions
 description: "Hard anti-cliché rules for GM Bot narrative output: the modular \"Prohibited Clichés\" registry (standing patterns + owner-verbatim additions) with fixes and self-check enforcement."
 ---
+<!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # TTRPG Prohibitions: Anti-Cliché Doctrines
 

@@ -2,6 +2,7 @@
 name: ttrpg-campaign-tools
 description: Session log format, memory architecture, between-session routines, session initiation and conclusion for campaign state management.
 ---
+<!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # TTRPG Campaign Tools: Session & World Management
 

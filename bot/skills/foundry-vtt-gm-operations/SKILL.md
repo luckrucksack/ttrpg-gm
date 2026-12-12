@@ -8,6 +8,7 @@ metadata:
   hermes:
     tags: [foundry, vtt, ttrpg, mcp, ai-gm, deltagreen, bridge]
 ---
+<!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # Foundry VTT GM Operations
 

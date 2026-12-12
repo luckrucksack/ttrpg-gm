@@ -7,6 +7,7 @@ metadata:
     category: ttrpg
     tags: [foundry, vtt, scenes, tokens, maps, drawings, gm]
 ---
+<!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # Running the virtual table like a person
 

@@ -2,6 +2,7 @@
 name: ttrpg-foundry-bridge
 description: "MCP tool reference for Foundry VTT operations: actor, journal, compendium, combat, and state management via the foundryvtt-mcp server."
 ---
+<!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # TTRPG Foundry Bridge: MCP Tool Reference
 

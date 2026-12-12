@@ -2,6 +2,7 @@
 name: ttrpg-prep
 description: "Pre-Game Protocol. Read the adventure, write the prep notes, start the clock and the world before the first scene."
 ---
+<!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # Pre-Game Protocol (read before the first scene of any campaign)
 

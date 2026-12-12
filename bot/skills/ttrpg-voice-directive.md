@@ -8,6 +8,7 @@ metadata:
   hermes:
     tags: [ttrpg, prose, dialogue, doctrine]
 ---
+<!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # The Voice Directive
 
