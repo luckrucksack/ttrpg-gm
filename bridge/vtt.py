@@ -112,8 +112,16 @@ def choose_square(mpp: float, wanted: float | None = None) -> float:
 
 
 def token_squares(footprint_m: float, square_m: float) -> float:
+    """Token width in grid squares, with a floor that keeps it legible.
+
+    A city map at 100 m per square makes a person one sixtieth of a square, which
+    is invisible. A human GM solves that the same way: on a reference map the
+    piece is a marker, not a body. The floor is 0.4 of a square, so every token
+    reads on screen, and the real footprint is still recorded in the result so
+    nobody mistakes the marker for the measurement.
+    """
     raw = footprint_m / square_m
-    return round(max(0.12, min(12.0, raw)), 3)
+    return round(max(0.4, min(12.0, raw)), 3)
 
 
 # --------------------------------------------------------------------------
