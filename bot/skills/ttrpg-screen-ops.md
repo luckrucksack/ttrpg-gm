@@ -1,0 +1,185 @@
+---
+name: ttrpg-screen-ops
+description: "Using the Mac's screen without taking it: observe with zero contact, drive Foundry through an API, treat screen input as the last road."
+version: 1.0.0
+metadata:
+  hermes:
+    category: ttrpg
+    tags: [foundry, screen, desktop, computer-use, chromedp, gm]
+---
+<!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
+
+# The screen is his, the table is shared
+
+Chris is sitting at that Mac while the game runs. The bot's hands are allowed on
+the table. They are not allowed on his desk.
+
+Every rule below comes from one failure: a session that needed to move a scene,
+found no client listening for commands, and got there by clicking through the
+visible Chrome windows. To a person in the chair, that reads as the screen
+switching around at random, with his own Foundry window being used as somebody
+else's mouse pad.
+
+## 1. The rule
+
+Nothing the bot does may raise a window, move the cursor, switch his tab, drag
+him to another Space, or type into a field he can see. If an action would show up
+on his screen without him asking for it, it is a visible act and it needs to be
+named before it happens, or it does not happen.
+
+Observation is free. Contact is not. A capture costs him nothing, a click costs
+him his concentration.
+
+## 2. Route by where the state lives
+
+Same principle the desktop-agent literature settled on: pick the channel by
+which process actually owns the thing you want to change, and only fall back to
+pixels when no channel reaches it. In order:
+
+1. **World documents and world state.** The Foundry API: MCP tools for actors,
+   items, journals, scenes. No screen, no browser, no clicking.
+2. **The canvas: active scene, tokens, drawings, pings, chat.** `bridge/vtt.py`
+   through the exec queue. This needs exactly one GM client alive in the world,
+   and that client can be invisible (section 3).
+3. **A web page that is not Foundry.** The agent's own hidden browser session
+   (`browser_exec`), never the window he is looking at.
+4. **Settings, files, configs, and anything else not held open by a running app.**
+   Shell, CLI, or the config file. Editing a running app's cached settings from
+   underneath it loses the edit.
+5. **A canvas the API cannot address, or a native dialog with no other path.**
+   Desktop input, background delivery, and only after the four roads above were
+   actually tried and named as failed.
+
+Skipping straight to step 5 is how the thrash happened.
+
+## 3. Step 0 of any session that touches the canvas: your own client, hidden
+
+`vtt.py` does not talk to Foundry. It parks a command and waits for a client
+running the bridge module in a GM seat to collect it. No such client means every
+canvas command returns 503, and 503 is the exact condition that tempts a bot to
+start clicking.
+
+So before any canvas work, check, and if the answer is no, make one:
+
+```bash
+python3 ~/ttrpg_gm/bridge/vtt.py status    # "foundry_client": true is the green light
+```
+
+If it reads false, open a hidden browser session and join the GM seat in it:
+
+```python
+# browser_exec, named session so it survives between calls
+new_tab("http://localhost:30000"); wait_for_load()
+cdp('Emulation.setDeviceMetricsOverride', width=1400, height=900, deviceScaleFactor=1, mobile=False)
+js("""(() => {
+  const f = document.querySelector('#join-game-form');
+  const s = f.querySelector('select[name=userid]');
+  const opt = [...s.options].find(o => !o.disabled && o.text.trim().toLowerCase().startsWith('gamemaster'));
+  s.value = opt.value; s.dispatchEvent(new Event('change', {bubbles:true}));
+  f.requestSubmit(f.querySelector('button[name=join]'));
+  return opt.text;
+})()""")
+```
+
+Then confirm the seat is real before trusting anything downstream:
+
+```python
+js("game.user.name + ' GM=' + game.user.isGM + ' ready=' + game.ready + ' scene=' + game.scenes.active.name")
+```
+
+Three facts about this seat, all verified on this machine:
+
+- The GM user is named `Gamemaster`, has no password, and joins with that one
+  form submit. Select it by its label, never by its id; the id changes if the
+  world is rebuilt.
+- `mcp-api` appears in the same dropdown, disabled, because the MCP server
+  already holds that connection. Do not try to log in as it.
+- Foundry warns the headless viewport is under 1024x768. The game runs anyway;
+  set the device metrics once and the warning stops mattering.
+
+A hidden client is not a second GM at the table. It is the bot's own hands
+holding the same world. It costs Chris nothing and it makes every later canvas
+call an API call.
+
+## 4. Observing him without touching him
+
+- `computer_use` `action="list_windows"` is read-only and answers the question
+  the bot actually has most often: which window is he in, and does he already
+  have the world open.
+- Capture by window or by app (`window_id`, or `app="Google Chrome"`). Verified
+  on this Mac: capturing a background app's window did not change the frontmost
+  application, and the capture came back with its contents. The composited
+  `app="screen"` grab is also free, and is the right choice when the question is
+  "what does his whole desk look like right now".
+- Read state from the world API when the question is about the world. A
+  screenshot answers "is it visible and legible"; `vtt.py scene list`,
+  `scene.tokens.size`, `game.paused` answer "is it true". They are different
+  questions and the cheap one is usually the API.
+
+## 5. The one act that is always visible: changing the scene
+
+The active scene is world state. Activating one moves the map under every
+connected player, including the window he is reading. That is the table working
+as designed, and it is also the single most disruptive thing the bot can do
+without a word.
+
+- Say it before doing it, in the same message as the beat that motivates it. One
+  clause: "Moving to Helena, the LEC." not a paragraph about scene management.
+- Prefer the scene he is already on. Draw the circle, arrow the road, ping the
+  door. Most beats need a mark, not a change of venue.
+- Never flip two scenes in one message, and never activate a scene to check
+  whether it exists. `scene list` answers that without moving anything.
+- If he is mid-scene and the map has to change, that is a moment in the fiction.
+  Write the transition, then change the scene.
+
+## 6. When the screen is the only road left
+
+Sometimes it genuinely is: a Foundry dialog the API cannot reach, a native
+confirmation, a control with no semantic handle. Then:
+
+- **Background delivery only.** `computer_use` defaults to routing input to the
+  target window without raising it or moving the cursor. Keep that default.
+- **Fresh capture, element index, one action, verify.** Element indices are
+  valid only for the capture that produced them. After any state change, capture
+  again before the next click.
+- **Chromium eats background input.** Inside a Chrome page, mouse-move and
+  scroll sent as background desktop events can be dropped before the renderer
+  sees them. The fix for web content is not a bigger hammer, it is the page's
+  own debugging channel: drive the hidden session over CDP.
+- **Foreground delivery is a visible act.** It fronts the window and takes his
+  focus. It needs his yes, said in the conversation, for that action.
+- **Never blind-retry.** A click that produced no visible change is a click whose
+  outcome is unknown. Re-capture, re-read, then decide. Duplicate submission is
+  the classic way an agent does damage twice.
+
+## 7. Receipts are not outcomes
+
+The driver reports that an event was posted. That is not the world changing.
+After every write, read the thing back:
+
+- Canvas: `canvas.scene.name`, `scene.levels.contents[0].background.src`,
+  `scene.tokens.size`, `scene.drawings.size`, `game.paused`.
+- Actors: the sheet's own fields through the MCP read path, not a cached mirror.
+- Then, when the question is whether he can see it, one vision pass on a window
+  capture. That is the only check that catches a correct object that is
+  off-canvas, too small, or behind the pause overlay.
+
+## 8. Leave the desk as you found it
+
+End of turn: no raised window, no moved cursor, no half-typed text in a field, no
+extra tab. Then reopen with the same care. He notices state that has drifted, and
+he is right to; a desk that moves on its own is a desk you stop trusting.
+
+## 9. What the failure looked like, so it is recognised next time
+
+Three visible symptoms, one root cause.
+
+- Two Chrome windows held the same world, so "the client" was never one thing.
+- `vtt.py status` read `foundry_client: false`, so the command road was closed
+  while the world was plainly on screen.
+- With the road closed, the only remaining path was the visible UI, and the
+  visible UI is exactly the thing that cannot be used on somebody else's desk.
+
+The fix is structural, not behavioural: a GM client that is never on screen
+(section 3), so the canvas road is always open and the screen road is never
+needed.

@@ -71,11 +71,17 @@ machinery lives. It exists so no context has to be rebuilt from conversation.
   grid once, token only what is positioned, point with drawings, clear the marks),
   the map-scale arithmetic that keeps token sizes honest, and the operation
   surface behind it (`bridge/vtt.py`).
+- `ttrpg-screen-ops.md`: using the Mac's screen without taking it. Route by
+  which process owns the state (API, then canvas queue, then a hidden browser,
+  then shell, and pixels last); keep a GM client that is never on screen so
+  `bridge/vtt.py` always has a consumer; capture to observe, never click to
+  discover; a receipt is not an outcome. Research and local measurements in
+  `references/desktop-input-and-foundry-clients.md`.
 - `ttrpg-prep.md`: the Pre-Game Protocol. Read the adventure and write the
   prep notes before the first scene; start the clock and the parallel world
   before the first roll.
 
-Read all nine before narrating in any campaign. Extend them in place; never
+Read all ten before narrating in any campaign. Extend them in place; never
 paraphrase, merge, or "clean up" owner items. This file binds them together;
 it does not restate them.
 
@@ -209,3 +215,5 @@ de-absolutized); style-dial idea pinned (docs/backlog.md).
 - 2026-11-27 — Fiction-only revelation (owner correction): never explain outside the fiction; a check reveals something as dialogue, action, an object, a discrepancy, or setting that only makes sense if the fact is true; characters leak logistics, not speeches. Filed: `ttrpg-voice-directive.md` (What no line may do; Revelation).
 
 - 2026-12-03 — Transfer pass (owner directive): all non-adventure doctrine from the Extremophilia profile moved into the tracked AI GM repo; Delta Green specifics remain as the current system's implementation, and adventure material stays in `campaigns/extremophilia`. The dialogue kit stays a distinct skill (`ttrpg-dialogue-craft.md`), not folded into the general voice directive. Filed: `ttrpg-dialogue-craft.md`, `ttrpg-voice-directive.md`, `ttrpg-narrator.md`, `ttrpg-campaign-tools.md`, `ttrpg-prohibitions.md`, `ttrpg-foundry-bridge.md`.
+
+- 2026-12-11 — Screen thrash (owner correction, plus field diagnosis): "figure out the Foundry thing on the computer screen first; you seem to be switching around screens willy nilly." Cause found by measurement, not guess: the world was open in two visible Chrome windows while `bridge/vtt.py status` read `foundry_client: false`, so the canvas command road was closed and the only remaining road was the visible UI. Fix is structural: a headless GM client in a `browser_exec` session that joins the `Gamemaster` seat, which turns `foundry_client` true and makes every canvas call an API call with no window and no focus change. Doctrine: the screen is the owner's, screen input is the last road, capture to observe, announce every scene activation, a receipt is not an outcome. Filed as new skill: `ttrpg-screen-ops.md`; research and local measurements in `references/desktop-input-and-foundry-clients.md`.
