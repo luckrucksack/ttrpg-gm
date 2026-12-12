@@ -50,6 +50,16 @@ just literature.
    System Settings window while Chrome was frontmost returned that window's
    contents, and `frontmost` still read Google Chrome afterwards. Window-targeted
    capture is safe to use while he is working.
+8. **The driver moved from 0.28.2 to 0.73.7** on 2026-12-12 (`cua-driver update
+   --apply`). Accessibility and Screen Recording survived the reinstall, and the
+   new release ships `run_steps`, `run_script`, `zoom`, `agent_display` and
+   `get_guide`, which implement batching, compiled flows, crops and isolation
+   natively. The old bundle is kept at `~/.cua-driver/backup-0.28.2/CuaDriver.app`.
+9. **A locked screen blinds GUI input.** Verified the same day: with the display
+   asleep, `get_window_state` returned `ax_window_count: 0`, no elements, and every
+   route refused with `screen_locked`. The headless Foundry client was unaffected
+   (`vtt.py status` read `foundry_client: true` throughout), which is the argument
+   for keeping canvas work on the queue rather than on pixels.
 
 ## Where the state lives (routing)
 

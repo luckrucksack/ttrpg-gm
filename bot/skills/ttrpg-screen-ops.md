@@ -129,7 +129,26 @@ without a word.
 ## 6. When the screen is the only road left
 
 Sometimes it genuinely is: a Foundry dialog the API cannot reach, a native
-confirmation, a control with no semantic handle. Then:
+confirmation, a control with no semantic handle. The GUI doctrine for that road
+is the fleet's `cua-driver` skill plus the local overlay in
+`gui-harness-speed`; do not restate it here. Three facts from the 0.73.7 driver
+(2026-12-12) that change this table:
+
+- `run_steps` with `observe:{}` fires a decided sequence in one call and returns
+  only what changed. `run_script` runs a small JavaScript flow for loops and
+  branches. Both are cheaper than one call per click, and both keep every action
+  in the same permission envelope as a single call.
+- `agent_display` can create a virtual display, so an agent window can live off
+  Chris's screen instead of beside it. For a second Foundry client the headless
+  browser in section 3 is still simpler, and it does not depend on a display at
+  all, which matters below.
+- A locked or sleeping display hides every app's windows from accessibility and
+  refuses all input with `screen_locked`. An empty element list in that state is
+  not a window without controls. The headless GM client is unaffected, so canvas
+  work through `vtt.py` keeps working while the Mac is locked and GUI work does
+  not. The GM should not be driving pixels during a session anyway.
+
+Then:
 
 - **Background delivery only.** `computer_use` defaults to routing input to the
   target window without raising it or moving the cursor. Keep that default.
