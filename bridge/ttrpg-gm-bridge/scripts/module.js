@@ -377,14 +377,29 @@ Hooks.once("ready", () => {
             flags: { [MODULE_ID]: { scale: req.scale ?? null, built: new Date().toISOString() } },
           };
           const [scene] = await Scene.createDocuments([data]);
+          for (const lvl of scene.levels) await lvl.update({ background: { src: req.image } }, { diff: false });
           result = { ok: true, sceneId: scene.id, name: scene.name, width: scene.width, height: scene.height, grid: scene.grid?.size ?? null };
+          break;
+        }
+        case "scene.list": {
+          result = {
+            ok: true,
+            active: canvas?.scene?.id ?? null,
+            scenes: game.scenes.map((s) => ({ id: s.id, name: s.name, grid: s.grid?.size ?? null,
+              units: s.grid?.units ?? null, distance: s.grid?.distance ?? null })),
+          };
           break;
         }
         case "scene.update": {
           const scene = sceneById(req.sceneId);
           if (!scene) throw new Error(`no scene ${req.sceneId}`);
           await scene.update(req.patch ?? {});
-          result = { ok: true, sceneId: scene.id };
+          // Foundry v14 keeps the map image on a Level document, not on the scene.
+          const src = req.patch?.background?.src;
+          if (src) {
+            for (const lvl of scene.levels) await lvl.update({ background: { src } }, { diff: false });
+          }
+          result = { ok: true, sceneId: scene.id, levelBackground: src ?? null };
           break;
         }
         case "scene.activate": {
@@ -410,6 +425,12 @@ Hooks.once("ready", () => {
             vision: false,
           };
           if (!doc.texture.src) delete doc.texture;
+          if (req.unit === "fraction") {
+            const gs = scene.grid?.size ?? 100;
+            const wPx = (doc.width ?? 1) * gs, hPx = (doc.height ?? 1) * gs;
+            doc.x = Math.round(req.x * scene.width - wPx / 2);
+            doc.y = Math.round(req.y * scene.height - hPx / 2);
+          }
           const [tok] = await scene.createEmbeddedDocuments("Token", [doc]);
           result = { ok: true, tokenId: tok.id, sceneId: scene.id, x: tok.x, y: tok.y, width: tok.width, height: tok.height };
           break;
@@ -426,10 +447,12 @@ Hooks.once("ready", () => {
         case "draw.create": {
           const scene = sceneById(req.sceneId) ?? sceneByName(req.sceneName);
           if (!scene) throw new Error("no scene given");
+          const W = scene.width, H = scene.height;
+          const px = (v, span) => (req.unit === "fraction" ? Math.round(v * span) : v);
           const docs = (req.shapes ?? []).map((s) => {
             const base = {
               author: game.user.id,
-              x: s.x ?? 0, y: s.y ?? 0,
+              x: px(s.x ?? 0, W), y: px(s.y ?? 0, H),
               hidden: false, locked: false,
               strokeWidth: s.strokeWidth ?? 4,
               strokeColor: s.color ?? "#d21f1f",
@@ -438,18 +461,22 @@ Hooks.once("ready", () => {
               fillColor: s.color ?? "#d21f1f",
               fillAlpha: s.fillAlpha ?? 0.15,
             };
-            if (s.type === "circle") return { ...base, shape: { type: "c", x: 0, y: 0, radius: s.radius } };
-            if (s.type === "ellipse") return { ...base, shape: { type: "e", x: 0, y: 0, width: s.width, height: s.height } };
-            if (s.type === "rect") return { ...base, shape: { type: "r", x: 0, y: 0, width: s.width, height: s.height } };
-            if (s.type === "arrow") return { ...base, shape: { type: "p", points: arrowPoints(0, 0, s.dx, s.dy, s.head) } };
-            if (s.type === "line") return { ...base, shape: { type: "p", points: [0, 0, s.dx, s.dy] } };
-            if (s.type === "text") return {
-              ...base, fillType: 0, strokeWidth: 0,
-              shape: { type: "t", x: 0, y: 0, width: s.width ?? 300, height: s.height ?? 60 },
-              text: s.text ?? "", fontSize: s.fontSize ?? 32, fontFamily: "Signika",
-              textColor: s.color ?? "#d21f1f", textAlpha: 1,
-            };
-            throw new Error(`unknown shape ${s.type}`);
+            // Foundry v14 has no circle shape: a circle is an ellipse with equal axes.
+            if (s.type === "circle") {
+              const d = px(s.radius, W) * 2;
+              return { ...base, shape: { type: "e", x: -Math.round(d / 2), y: -Math.round(d / 2), width: Math.round(d), height: Math.round(d) } };
+            }
+            if (s.type === "ellipse") return { ...base, shape: { type: "e", x: 0, y: 0, width: px(s.width, W), height: px(s.height, H) } };
+            if (s.type === "rect") return { ...base, shape: { type: "r", x: 0, y: 0, width: px(s.width, W), height: px(s.height, H) } };
+            if (s.type === "arrow") {
+              const dx = px(s.dx, W), dy = px(s.dy, H);
+              return { ...base, shape: { type: "p", points: arrowPoints(0, 0, dx, dy, s.head) } };
+            }
+            if (s.type === "line") {
+              const dx = px(s.dx, W), dy = px(s.dy, H);
+              return { ...base, shape: { type: "p", points: [0, 0, dx, dy] } };
+            }
+            throw new Error(`unknown shape ${s.type} (this Foundry refuses text drawings: label in chat instead)`);
           });
           const created = await scene.createEmbeddedDocuments("Drawing", docs);
           result = { ok: true, sceneId: scene.id, drawingIds: created.map((d) => d.id) };
@@ -461,6 +488,11 @@ Hooks.once("ready", () => {
           const ids = scene.drawings.map((d) => d.id);
           if (ids.length) await scene.deleteEmbeddedDocuments("Drawing", ids);
           result = { ok: true, removed: ids.length };
+          break;
+        }
+        case "world.unpause": {
+          await game.togglePause(false, { broadcast: true });
+          result = { ok: true, paused: game.paused };
           break;
         }
         case "ping": {

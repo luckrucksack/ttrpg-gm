@@ -163,6 +163,27 @@ def scene_create(a) -> None:
     print(json.dumps(res, indent=2))
 
 
+def scene_list() -> None:
+    res = run({"op": "scene.list"})
+    active = res.get("active")
+    for s in res.get("scenes", []):
+        mark = "*" if s["id"] == active else " "
+        print(f"{mark} {s['id']}  {s['name']:<34} grid {s['grid']}px = {s['distance']}{s['units']}")
+
+
+def scene_patch(a) -> None:
+    patch_data = json.loads(a.json)
+    print(json.dumps(run({"op": "scene.update", "sceneId": a.id, "patch": patch_data}), indent=2))
+
+
+def unpause() -> None:
+    print(json.dumps(run({"op": "world.unpause"}), indent=2))
+
+
+def scene_rename(a) -> None:
+    print(json.dumps(run({"op": "scene.update", "sceneId": a.id, "patch": {"name": a.name}}), indent=2))
+
+
 def scene_activate(a) -> None:
     print(json.dumps(run({"op": "scene.activate", "sceneId": a.id, "name": a.name}), indent=2))
 
@@ -182,6 +203,7 @@ def token_add(a) -> None:
             "height": width,
             "disposition": a.disposition,
             "hidden": a.hidden,
+            "unit": "fraction",
         }
     )
     res["footprint"] = {"metres": a.footprint_m, "square_m": a.square_m, "squares": width}
@@ -205,10 +227,8 @@ def draw(a) -> None:
         x2, y2 = [float(v) for v in a.to.split(",")]
         shapes.append({"type": a.kind, "x": x1, "y": y1, "dx": x2 - x1, "dy": y2 - y1,
                        "color": color, "strokeWidth": a.width, "head": a.head})
-    elif a.kind == "text":
-        shapes.append({"type": "text", "x": a.x, "y": a.y, "text": a.text, "color": color,
-                       "fontSize": a.font_size})
-    res = run({"op": "draw.create", "sceneName": a.scene, "sceneId": a.id, "shapes": shapes})
+    res = run({"op": "draw.create", "sceneName": a.scene, "sceneId": a.id, "shapes": shapes,
+               "unit": "fraction"})
     print(json.dumps(res, indent=2))
 
 
@@ -244,7 +264,7 @@ def burn(a) -> None:
             {
                 "op": "scene.create",
                 "name": a.prefix + name.replace("_", " ").title(),
-                "image": f"assets/maps/{name}.png",
+                "image": f"worlds/deltagreen/assets/maps/{name}.png",
                 "width": 768,
                 "height": 768,
                 "grid": grid_px,
@@ -265,6 +285,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("status")
+    sub.add_parser("unpause", help="lift the pause banner so the table is live")
 
     sc = sub.add_parser("scene", help="scenes")
     scs = sc.add_subparsers(dest="sub", required=True)
@@ -275,6 +296,13 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--zoom", type=int, default=None)
     c.add_argument("--lat", type=float, default=None)
     c.add_argument("--square-m", type=float, default=None, help="force a square size in metres")
+    scs.add_parser("list")
+    pt = scs.add_parser("patch")
+    pt.add_argument("--id", required=True)
+    pt.add_argument("--json", required=True, help='callback patch, e.g. {"background":{"src":"worlds/deltagreen/assets/maps/x.png"}}')
+    rn = scs.add_parser("rename")
+    rn.add_argument("--id", required=True)
+    rn.add_argument("--name", required=True)
     a2 = scs.add_parser("activate")
     a2.add_argument("--name", default=None)
     a2.add_argument("--id", default=None)
@@ -295,7 +323,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     dr = sub.add_parser("draw", help="annotate the map")
     drs = dr.add_subparsers(dest="kind", required=True)
-    for kind in ("circle", "ellipse", "rect", "text"):
+    for kind in ("circle", "ellipse", "rect"):
         d = drs.add_parser(kind)
         d.add_argument("--scene", default=None)
         d.add_argument("--id", default=None)
@@ -308,9 +336,6 @@ def build_parser() -> argparse.ArgumentParser:
         if kind in ("ellipse", "rect"):
             d.add_argument("--w", type=float, required=True)
             d.add_argument("--h", type=float, required=True)
-        if kind == "text":
-            d.add_argument("--text", required=True)
-            d.add_argument("--font-size", type=int, default=36)
     for kind in ("arrow", "line"):
         d = drs.add_parser(kind)
         d.add_argument("--scene", default=None)
@@ -346,8 +371,18 @@ def main() -> None:
     a = ap.parse_args()
     if a.cmd == "status":
         return status()
+    if a.cmd == "unpause":
+        return unpause()
     if a.cmd == "scene":
-        return scene_create(a) if a.sub == "create" else scene_activate(a)
+        if a.sub == "create":
+            return scene_create(a)
+        if a.sub == "list":
+            return scene_list()
+        if a.sub == "rename":
+            return scene_rename(a)
+        if a.sub == "patch":
+            return scene_patch(a)
+        return scene_activate(a)
     if a.cmd == "token":
         return token_add(a)
     if a.cmd == "draw":

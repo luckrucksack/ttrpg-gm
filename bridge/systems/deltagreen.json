@@ -105,27 +105,8 @@
     "method": "heuristic",
     "sample_actor": "The Baby",
     "actors_sampled": 11,
-    "resolved_at": "2026-12-06",
+    "resolved_at": "2026-12-08",
     "world": "deltagreen",
     "source": "bridge/read-world.cjs dump actors"
-  },
-  "roll": {
-    "die": "1d100",
-    "mode": "under",
-    "provenance": "read from the installed system",
-    "why": "skills and statistics on these sheets are percentile targets and the sheet itself carries the x5 form of each statistic (statistics.str.x5), so the roll is d100 under the value the caller names; nothing is multiplied here",
-    "module": {
-      "import": "/systems/deltagreen/module/roll/roll.js",
-      "factory": "createDGRollFromDataset",
-      "process": "processDGRoll",
-      "why": "the system builds DGPercentileRoll/DGLethalityRoll/... from a dataset and processDGRoll evaluates and posts it; the class computes the target from the actor's own sheet, which is where the rules live",
-      "rolltypes": {
-        "statistics": "stat",
-        "skills": "skill",
-        "typedSkills": "special-training",
-        "specialTraining": "special-training",
-        "sanity": "sanity"
-      }
-    }
   }
 }

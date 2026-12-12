@@ -84,9 +84,13 @@ V=~/ttrpg_gm/bridge/vtt.py
 python3 $V status                       # receiver health, is a client listening
 
 # scenes
+python3 $V scene list                      # every scene, id, grid, active marked *
 python3 $V scene create --name "LEC" --image map.png --zoom 16 --lat 46.5865 \
-    --foundry-path assets/maps/lec_221_breckenridge.png
+    --foundry-path worlds/deltagreen/assets/maps/lec_221_breckenridge.png
+python3 $V scene rename --id <id> --name "Helena · LEC 221 Breckenridge"
+python3 $V scene patch  --id <id> --json '{"background":{"src":"worlds/deltagreen/assets/maps/x.png"}}'
 python3 $V scene activate --name "LEC"
+python3 $V unpause                         # lift the pause banner so the table is live
 
 # tokens: coordinates are fractions of the image, 0 to 1
 python3 $V token add --scene "LEC" --actor "Musky Jouse" --x 0.48 --y 0.62 \
@@ -96,7 +100,7 @@ python3 $V token add --scene "LEC" --actor "Musky Jouse" --x 0.48 --y 0.62 \
 python3 $V draw circle --scene "LEC" --x 0.52 --y 0.40 --r 0.06
 python3 $V draw arrow  --scene "LEC" --from 0.20,0.75 --to 0.55,0.45
 python3 $V draw rect   --scene "LEC" --x 0.10 --y 0.10 --w 0.22 --h 0.12
-python3 $V draw text   --scene "LEC" --x 0.05 --y 0.05 --text "Briefing room"
+python3 $V draw line   --scene "LEC" --from 0.20,0.75 --to 0.55,0.45
 python3 $V ping --x 0.5 --y 0.5
 python3 $V chat --content "The gate opens."
 
@@ -106,6 +110,15 @@ python3 $V burn
 
 Coordinates are fractions, not pixels, because the GM is pointing at a thing on
 an image, and the image size is an implementation detail. The CLI converts.
+
+## Shapes this Foundry actually accepts
+
+Foundry v14 documents four usable shapes through this path: `r` rectangle,
+`e` ellipse, `p` polygon and the freehand type. There is no circle shape, so a
+circle is an ellipse with equal axes and that is what the CLI sends. Text
+drawings are refused by this build no matter what fields are attached, so a label
+goes into chat, not onto the canvas. Verified by trial: rectangle, ellipse and
+polygon create; circle-as-radius and text create nothing.
 
 ## Pitfalls, learned the hard way
 
@@ -125,6 +138,20 @@ an image, and the image size is an implementation detail. The CLI converts.
   beat ends, and never leave a scene annotated across a session break.
 - **Grid changes invalidate token scale.** If the grid must change, re-place the
   tokens rather than leaving mismatched sizes on the canvas.
+- **In Foundry v14 the map image lives on a Level, not on the Scene.** Setting
+  `scene.background.src` alone leaves a blank canvas while reporting success.
+  Set `scene.levels[0].background.src` as well. `vtt.py scene patch` does both.
+- **The game can be paused.** A paused world draws the "MISSION PAUSED" banner
+  over everything and players see nothing move. `vtt.py unpause` lifts it.
+- **Asset paths are relative to the Foundry data root**, so a file copied into
+  `Data/worlds/deltagreen/assets/maps/x.png` is referenced as
+  `worlds/deltagreen/assets/maps/x.png`, not `assets/maps/x.png`.
+- **A user with no password field can still fail to log in.** Foundry compares a
+  pbkdf2 hash, so an absent or empty `password` never matches what the client
+  sends. The working configuration is a user whose `password` is
+  `pbkdf2("", passwordSalt, 1000, 64, sha512)` in hex: the join form is then one
+  click with nothing typed. `Salt` is per user and stored alongside. Machine
+  accounts such as the MCP bridge keep their real hash; never blank those.
 
 ## Editing this skill
 
