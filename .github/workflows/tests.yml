@@ -1,0 +1,58 @@
+# Run the tests, not just the docs.
+#
+# Until this workflow existed the only CI in this repo built the mkdocs site, so a
+# push that broke the Python or the bridge shipped green. `docs` still owns Pages;
+# this one owns the code.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # The suite is stdlib `unittest` run through pytest, plus PyYAML for the
+      # playkit model. Nothing else is imported, so there is no requirements file
+      # to drift: if a test starts needing a package, add it here in the same
+      # commit that starts needing it.
+      - name: install test deps
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest pyyaml
+
+      - name: versions
+        run: |
+          python -V
+          node -v
+
+      # Both trees: `tests/` (systems, worldengine, worldengine CLI) and
+      # `playkit/tests/` (scenario model and its contract). Passing them
+      # explicitly because pytest.ini sets no testpaths.
+      - name: pytest
+        run: python -m pytest tests playkit/tests -q
+
+      # The roll composer is JavaScript and its tests are node scripts, so pytest
+      # cannot see them. This one is pure: no Foundry, no network, no vendored
+      # server.
+      #
+      # tests/rng_proof.mjs is deliberately NOT run here. It spawns
+      # bridge/vendor/foundryvtt-mcp/dist/index.js, which is gitignored (a vendored
+      # third-party build), so on a fresh clone it can only fail for a reason that
+      # has nothing to do with this repo. It stays a local proof.
+      - name: node checks
+        run: node tests/test_roll.mjs
