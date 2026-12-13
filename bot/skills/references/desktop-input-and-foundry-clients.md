@@ -50,11 +50,16 @@ just literature.
    System Settings window while Chrome was frontmost returned that window's
    contents, and `frontmost` still read Google Chrome afterwards. Window-targeted
    capture is safe to use while he is working.
-8. **The driver moved from 0.28.2 to 0.73.7** on 2026-12-12 (`cua-driver update
-   --apply`). Accessibility and Screen Recording survived the reinstall, and the
-   new release ships `run_steps`, `run_script`, `zoom`, `agent_display` and
-   `get_guide`, which implement batching, compiled flows, crops and isolation
-   natively. The old bundle is kept at `~/.cua-driver/backup-0.28.2/CuaDriver.app`.
+8. **Two driver installs, one socket.** Hermes' package manager pins
+   `cua-driver` 0.52.0 under `~/.hermes/tools/`; an `/Applications` copy was
+   updated to 0.73.7 the same day with `cua-driver update --apply`. Both answer
+   to bundle id `com.trycua.driver`, and only one daemon can own
+   `~/Library/Caches/cua-driver/cua-driver.sock`. With the mismatched pair, 20
+   out of 20 tool calls failed (`incompatible daemon: contract version does not
+   match SDK`) while `status` and `permissions` still answered. The pinned copy
+   is the working one; `~/.hermes/bin/gui-ready` detects the split (exit 5) and
+   `--restart` repairs it, after which 20 of 20 succeeded. Permissions survived
+   throughout because TCC keys on bundle id and team, not on version.
 9. **A locked screen blinds GUI input.** Verified the same day: with the display
    asleep, `get_window_state` returned `ax_window_count: 0`, no elements, and every
    route refused with `screen_locked`. The headless Foundry client was unaffected

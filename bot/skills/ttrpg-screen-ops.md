@@ -137,11 +137,17 @@ is the fleet's `cua-driver` skill plus the local overlay in
 - `run_steps` with `observe:{}` fires a decided sequence in one call and returns
   only what changed. `run_script` runs a small JavaScript flow for loops and
   branches. Both are cheaper than one call per click, and both keep every action
-  in the same permission envelope as a single call.
-- `agent_display` can create a virtual display, so an agent window can live off
-  Chris's screen instead of beside it. For a second Foundry client the headless
-  browser in section 3 is still simpler, and it does not depend on a display at
-  all, which matters below.
+  in the same permission envelope as a single call. Measured here: three key
+  presses cost 3.17 s as separate calls and 1.62 s as one batch.
+- A virtual display (`agent_display`) is not available in the driver build this
+  fleet actually runs, and the one experiment that created one had its window
+  frame clamped back onto the main screen. Do not plan around it. For a second
+  Foundry client, the headless browser in section 3 is still the answer, and it
+  does not depend on a display at all, which matters below.
+- Before any GUI call, run `~/.hermes/bin/gui-ready`. Two installs of the driver
+  share one socket, and a version mismatch there fails every call while the
+  status commands still look healthy. The preflight names the split and
+  `--restart` repairs it.
 - A locked or sleeping display hides every app's windows from accessibility and
   refuses all input with `screen_locked`. An empty element list in that state is
   not a window without controls. The headless GM client is unaffected, so canvas
