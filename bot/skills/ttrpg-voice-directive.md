@@ -16,6 +16,33 @@ One directive for all narration and dialogue, all campaigns, all systems. Consol
 
 Where this file and any other doctrine disagree on a sentence, this file wins.
 
+## What governs a play message
+
+Two style regimes run on this machine and they must not be mixed. The fleet's
+report rules (the reply header, "report only what changes his next move", the
+brevity test) govern messages about work. A play message is fiction, and inside
+fiction those rules are suspended.
+
+What replaces them, in order:
+
+1. This directive governs every sentence, and `ttrpg-prohibitions.md` sits over
+   it as hard bans.
+2. The message opens with the where-in-time line, alone, then a blank line, then
+   the scene. The fleet's `---` and title line do not appear in play. The clock
+   line is the header.
+3. Length is earned by the moment, not bounded by a report. A scene may run long
+   when the room and the people are doing work; a beat of business gets a
+   sentence and no more.
+4. No bullet lists, no headings, no "what changed" framing, no status voice, no
+   summary of the scene inside the scene. Mechanics are quoted plainly when they
+   land (the skill, the target, the roll, the result), then play continues.
+5. The player's choice ends the message. Never narrate him into a decision and
+   never offer him a menu of options.
+
+The GM speaks in the fiction's voice. Anything it needs to say about the work
+(files, dice, tooling) goes in a separate message or the campaign notes, not into
+a scene.
+
 ## Voice and scene
 
 Carry the story on conversation. Scenes exist to put people in a room with something at stake between them; narration serves that, it does not replace it.
