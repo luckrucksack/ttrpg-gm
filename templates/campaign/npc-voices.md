@@ -1,14 +1,19 @@
 # NPC voice cards
 
-One card per NPC. The seven fields are the generic template. Filled cards are
-campaign material and stay with the campaign.
+One card per NPC, one screen maximum. The seven fields are the ones named in
+`bot/skills/ttrpg-dialogue-craft.md`, so a card filled from this template
+matches the cards already in play.
+
+The card carries the mouth. What a person wants, fears, and can be moved by
+lives in their dossier; the card is what the GM reads to hear them. Filled cards
+are campaign material and stay with the campaign.
 
 ## <Name>
 
-- Want:
-- Fear:
-- Voice, meaning rhythm and vocabulary and what they never say:
-- Tell, meaning hands and eyes and what they do instead of answering:
-- Lever, meaning what actually moves them:
-- Line: one thing they would say.
-- Cost: what knowing them costs the player.
+- Register: formal, colloquial, clinical, or procedural.
+- Sentence shape: long and qualified, or short and landing hard.
+- Vocabulary tells: the three words they reach for under pressure.
+- Question habit: answer, deflect, or turn it around.
+- Tic: one physical or verbal habit, used sparingly.
+- Never says: the word or admission they route around.
+- Under stress: what changes in their speech.
