@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
-import { buildProfile, inventory, applyProfile, formatVitals, defaultProfilesDir, tokens, applyModelProposal } from "./resolver.mjs";
+import { buildProfile, inventory, applyProfile, formatVitals, defaultProfilesDir, tokens, applyModelProposal, loadProfile } from "./resolver.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const READER = join(HERE, "..", "read-world.cjs");
@@ -114,6 +114,16 @@ async function discover() {
   const profile = buildProfile(actors, { systemId, title: manifest.title, version: manifest.version });
   profile.provenance.world = manifest.worldId;
   profile.provenance.source = "bridge/read-world.cjs dump actors";
+
+  // A roll spec is authored from the system's own entry points; the heuristics
+  // cannot discover one, because "which exported function rolls a check" is not
+  // visible in an actor's shape. Rebuilding the profile must carry it over, or
+  // every `discover` would silently disable checks for the whole world.
+  const prior = loadProfile(systemId);
+  if (prior?.roll) {
+    profile.roll = prior.roll;
+    profile.provenance.roll = "carried over from the previous profile (authored, not discovered)";
+  }
 
   if (has("model") && profile.unresolved.length) {
     const sample = actors.find((a) => a?.system);

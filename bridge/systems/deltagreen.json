@@ -2,6 +2,30 @@
   "system": "deltagreen",
   "title": "Delta Green",
   "version": "2.0.1",
+  "roll": {
+    "die": "1d100",
+    "mode": "under",
+    "multiplier": 5,
+    "multiplier_paths": [
+      "statistics"
+    ],
+    "module": {
+      "import": "systems/deltagreen/module/roll/roll.js",
+      "factory": "createDGRollFromDataset",
+      "process": "processDGRoll",
+      "rolltypes": {
+        "skills": "skill",
+        "typedSkills": "skill",
+        "statistics": "stat",
+        "sanity": "sanity"
+      }
+    },
+    "provenance": {
+      "source": "systems/deltagreen/module/roll/roll.js 2.0.1 — createDGRollFromDataset switches on data-rolltype, and the sheet templates carry data-rolltype=skill|stat|sanity",
+      "why": "statistics hold a raw value and the system rolls x5 of it, so the multiplier belongs to the system, not the sheet",
+      "checked": "2026-12-13"
+    }
+  },
   "roles": {
     "health": {
       "path": "health",

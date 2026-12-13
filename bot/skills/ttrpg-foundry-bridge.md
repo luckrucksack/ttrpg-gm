@@ -340,9 +340,9 @@ formula (`roll_dice(formula="1d100")`), still a real tool call.
 **No client, no check.** A check needs a Foundry GM client open, because that is
 where the system's code runs. With no client connected the tool refuses and says
 the check did not happen — believe it. Do not narrate a result, do not "roll it
-yourself" with a bare formula, and do not tell the players a number. Say the
-check could not be made. Damage and random tables take a bare `formula`, which
-needs no client.
+yourself", and do not tell the players a number. Say the check could not be made.
+A bare formula needs the same client for the same reason: the die is Foundry's,
+so with no client there is no die and no total.
 
 **Posting.** Checks post to chat by default and the card is the system's own.
 `post=false` applies to bare formulas used in prep; a check always posts, because

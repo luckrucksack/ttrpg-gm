@@ -2,8 +2,14 @@
 /**
  * Proof that the dice the GM rolls are dice, not narration.
  *
- * Spawns the real MCP server the GM uses, calls `roll_dice` thousands of times
- * through it with posting off, and reports what the numbers look like:
+ * Spawns the real MCP server the GM uses and asks it for `roll_dice` results in
+ * batches with posting off. Every die is evaluated by Foundry's own Roll class
+ * inside the live Foundry client — the bridge never evaluates dice — so the
+ * numbers measured here are Foundry's random number generator, the same one
+ * the table plays on. If a reply does not say the roll happened in Foundry,
+ * this script stops rather than measure the wrong machine.
+ *
+ * What it reports:
  *
  *   - uniformity: chi-square over 100 bins for d100, plus the largest deviation
  *   - cycle: the longest repeated run of consecutive results (a simulated or
@@ -15,7 +21,8 @@
  * It prints the numbers it measured. It does not assert a conclusion the data
  * does not support.
  *
- * Usage: node tests/rng_proof.mjs [rolls] [--engine=local|foundry]
+ * Usage: node tests/rng_proof.mjs [rolls]
+ *   Needs the GM receiver up and a Foundry client in a GM seat.
  */
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -26,6 +33,9 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER = join(HERE, "..", "bridge", "vendor", "foundryvtt-mcp", "dist", "index.js");
 const ROLLS = Number(process.argv[2] || 3000);
+// One request carries many rolls: a batch is a single round trip through the
+// receiver, and a thousand one-at-a-time requests would take an hour.
+const BATCH = 200;
 const ENV_FILE = join(homedir(), ".hermes", "profiles", "ttrpg", ".env");
 
 /** Read one key from the profile env file. Never printed. */
@@ -99,15 +109,25 @@ class Bridge {
     this.proc.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`);
   }
 
-  async roll() {
+  /**
+   * Ask for `count` rolls in one call. Throws if the reply does not say the
+   * dice were evaluated in Foundry: measuring anything else would be a proof of
+   * the wrong machine.
+   */
+  async roll(count = BATCH) {
     const result = await this.request("tools/call", {
       name: "roll_dice",
-      arguments: { formula: "1d100", post: false },
+      arguments: { formula: "1d100", post: false, count },
     });
     const text = result?.content?.[0]?.text ?? "";
-    const m = text.match(/\*\*Total:\*\*\s*(-?\d+)/);
-    if (!m) throw new Error(`no total in tool response: ${text.slice(0, 300)}`);
-    return Number(m[1]);
+    if (!/evaluated in Foundry/i.test(text)) {
+      throw new Error(`roll_dice did not report a Foundry roll:\n${text.slice(0, 400)}`);
+    }
+    const batch = text.match(/\*\*Totals:\*\*\s*([\d,]+)/);
+    if (batch) return batch[1].split(",").map(Number);
+    const one = text.match(/\*\*Total:\*\*\s*(-?\d+)/);
+    if (one) return [Number(one[1])];
+    throw new Error(`no total in tool response: ${text.slice(0, 300)}`);
   }
 
   close() {
@@ -166,16 +186,16 @@ const t0 = Date.now();
 const bridge = new Bridge();
 await bridge.start();
 const values = [];
-for (let i = 0; i < ROLLS; i += 1) {
-  values.push(await bridge.roll());
-  if ((i + 1) % 500 === 0) process.stderr.write(`  ${i + 1}/${ROLLS}\n`);
+while (values.length < ROLLS) {
+  const batch = await bridge.roll(Math.min(BATCH, ROLLS - values.length));
+  values.push(...batch);
+  process.stderr.write(`  ${values.length}/${ROLLS}\n`);
 }
 bridge.close();
 
 const second = new Bridge();
 await second.start();
-const opening = [];
-for (let i = 0; i < 20; i += 1) opening.push(await second.roll());
+const opening = await second.roll(20);
 second.close();
 
 const firstOpening = values.slice(0, 20);

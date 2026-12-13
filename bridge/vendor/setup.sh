@@ -75,6 +75,10 @@ _DICE_TOOLS = """export const diceTools = [
                     type: 'string',
                     description: "Short reason for the roll, shown in chat and the log.",
                 },
+                count: {
+                    type: 'number',
+                    description: "Bare formula only: roll it this many times and return the totals (default 1). For statistical audits of the die, not for play.",
+                },
             },
             required: [],
         },
@@ -85,9 +89,10 @@ _ROLL_DICE = (
     "Bare formula: dice terms and whole numbers joined by + or -, e.g. 1d20+5 or 2d6 + 1d4; every term counts. "
     "Named check: pass actor and check (the skill or attribute as the sheet names it, e.g. Alertness or STR) and the value is read off that sheet and applied for you, with any situational modifier; the arithmetic is printed so a dropped adjustment is visible on the table. "
     "A named check that cannot be found on the sheet is refused with the fields that come close, never guessed. "
-    "Rolls post to Foundry chat publicly by default: a GM roll is the table to see. Set secret true ONLY when seeing the number would settle a question the players are meant to keep open, such as whether an NPC is lying or a hidden hazard triggered. "
+    "Every die is evaluated inside Foundry by Foundry's own random number generator, never in the bridge: a check runs through the game system's roll entry point, and a bare formula is rolled with Foundry's Roll class. "
+    "Rolls post to Foundry chat publicly by default: a GM roll is the table to see. Set secret true ONLY when seeing the number would settle a question the players are meant to keep open, such as whether an NPC is lying or a hidden hazard triggered, and then give reason: a secret roll without a stated reason is refused. "
+    "With no Foundry client connected nothing is rolled and the call says so; it never substitutes a number of its own. "
     "Set post false to roll without posting, for prep and audits. "
-    "This transport evaluates the roll in the bridge, not in Foundry, and the result always says which engine produced it. "
     "Use when: the user asks for a check, save, attack, damage, or any random result."
 )
 import sys
@@ -296,6 +301,10 @@ s = swap(s, """     * Client-side validation, using the actor's current data, re
 #     situational modifier are in the formula instead of in the GM's head.
 _shutil.copy(_os.path.join(_os.path.dirname(sys.argv[3]), "roll.mjs"),
              _os.path.join(_sys_dir, "roll.mjs"))
+# the rules the dice handler is held to (visibility, request, card) live in git
+# so they can be tested without a world; the handler only does the transport
+_shutil.copy(_os.path.join(_os.path.dirname(sys.argv[3]), "roll-request.mjs"),
+             _os.path.join(_sys_dir, "roll-request.mjs"))
 
 s = swap(s, """            const onSession = (data) => {
                 if (!data?.userId) {""",
@@ -395,7 +404,7 @@ _tdef = sys.argv[1] + "/dist/tools/definitions.js"
 _t = open(_tdef).read()
 _i = _t.index("export const ROLL_DICE_DESCRIPTION = '")
 _j = _t.index("';", _i)
-_t = _t[:_i] + "export const ROLL_DICE_DESCRIPTION = '" + _ROLL_DICE + "';" + _t[_j + 2:]
+_t = _t[:_i] + "export const ROLL_DICE_DESCRIPTION = '" + _ROLL_DICE.replace("\\", "\\\\").replace("'", "\\'") + "';" + _t[_j + 2:]
 
 # the schema the model reads: actor/check/modifier/secret/post are part of the
 # tool, and formula is no longer required (a composed check supplies it).
@@ -432,6 +441,15 @@ PY
 echo
 echo "installing runtime deps (npx would normally do this)"
 ( cd "$TARGET" && npm install --omit=dev --ignore-scripts --no-audit --no-fund --silent )
+
+# The package ships its own dice: a local formula evaluator, an initiative roll,
+# a hit-point roll, and two generators that invent NPCs and loot with rolled
+# stats. They are removed here, every time, because the table's numbers come from
+# Foundry. `tests/test_no_local_dice.mjs` is the gate that holds this honest.
+echo
+echo "removing local dice from the package:"
+python3 "$HERE/no-local-dice.py" "$TARGET/dist"
+node "$HERE/../../tests/test_no_local_dice.mjs"
 
 echo
 echo "local delta:"

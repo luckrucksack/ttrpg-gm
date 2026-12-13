@@ -262,38 +262,89 @@ Hooks.once("ready", () => {
   async function runRoll(req) {
     let result;
     try {
-      const actor = game.actors.get(req.actorId);
-      if (!actor) throw new Error(`no actor ${req.actorId} in this world`);
-      const mod = await import(req.module.import);
-      const factory = mod[req.module.factory];
-      const process = mod[req.module.process];
-      if (typeof factory !== "function" || typeof process !== "function") {
-        throw new Error(`${req.module.import} exports no ${req.module.factory} / ${req.module.process}`);
-      }
-      const roll = factory(req.module.dataset ?? {}, { actor, item: null, token: null });
-      roll.modifier = Number(req.modifier ?? 0);
-      if (req.messageMode) roll.options.messageMode = req.messageMode;
-      const seen = new Set(game.messages.keys());
-      await process(undefined, roll);
-      const message = game.messages.contents.filter((m) => !seen.has(m.id)).pop();
-      // effectiveTarget is the system's own arithmetic: base target plus any
-      // active-effect modifier plus the situational modifier the GM passed.
-      // Report both so a dropped adjustment is visible on the table.
-      const effective = roll.effectiveTarget ?? null;
-      result = {
-        ok: true,
-        total: roll.total,
-        target: effective ?? roll.target ?? null,
-        baseTarget: roll.target ?? null,
-        modifier: roll.modifier ?? 0,
-        formula: roll.formula,
-        messageMode: roll.options?.messageMode ?? "public",
-        chatMessageId: message?.id ?? null,
-      };
+      result = req.module ? await rollCheck(req) : await rollFormula(req);
     } catch (error) {
       result = { ok: false, error: error?.message || String(error) };
     }
     await reportRoll(req.id, result);
+  }
+
+  /**
+   * A bare formula is still Foundry's roll. Foundry's own RNG evaluates it,
+   * Foundry builds the chat message, and the faces come back with the total.
+   * Nothing here computes a die: a number the table sees has to come from the
+   * world, not from the bridge.
+   */
+  async function rollFormula(req) {
+    const count = Math.max(1, Math.min(1000, Number(req.count ?? 1) || 1));
+    const totals = [];
+    let last = null;
+    let messageId = null;
+    for (let i = 0; i < count; i += 1) {
+      const roll = new Roll(String(req.formula), {});
+      await roll.evaluate();
+      const mode = req.messageMode || "public";
+      roll.options.messageMode = mode;
+      totals.push(roll.total);
+      last = roll;
+      if (req.post) {
+        const message = await roll.toMessage(
+          { flavor: req.reason || "", flags: { [MODULE_ID]: { reason: req.reason || null, secretReason: req.secretReason || null } } },
+          { messageMode: mode },
+        );
+        messageId = message?.id ?? null;
+      }
+    }
+    return {
+      ok: true,
+      formula: String(req.formula),
+      total: last.total,
+      terms: last.terms.filter((t) => Array.isArray(t.results)).map((t) => ({
+        faces: t.faces ?? null,
+        results: t.results.filter((r) => r.active !== false).map((r) => r.result),
+      })),
+      count,
+      totals,
+      messageMode: req.messageMode || "public",
+      chatMessageId: messageId,
+    };
+  }
+
+  async function rollCheck(req) {
+    const actor = game.actors.get(req.actorId);
+    if (!actor) throw new Error(`no actor ${req.actorId} in this world`);
+    // A dynamic import from inside a module script does not resolve Foundry's
+    // bare paths: `systems/x/y.js` has to be a URL. Systems refer to
+    // themselves that way in their own templates, so normalise rather than
+    // demand a leading slash in the profile.
+    const spec = String(req.module.import || "");
+    const url = /^(?:https?:)?\//.test(spec) ? spec : `/${spec.replace(/^\.?\//, "")}`;
+    const mod = await import(url);
+    const factory = mod[req.module.factory];
+    const process = mod[req.module.process];
+    if (typeof factory !== "function" || typeof process !== "function") {
+      throw new Error(`${req.module.import} exports no ${req.module.factory} / ${req.module.process}`);
+    }
+    const roll = factory(req.module.dataset ?? {}, { actor, item: null, token: null });
+    roll.modifier = Number(req.modifier ?? 0);
+    if (req.messageMode) roll.options.messageMode = req.messageMode;
+    const seen = new Set(game.messages.keys());
+    await process(undefined, roll);
+    const message = game.messages.contents.filter((m) => !seen.has(m.id)).pop();
+    // effectiveTarget is the system's own arithmetic: base target plus any
+    // active-effect modifier plus the situational modifier the GM passed.
+    // Report both so a dropped adjustment is visible on the table.
+    const effective = roll.effectiveTarget ?? null;
+    return {
+      ok: true,
+      total: roll.total,
+      target: effective ?? roll.target ?? null,
+      baseTarget: roll.target ?? null,
+      modifier: roll.modifier ?? 0,
+      formula: roll.formula,
+      messageMode: roll.options?.messageMode ?? "public",
+      chatMessageId: message?.id ?? null,
+    };
   }
 
   async function pollRolls() {

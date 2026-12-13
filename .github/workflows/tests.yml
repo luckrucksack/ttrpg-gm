@@ -56,3 +56,8 @@ jobs:
       # has nothing to do with this repo. It stays a local proof.
       - name: node checks
         run: node tests/test_roll.mjs
+      # The gate for "a die at the table is Foundry's". On a fresh clone there is
+      # no vendored tree, so it scans the tracked sources and says so in its
+      # output; the vendored half runs wherever setup.sh has been.
+      - name: no local dice
+        run: node tests/test_no_local_dice.mjs

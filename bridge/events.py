@@ -150,6 +150,20 @@ def request_roll(request: dict, wait: float = ROLL_WAIT) -> tuple[int, dict]:
             "hint": GM_HINT,
         }
     rid = uuid.uuid4().hex[:12]
+    # Public is the default; a hidden roll is the exception, and the exception is
+    # recorded with the reason the caller gave. The tool refuses a secret roll
+    # with no reason, so a null here means somebody went around the tool — which
+    # is exactly what the log should show.
+    if request.get("messageMode") == "gm":
+        append_events([{
+            "id": f"secret-{rid}",
+            "type": "roll.secret",
+            "at": datetime.now(timezone.utc).isoformat(),
+            "reason": request.get("secretReason"),
+            "actorId": request.get("actorId"),
+            "check": request.get("check"),
+            "formula": request.get("formula"),
+        }])
     rec = {"id": rid, "request": request, "result": None, "taken": False,
            "created": time.time(), "event": threading.Event()}
     with _rolls_lock:
@@ -360,8 +374,11 @@ class Handler(BaseHTTPRequestHandler):
             payload, err = self._read_json()
             if err:
                 return self._reply(*err)
-            if not isinstance(payload, dict) or not payload.get("actorId"):
-                return self._reply(400, {"ok": False, "error": "expected {actorId, module, ...}"})
+            if not isinstance(payload, dict) or not (payload.get("actorId") or payload.get("formula")):
+                return self._reply(
+                    400,
+                    {"ok": False, "error": "expected {actorId, module, ...} for a check, or {formula, ...} for dice"},
+                )
             code, result = request_roll(payload)
             return self._reply(code, result)
 

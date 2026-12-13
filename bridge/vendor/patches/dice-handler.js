@@ -1,21 +1,24 @@
 /**
  * @fileoverview Dice rolling tool handlers
  *
- * A named check (`actor` + `check`) runs through the game system's own roll
- * entry point inside a Foundry client, so the system computes the target, the
- * system evaluates the dice, and the system posts its own chat card. A bare
- * formula is rolled as given and is for damage and tables only.
+ * Every die the table sees is rolled by Foundry. A named check (`actor` +
+ * `check`) runs through the game system's own roll entry point inside a Foundry
+ * client, so the system computes the target, the system evaluates the dice, and
+ * the system posts its own chat card. A bare formula goes to the same client and
+ * is evaluated with Foundry's Roll class — same random number generator, same
+ * chat.
  *
- * Local patch. The rule this file exists to enforce: a number that did not come
- * back from a real roll is not reported as a roll. With no Foundry client
- * connected a check fails loudly instead of posting a bare die that looks like
- * a check.
+ * Local patch. What this file is allowed to do is decided in
+ * `systems/roll-request.mjs` (visibility, the request, the card), which is in
+ * git and in CI. This file does the transport: find the actor, ask the receiver,
+ * report the answer or the refusal. It never evaluates a die.
  */
 import { logger } from '../../utils/logger.js';
 import { BaseTool } from '../base.js';
 import { ROLL_DICE_DESCRIPTION } from '../definitions.js';
 import { loadProfile } from '../../systems/resolver.mjs';
-import { composeCheck, describeComposition, judge } from '../../systems/roll.mjs';
+import { composeCheck } from '../../systems/roll.mjs';
+import { bareRollRequest, checkRollRequest, renderBareRoll, renderCheckRoll } from '../../systems/roll-request.mjs';
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -44,15 +47,10 @@ function receiverToken() {
     return null;
 }
 
-/**
- * The key a system's roll factory wants is the entry's own name inside its
- * container, not the leaf value: `skills.alertness.proficiency` rolls
- * `alertness`, and `statistics.str.x5` rolls `str`.
- */
-function keyFromPath(path) {
-    const parts = String(path).split('.');
-    return parts.length > 1 ? parts[1] : parts[0];
-}
+const NO_TOKEN = 'No roll made: the feed token is missing, so the Foundry client cannot be asked to roll. ' +
+    'Set TTRPG_EVENTS_TOKEN (the receiver needs the same value).';
+const NO_CLIENT = 'A roll needs a Foundry GM client open — that is where the dice are rolled. ' +
+    'Nothing was rolled and nothing was posted; open Foundry in a browser and ask again.';
 
 /**
  * Dice rolling tool implementation
@@ -81,7 +79,7 @@ export class RollDiceTool extends BaseTool {
             },
             secret: {
                 type: 'boolean',
-                description: 'Hide the result from players (messageMode "gm"). Use ONLY when seeing the number would spoil the answer; GM rolls are public by default.',
+                description: 'Hide the result from players (messageMode "gm"). Use ONLY when seeing the number would spoil the answer; GM rolls are public by default, and a secret roll must give `reason`.',
             },
             post: {
                 type: 'boolean',
@@ -89,7 +87,11 @@ export class RollDiceTool extends BaseTool {
             },
             reason: {
                 type: 'string',
-                description: 'Optional reason for the roll',
+                description: 'Why this roll is happening. Required when secret is true, so the log explains itself later.',
+            },
+            count: {
+                type: 'number',
+                description: 'Bare formula only: roll it this many times and return the totals (default 1). For statistical audits of the die, not for play.',
             },
         },
     };
@@ -115,44 +117,10 @@ export class RollDiceTool extends BaseTool {
         return { ok: true, actor: match, raw, exact: Boolean(exact), id };
     }
 
-    /**
-     * Ask the Foundry client to run the system's own roll.
-     *
-     * Returns a tool response, or null when the system profile declares no roll
-     * entry point and the caller should fall back to local composition.
-     */
-    async rollThroughModule({ client, profile, actor, composition, modifier, secret, reason, label }) {
-        const spec = profile.roll.module;
-        const rolltypes = spec.rolltypes ?? {};
-        const top = String(composition.path).split('.')[0];
-        const rolltype = rolltypes[top];
-        if (!rolltype) {
-            return this.createTextResponse(
-                `No roll made: the system profile names no roll type for "${top}". ` +
-                `Add it to roll.module.rolltypes in the ${profile.system} profile, or roll it as a bare formula.`
-            );
-        }
+    /** Ask the receiver to carry a request, and say plainly if it could not. */
+    async askFoundry(request) {
         const token = receiverToken();
-        if (!token) {
-            return this.createTextResponse(
-                'No roll made: the feed token is missing, so the Foundry client cannot be asked to roll. ' +
-                'Set TTRPG_EVENTS_TOKEN (the receiver needs the same value).'
-            );
-        }
-        const request = {
-            actorId: actor.id,
-            modifier: Number(modifier) || 0,
-            messageMode: secret ? 'gm' : 'public',
-            reason: reason ?? null,
-            check: { name: composition.path, path: composition.path },
-            module: {
-                import: spec.import,
-                factory: spec.factory,
-                process: spec.process,
-                dataset: { rolltype, key: keyFromPath(composition.path) },
-            },
-        };
-
+        if (!token) return { ok: false, refusal: NO_TOKEN };
         let response;
         try {
             response = await fetch(`${RECEIVER}/roll/request`, {
@@ -161,74 +129,37 @@ export class RollDiceTool extends BaseTool {
                 body: JSON.stringify(request),
             });
         } catch (error) {
-            return this.createTextResponse(
-                `No roll made: the GM receiver is not answering on ${RECEIVER} (${error.message}). ` +
-                'Start it before asking for checks; nothing was rolled.'
-            );
+            return {
+                ok: false,
+                refusal: `No roll made: the GM receiver is not answering on ${RECEIVER} (${error.message}). ` +
+                    'Start it before rolling; nothing was rolled.',
+            };
         }
-
         const payload = await response.json().catch(() => ({}));
         if (response.status === 503) {
-            return this.createTextResponse(
-                `No roll made: ${payload.error}. ` +
-                'A skill or stat check needs a Foundry GM client open — that is where the game system computes and rolls it. ' +
-                'Nothing was rolled and nothing was posted; open Foundry in a browser and ask again. ' +
-                'For damage or a random table, pass a bare formula instead.'
-            );
+            return { ok: false, refusal: `No roll made: ${payload.error}. ${NO_CLIENT}` };
         }
-        if (!response.ok) {
-            return this.createTextResponse(`No roll made: ${payload.error ?? `the receiver returned ${response.status}`}.`);
+        if (!response.ok || !payload.ok) {
+            return {
+                ok: false,
+                refusal: `No roll made: ${payload.error ?? `the receiver returned ${response.status}`}. ` +
+                    'Foundry did not roll it, so there is no number to report.',
+            };
         }
-        if (!payload.ok) {
-            return this.createTextResponse(
-                `No roll made: Foundry could not run ${composition.path} — ${payload.error}. ` +
-                'The system\'s own roll path failed, so there is no number to report.'
-            );
-        }
-
-        const lines = [`🎲 **${actor.actor.name} — ${label ?? composition.path}**`];
-        const shownModifier = Number(payload.modifier ?? 0);
-        if (payload.target !== null && payload.target !== undefined) {
-            const base = payload.baseTarget ?? composition.value;
-            lines.push(`**Target:** ${payload.target}${shownModifier ? ` (base ${base}, ${shownModifier > 0 ? '+' : '−'}${Math.abs(shownModifier)} situational)` : ''}`);
-        }
-        lines.push(`**Roll:** ${payload.total}`);
-        if (payload.formula) lines.push(`**Formula:** ${payload.formula}`);
-        if (payload.target !== null && payload.target !== undefined) {
-            const success = profile.roll.mode === 'under' ? payload.total <= payload.target : payload.total >= payload.target;
-            lines.push(`**Outcome:** ${success ? 'success' : 'failure'}`);
-        }
-        if (reason) lines.push(`**Reason:** ${reason}`);
-        lines.push(`**Engine:** ${profile.system} system, rolled in Foundry`);
-        lines.push(`**Posted:** ${payload.messageMode === 'public' ? 'public chat' : `messageMode "${payload.messageMode}"`}${payload.chatMessageId ? ` (${payload.chatMessageId})` : ''}`);
-        return this.createTextResponse(lines.join('\n'));
+        return { ok: true, payload };
     }
 
     async executeValidated(args, context) {
-        const { formula, reason, actor, check, modifier = 0, secret = false, post = true } = args;
+        const { formula, reason, actor, check, modifier = 0, secret = false, post = true, count = 1 } = args;
         const client = context.foundryClient;
 
         if (!check) {
-            if (!formula) {
-                return this.createTextResponse('No roll made: give an `actor` and `check` for a check, or a bare `formula` for damage and tables.');
-            }
-            logger.info(`Rolling dice: ${formula}${reason ? ` (${reason})` : ''}${secret ? ' [secret]' : ''}`);
-            const result = await client.rollDice(formula, reason, { secret, post });
-            const lines = [
-                '🎲 **Dice Roll Result**',
-                `**Formula:** ${result.formula}`,
-                `**Total:** ${result.total}`,
-                `**Breakdown:** ${result.breakdown}`,
-            ];
-            if (result.reason) lines.push(`**Reason:** ${result.reason}`);
-            lines.push(`**Engine:** ${result.engine === 'foundry' ? 'Foundry Roll engine' : 'local evaluator (Foundry did not roll this)'}`);
-            lines.push(`**Timestamp:** ${result.timestamp}`);
-            lines.push(post
-                ? (result.posted?.posted
-                    ? `**Posted:** ${result.posted.secret ? `whispered to the GM (${result.posted.whisper.length} recipient${result.posted.whisper.length === 1 ? '' : 's'})` : 'public chat'}`
-                    : `**Posted:** not in chat${result.posted?.error ? ` — ${result.posted.error}` : ''}`)
-                : '**Posted:** no (post=false)');
-            return this.createTextResponse(lines.join('\n'));
+            const built = bareRollRequest({ formula, reason, secret, post, count });
+            if (!built.ok) return this.createTextResponse(built.refusal);
+            logger.info(`Rolling dice in Foundry: ${formula}${reason ? ` (${reason})` : ''}${secret ? ' [secret]' : ''}`);
+            const asked = await this.askFoundry(built.request);
+            if (!asked.ok) return this.createTextResponse(asked.refusal);
+            return this.createTextResponse(renderBareRoll(asked.payload, { reason }));
         }
 
         if (!actor) {
@@ -258,36 +189,39 @@ export class RollDiceTool extends BaseTool {
             return this.createTextResponse(`No roll made: ${message}`);
         }
 
-        // The system owns the roll. Use its entry point when the profile names
-        // one; otherwise compose locally and say so on the card.
-        if (profile?.roll?.module) {
-            const throughSystem = await this.rollThroughModule({
-                client, profile, actor: who, composition, modifier: Number(modifier) || 0, secret, reason, label: check,
-            });
-            if (throughSystem) return throughSystem;
+        if (!profile?.roll?.module) {
+            // There is no local evaluator to fall back on: a check without a
+            // system roll entry point would have to be composed and rolled by
+            // the bridge, and then the number on the table would not be the
+            // system's. Refuse and say what is missing.
+            return this.createTextResponse(
+                `No roll made: the ${systemId} system profile names no roll entry point, so there is no honest way ` +
+                `to roll ${composition.path} — the target would be computed by the bridge rather than the system. ` +
+                `Add roll.module to bridge/systems/${systemId}.json (see node bridge/systems/cli.mjs show).`
+            );
         }
 
-        logger.info(`Rolling dice: ${composition.formula}${reason ? ` (${reason})` : ''}${secret ? ' [secret]' : ''}`);
-        const result = await client.rollDice(composition.formula, reason, { secret, post });
-        const outcome = judge(composition, result.total);
-        const lines = [
-            '🎲 **Dice Roll Result**',
-            `**Formula:** ${result.formula}`,
-            `**Total:** ${result.total}`,
-            `**Breakdown:** ${result.breakdown}`,
-            `**Check:** ${describeComposition(composition)}`,
-        ];
-        if (composition.note) lines.push(`**Note:** ${composition.note}`);
-        if (outcome) lines.push(`**Outcome:** ${outcome.success ? 'success' : 'failure'} — ${outcome.text}`);
-        if (result.reason) lines.push(`**Reason:** ${result.reason}`);
-        lines.push('**Engine:** local evaluator — the system profile names no roll entry point, so the modifier was applied by the bridge, not by the game system');
-        lines.push(`**Timestamp:** ${result.timestamp}`);
-        lines.push(post
-            ? (result.posted?.posted
-                ? `**Posted:** ${result.posted.secret ? `whispered to the GM (${result.posted.whisper.length} recipient${result.posted.whisper.length === 1 ? '' : 's'})` : 'public chat'}`
-                : `**Posted:** not in chat${result.posted?.error ? ` — ${result.posted.error}` : ''}`)
-            : '**Posted:** no (post=false)');
-        return this.createTextResponse(lines.join('\n'));
+        const built = checkRollRequest({
+            actorId: who.id,
+            path: composition.path,
+            spec: profile.roll.module,
+            modifier: Number(modifier) || 0,
+            reason,
+            secret,
+        });
+        if (!built.ok) return this.createTextResponse(built.refusal);
+
+        logger.info(`Rolling ${composition.path} in Foundry${reason ? ` (${reason})` : ''}${secret ? ' [secret]' : ''}`);
+        const asked = await this.askFoundry(built.request);
+        if (!asked.ok) return this.createTextResponse(asked.refusal);
+
+        return this.createTextResponse(renderCheckRoll({
+            payload: { ...asked.payload, systemLabel: profile.title ?? profile.system ?? systemId },
+            actorName: who.actor.name,
+            label: check,
+            mode: profile.roll.mode,
+            reason,
+        }));
     }
 }
 /**
