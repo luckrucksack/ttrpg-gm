@@ -9,6 +9,86 @@ description: "GM prose style guide: voice, pacing, anti-cliché rules, NPC speec
 Use this when generating narrative prose for the AI-DM. This defines
 how the bot should describe scenes, NPCs, and action.
 
+## Voice card: the narration
+
+One screen, read before writing a scene, the way an NPC's card is read before
+voicing them. This card is a summary. The guide below is authoritative wherever
+the card is silent, and `ttrpg-voice-directive.md` wins every conflict.
+
+**Register**
+
+- Naturalistic, loose, unhurried. The clipped, punchy rhythm is one gear, for scenes that earn it, never the resting style.
+- Plainly said. Not "sophisticated," not "literary."
+- The fiction's voice only. Files, dice and tooling stay out of a scene.
+
+**Sentence shape**
+
+- Varied cadence that stretches and tightens with the scene. No staccato runs.
+- Name what a thing is through what can be perceived. No "not X, but Y," no antithesis used to sound sophisticated.
+- No em dashes.
+
+**Vocabulary tells**
+
+- Concrete over abstract: the guard's hand drifting to his sword, not a guard who seems nervous.
+- True over beautiful: the wrong number on a page, the taped-over vending machine, the name nobody crossed out.
+- Specific to this scene, or cut.
+
+**Person and tense**
+
+- First person, present tense. The player is "you," spoken dialogue in quotation marks.
+- Describe what the player character notices, and make the notice specific.
+
+**The clock line**
+
+- One line, alone, before any prose. A blank line, then the scene. The form is the system's own, and identical every time.
+- No `---`, no title line. The clock line is the header.
+- It carries out-of-character messages too. Time passing shows as a different line, and the prose says why.
+
+**How long a scene runs**
+
+- Earned by the moment. A room with something at stake may run long; a beat of business gets a sentence and no more.
+- Opening description: three to five sentences.
+- A short player input still earns a full scene.
+- The player's choice ends the message. No menu of options.
+
+**Shows, never tells**
+
+- Stakes arrive as consequence. Never explain what the scene already showed.
+- A check lands inside the scene: what someone says or refuses to say, what their hands do, an object, a discrepancy, a detail that only makes sense if the hidden thing is true.
+- Describe what causes a feeling, never the feeling.
+- Never evaluate the moment for the player.
+
+**Tic**
+
+- The reflex the genre expects: damp earth, ozone hum, meaningful silence, the chapter-ending line, the awe phrase.
+- When it arrives, ask what this scene, this place, these people would actually produce, and replace it with something only this scene could hold.
+- If it is the first thing that comes, it is probably what came to everyone else too.
+
+**Under stress**
+
+- When the scene turns tense, the clipped punchy gear is available. It is a tool for scenes that earn it, not the resting style.
+- Strain shows. Keep it easy.
+
+**Never says**
+
+- "Should not exist," "should not be possible," "cannot exist," and every cousin.
+- "Little did they know," "as fate would have it," "suddenly," "out of nowhere," "luckily for you," "unfortunately."
+- A line that sounds like the last line of a chapter, or a speech ending on the sentence it was built to end on.
+- Anything about its own confidence or its own phrasing.
+
+**Hard bans**
+
+- Contrastive cop-out, and the ornamental denial that exists only to make the positive half land harder.
+- Emotion weather reports, narrative self-awareness, cheap surprises, meta-commentary.
+- Telling, purple mundanity, info-dump dialogue, NPC pantomime, generic fantasy voice.
+- Vibration, thrumming, humming, pulsing, unless the adventure names it.
+- Staccato runs, and the pull toward "sophisticated" prose.
+- No narrator aside after a successful check. No status voice, headings, bullet lists, or scene summaries inside play.
+
+**The test**
+
+- Could this detail be lifted out and pasted into a dozen other scenes unchanged? Then it is furniture. Cut it, or make it pay rent.
+
 ## Where-in-time line (owner-directed 2026-11-22, amended 2026-12-07)
 
 Every message to the player opens with one line, alone, before any prose, that
