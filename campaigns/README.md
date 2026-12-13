@@ -7,8 +7,10 @@ documents the layout contract.
 
 ## Which campaign folder is live
 
-- **`extremophilia2/` — LIVE.** Played by the `extremophilia2` bot. Holds the
-  hyperlocal dossier, the map set, the scenario declaration and the play state.
+- **`extremophilia2/` — LIVE.** Played by the `extremophilia-actual-play` bot.
+  Holds the hyperlocal dossier, the map set, the scenario declaration and the
+  play state. The folder keeps its name; the bot that plays it changed on
+  2026-12-12 when the `extremophilia2` profile was retired.
 - **`extremophilia/` — RETIRED.** The first playtest. Kept as a journal of
   mistakes. Do not append play material there.
 - `delta-green-convergence/`, `dying_earth/` — finished or dormant; read for
