@@ -19,7 +19,7 @@ Mark doctrine files once with `bot/mark-doctrine.py`.
     python3 bot/link-doctrine.py            # report, change nothing
     python3 bot/link-doctrine.py --fix      # repair, backing up every copy replaced
     python3 bot/link-doctrine.py --fix --quiet
-    python3 bot/link-doctrine.py --profile extremophilia2
+    python3 bot/link-doctrine.py --profile extremophilia-actual-play
 
 Exit codes: 0 clean or fixed, 1 conflicts or unfixed drift in report mode, 2 error.
 """
