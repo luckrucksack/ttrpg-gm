@@ -98,11 +98,10 @@ the same pass:
 
 ## The ledger
 
-- 2026-12-07: Standing reasoning rule from the owner, relayed fleet-wide: a
-  failure is usually a failed configuration, not a verdict on the tool class.
-  Scope negative claims to their evidence, and re-test them in new
-  configurations instead of letting them harden into law (relay via the Music
-  workstream).
+- 2026-12-07: Standing reasoning rule from the owner: a failure is usually a
+  failed configuration, not a verdict on the tool class. Scope negative claims
+  to their evidence, and re-test them in new configurations instead of letting
+  them harden into law.
 
 
 Pre-core history (owner directives, dated in place in the files above):
