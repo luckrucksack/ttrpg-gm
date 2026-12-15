@@ -369,7 +369,165 @@ def cmd_experience_list(args: argparse.Namespace) -> int:
         consequence_mark = {"high": "‼️", "medium": "⚠️", "low": ""}.get(consequence, "")
         witnesses = f" [w/ {', '.join(exp.witnesses)}]" if exp.witnesses else ""
         session = f" [s{exp.session}]" if exp.session else ""
-        _print(f"- {when}{label}{flag}{event_ref}{witnesses}{session} {consequence_mark} [{exp.type}] {exp.summary}")
+        surprise = f" (surprise: {exp.surprise_score})" if hasattr(exp, 'surprise_score') else ""
+        _print(f"- {when}{label}{flag}{event_ref}{witnesses}{session}{surprise} {consequence_mark} [{exp.type}] {exp.summary}")
+    return 0
+
+
+def cmd_experience_retrieve(args: argparse.Namespace) -> int:
+    store = _load(args.campaign)
+    exp_store = ExperienceStore(store.path.parent / "experiences.jsonl")
+    # If no actors specified, use ACTIVE/WAITING-ON
+    actors = args.actors
+    if not actors:
+        actors = [a["name"] for a in store.actors.values() if a["state"] in ("ACTIVE", "WAITING-ON")]
+    results = exp_store.retrieve_for_scene(
+        location=args.location,
+        present_actors=actors,
+        active_flags=args.flags,
+        limit_per_npc=args.limit,
+        min_surprise=args.min_surprise,
+    )
+    if not results:
+        _print("no relevant experiences found")
+        return 0
+    for npc, exps in results.items():
+        if not exps:
+            continue
+        _print(f"\n{npc}:")
+        for exp in exps:
+            when = exp.clock_at or f"break {exp.scene_break}"
+            label = f" ({exp.clock_label})" if exp.clock_label else ""
+            flag = f" [flag: {exp.flag_name}]" if exp.flag_name else ""
+            event_ref = f" [ev:{exp.event_id}]" if exp.event_id else ""
+            consequence = exp.consequence
+            consequence_mark = {"high": "‼️", "medium": "⚠️", "low": ""}.get(consequence, "")
+            surprise = f" (surprise: {exp.surprise_score})"
+            _print(f"  - {when}{label}{flag}{event_ref}{surprise} {consequence_mark} [{exp.type}] {exp.summary}")
+    return 0
+
+
+def cmd_experience_profile(args: argparse.Namespace) -> int:
+    store = _load(args.campaign)
+    exp_store = ExperienceStore(store.path.parent / "experiences.jsonl")
+    profile = exp_store.get_npc_profile(args.npc)
+
+    if args.show or (not args.baseline and not args.relationship and not args.belief and not args.grudge):
+        _print(f"NPC Profile: {profile.npc}")
+        _print(f"  Baseline: {profile.baseline or '(none)'}")
+        _print(f"  Last reflection: break {profile.last_reflection_break}")
+        _print(f"  Forgotten count: {profile.forgotten_count}")
+        if profile.relationships:
+            _print("  Relationships:")
+            for target, rel in profile.relationships.items():
+                _print(f"    {target}: sentiment={rel.get('sentiment', 0)}, trust={rel.get('trust', 0)}, notes={rel.get('notes', '')}")
+        if profile.beliefs:
+            _print("  Beliefs:")
+            for topic, belief in profile.beliefs.items():
+                _print(f"    {topic}: {belief.get('belief', '')} (confidence: {belief.get('confidence', 50)})")
+        if profile.grudges:
+            _print("  Grudges/Obligations:")
+            for g in profile.grudges:
+                _print(f"    {g.get('target')}: {g.get('type')} (intensity {g.get('intensity')}) since break {g.get('since_scene_break')}")
+        return 0
+
+    # Update profile
+    if args.baseline:
+        profile.baseline = args.baseline
+    if args.relationship:
+        for target, sentiment_str, trust_str in args.relationship:
+            profile.relationships[target] = {
+                "sentiment": int(sentiment_str),
+                "trust": int(trust_str),
+                "notes": "",
+            }
+    if args.belief:
+        for topic, belief_text in args.belief:
+            profile.beliefs[topic] = {
+                "belief": belief_text,
+                "confidence": 50,
+                "source_experience_ids": [],
+            }
+    if args.grudge:
+        for target, gtype, intensity_str in args.grudge:
+            profile.grudges.append({
+                "target": target,
+                "type": gtype,
+                "intensity": int(intensity_str),
+                "since_scene_break": store.scene_breaks,
+                "note": "",
+            })
+    exp_store.save_npc_profile(profile)
+    _print(f"updated profile for {args.npc}")
+    return 0
+
+
+def cmd_experience_reflect(args: argparse.Namespace) -> int:
+    store = _load(args.campaign)
+    exp_store = ExperienceStore(store.path.parent / "experiences.jsonl")
+
+    # Determine which NPCs to reflect
+    if args.npc:
+        npcs = [args.npc]
+    else:
+        npcs = [a["name"] for a in store.actors.values() if a["state"] in ("ACTIVE", "WAITING-ON")]
+
+    for npc in npcs:
+        profile = exp_store.get_npc_profile(npc)
+        recent = exp_store.load_for_npc(npc, limit=20)
+        # Only reflect on experiences since last reflection
+        new_exps = [e for e in recent if e.scene_break > profile.last_reflection_break]
+        if not new_exps:
+            continue
+
+        # Simple reflection: update relationships and beliefs based on high-surprise experiences
+        for exp in new_exps:
+            if exp.surprise_score >= 70:
+                # High surprise = potential belief/relationship change
+                if exp.type == "hearsay" and exp.flag_name:
+                    # Hearsay about something -> belief
+                    topic = exp.flag_name
+                    if topic not in profile.beliefs:
+                        profile.beliefs[topic] = {
+                            "belief": exp.summary,
+                            "confidence": 60,
+                            "source_experience_ids": [exp.event_id] if exp.event_id else [],
+                        }
+                    else:
+                        # Reinforce existing belief
+                        profile.beliefs[topic]["confidence"] = min(100, profile.beliefs[topic]["confidence"] + 10)
+                        if exp.event_id and exp.event_id not in profile.beliefs[topic]["source_experience_ids"]:
+                            profile.beliefs[topic]["source_experience_ids"].append(exp.event_id)
+
+                # Witnesses -> relationship updates
+                if exp.witnesses:
+                    for witness in exp.witnesses:
+                        if witness not in profile.relationships:
+                            profile.relationships[witness] = {"sentiment": 0, "trust": 0, "notes": ""}
+                        # Direct experience with someone = slight trust boost
+                        if exp.type == "direct":
+                            profile.relationships[witness]["trust"] = min(100, profile.relationships[witness]["trust"] + 5)
+
+        # Emotional experiences can create grudges
+        emotional = [e for e in new_exps if e.type == "emotional"]
+        for exp in emotional:
+            # Simplified: if emotional experience mentions another NPC, create grudge/obligation
+            for target in exp.witnesses or []:
+                if target != npc:
+                    existing = next((g for g in profile.grudges if g["target"] == target), None)
+                    if not existing:
+                        profile.grudges.append({
+                            "target": target,
+                            "type": "emotional",
+                            "intensity": min(100, exp.surprise_score),
+                            "since_scene_break": exp.scene_break,
+                            "note": exp.summary,
+                        })
+
+        profile.last_reflection_break = store.scene_breaks
+        exp_store.save_npc_profile(profile)
+        _print(f"reflected for {npc}: {len(new_exps)} new experiences processed")
+
     return 0
 
 
@@ -613,6 +771,30 @@ def build_parser() -> argparse.ArgumentParser:
     exp_list.add_argument("npc")
     exp_list.add_argument("--limit", type=int, default=10)
     exp_list.set_defaults(func=cmd_experience_list)
+
+    exp_retrieve = experience_sub.add_parser("retrieve", help="trigger-based retrieval for a scene")
+    exp_retrieve.add_argument("campaign")
+    exp_retrieve.add_argument("--location", help="location of the scene")
+    exp_retrieve.add_argument("--actors", nargs="*", default=[], help="actors present in the scene")
+    exp_retrieve.add_argument("--flags", nargs="*", default=[], help="active evidence flags")
+    exp_retrieve.add_argument("--limit", type=int, default=3, help="max per NPC")
+    exp_retrieve.add_argument("--min-surprise", type=int, default=0, help="minimum surprise score")
+    exp_retrieve.set_defaults(func=cmd_experience_retrieve)
+
+    exp_profile = experience_sub.add_parser("profile", help="show or set NPC profile (baseline, beliefs, relationships)")
+    exp_profile.add_argument("campaign")
+    exp_profile.add_argument("npc")
+    exp_profile.add_argument("--show", action="store_true", help="show the profile")
+    exp_profile.add_argument("--baseline", help="set what this NPC considers normal")
+    exp_profile.add_argument("--relationship", nargs=3, metavar=("TARGET", "SENTIMENT", "TRUST"), action="append", help="set relationship: target sentiment(-100..100) trust(-100..100)")
+    exp_profile.add_argument("--belief", nargs=2, metavar=("TOPIC", "BELIEF"), action="append", help="set belief: topic belief_text")
+    exp_profile.add_argument("--grudge", nargs=3, metavar=("TARGET", "TYPE", "INTENSITY"), action="append", help="add grudge/obligation: target type intensity")
+    exp_profile.set_defaults(func=cmd_experience_profile)
+
+    exp_reflect = experience_sub.add_parser("reflect", help="run reflection to evolve NPC beliefs from recent experiences")
+    exp_reflect.add_argument("campaign")
+    exp_reflect.add_argument("--npc", help="specific NPC, or all ACTIVE/WAITING-ON if omitted")
+    exp_reflect.set_defaults(func=cmd_experience_reflect)
 
     location = sub.add_parser("location", help="location memory cards")
     location_sub = location.add_subparsers(dest="location_command", required=True)
