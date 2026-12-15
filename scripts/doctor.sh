@@ -136,6 +136,24 @@ if [ -n "$CAMPAIGN" ]; then
   else
     fail "campaign scaffold incomplete at $d"
   fi
+
+  # Location cards — ensure they exist for every adventure location
+  if [ -f "$d/locations.txt" ]; then
+    loc_count=$(grep -c '^[^#]' "$d/locations.txt" 2>/dev/null || echo 0)
+    card_file="$d/location_cards.jsonl"
+    if [ -f "$card_file" ]; then
+      card_loc_count=$(wc -l < "$card_file" 2>/dev/null || echo 0)
+      if [ "$card_loc_count" -ge "$loc_count" ]; then
+        pass "location cards present ($card_loc_count cards for $loc_count locations)"
+      else
+        fail "location cards incomplete ($card_loc_count of $loc_count locations)"
+        info "run: python3 -m worldengine location prep $CAMPAIGN --from-file $d/locations.txt"
+      fi
+    else
+      fail "location cards missing; expected $loc_count locations"
+      info "run: python3 -m worldengine location prep $CAMPAIGN --from-file $d/locations.txt"
+    fi
+  fi
 fi
 
 echo

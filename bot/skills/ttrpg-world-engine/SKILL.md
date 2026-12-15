@@ -55,6 +55,23 @@ routine. This skill is for operating the engine and changing its code.
    `bot/skills/ttrpg-campaign-tools.md` and refresh STATUS and CHANGELOG in the
    same pass (repo AGENTS rule). The GM instance reads doctrine; a command that
    exists only in `--help` is invisible at the table.
+7. **NPC memory is authored, not perceived.** The GM does not know what an NPC
+   experienced unless the GM writes it. So experience is recorded explicitly at
+   the point of authorship: `event add` auto-records a *direct* experience for
+   its actor when the event fires, and a `reaction` records a *hearsay*
+   experience when its flag trips. Nothing reads the played scene and infers
+   what a bystander saw — that would need a second model pass per break and
+   would invent perception the GM never wrote. `status --npc-memory` surfaces
+   the recent experiences of ACTIVE actors back into the opener. Design and the
+   rejected "autonomous cognition" alternative: `references/npc-experience-layer.md`.
+8. **Location memory is the same experience log indexed by place.** Every
+experience an actor records also updates that actor's `where` location card
+(`campaigns/<id>/location_cards.jsonl`), so returning to a place auto-surfaces
+what happened there — `status --location "<place>"`. Cards are seeded from the
+adventure's location list at prep (`location prep`), then grown by play. The
+memory is not a separate thing the GM must remember to save: authoring the
+event *is* saving it. Design and the ledger relationship:
+`references/npc-experience-layer.md`.
 7. **A scheduled reminder reports; a live go-ahead executes.** When a cron
    check reports the build unstarted, it reports and stops. A reply of "Do it"
    or "Make it so" supersedes that run's read-only constraint, and the build
@@ -93,16 +110,29 @@ At campaign end: run `wrapup <campaign> --strict` until it exits 0.
 ## Commands that matter
 
 ```
-status   <campaign> [--json]
+status   <campaign> [--json] [--npc-memory [--memory-limit N]] [--location "<place>"]
 tick     <campaign> --by 2h | --to ISO  [--label L] [--note N] [--append-ledger] [--md]
 actor    add|set|list <campaign> ...
 actor    reaction <campaign> NAME --on-flag F --does "..." [--after 30m] [--owed]
 event    add <campaign> --actor A (--at ISO | --when-flag F) --text "..." [--owed] [--create]
 flag     set <campaign> F [--note "..."] [--false]
 converge add|list|pay|drop <campaign> ...
+experience add <campaign> NPC --summary "..." [--type direct|hearsay] [--consequence low|medium|high]
+experience list <campaign> NPC [--limit N]
+location prep <campaign> "Place A" "Place B" ... [--from-file PATH]
+location show <campaign> "<place>"
 wrapup   <campaign> [--strict] [--json]
 migrate  <campaign> --from campaigns/<campaign>/offscreen-ledger.md [--clock ISO]
 ```
+
+`status --npc-memory` appends each ACTIVE / WAITING-ON actor's most recent
+experiences (default 3) to the snapshot; `experience list` reads the raw log for
+one NPC. The log is append-only JSONL at `campaigns/<id>/experiences.jsonl`.
+`status --location "<place>"` appends that place's card (its recent events) to
+the snapshot; `location show` reads one card, `location prep` seeds empty cards
+for the adventure's locations so a card exists before first visit. Cards live at
+`campaigns/<id>/location_cards.jsonl`, one per place, grown automatically from
+the experiences authored at that place.
 
 A reaction is a standing rule imported from a dossier ("hears X, does Z after
 D"). Setting the flag schedules the event; the rule fires once. Use `--owed`
@@ -152,3 +182,7 @@ when the consequence is something the table must eventually see.
   rejected alternatives.
 - `references/ledger-migration.md` — importing a hand-written ledger: the parse
   rules, the entity-shape gate, verification counts, and the triage pass.
+- `references/npc-experience-layer.md` — the authored-memory layer: the NPC
+experience log (two auto-record triggers, the loop that records and surfaces
+it), the location-card view indexed by place, how cards seed at prep and feed
+the ledger, and the rejected "autonomous cognition" alternative.

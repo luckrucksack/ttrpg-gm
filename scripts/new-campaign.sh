@@ -33,6 +33,12 @@ done
 ( cd "$REPO" && python3 -m worldengine init "$NAME" --label "Day 1" >/dev/null ) \
   && echo "world engine initialized: $DEST/engine.json"
 
+# Prep location cards from the adventure's location list
+if [ -f "$DEST/locations.txt" ]; then
+  ( cd "$REPO" && python3 -m worldengine location prep "$NAME" --from-file "$DEST/locations.txt" >/dev/null ) \
+    && echo "location cards prepped: $DEST/location_cards.jsonl"
+fi
+
 cat <<EOF
 Campaign scaffolded: $DEST
 

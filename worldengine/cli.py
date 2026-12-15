@@ -27,6 +27,7 @@ from .engine import (
     tick_markdown,
     wrapup,
 )
+from .experience import EXPERIENCE_TYPES, ExperienceStore, record_experience
 from .migrate import migrate_file
 from .store import ACTOR_KINDS, ACTOR_STATES, SCOPED_STATES, Store, StoreError, new_event
 
@@ -118,13 +119,13 @@ def cmd_tick(args: argparse.Namespace) -> int:
 
 def cmd_status(args: argparse.Namespace) -> int:
     store = _load(args.campaign)
-    snap = status(store)
+    snap = status(store, include_npc_memory=args.npc_memory, memory_limit=args.memory_limit, location=args.location)
     if snap["fired_on_read"]:
         store.save()
     if args.json:
         _print(json.dumps(snap, indent=2, ensure_ascii=False, default=str))
     else:
-        _print(status_markdown(store))
+        _print(status_markdown(store, snap))
     return 0
 
 
@@ -327,6 +328,99 @@ def cmd_converge_settle(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_experience_add(args: argparse.Namespace) -> int:
+    store = _load(args.campaign)
+    if args.npc not in store.actors:
+        raise StoreError(f"unknown actor {args.npc!r}; add it first or use --create with event add")
+    exp_store = ExperienceStore(store.path.parent / "experiences.jsonl")
+    clock = store.clock
+    record_experience(
+        exp_store,
+        npc=args.npc,
+        scene_break=store.scene_breaks,
+        session=args.session,
+        clock_at=format_iso(clock.require()) if clock.started else None,
+        clock_label=clock.label,
+        type=args.type,
+        summary=args.summary,
+        event_id=args.event_id,
+        flag_name=args.flag_name,
+        consequence=args.consequence,
+        witnesses=args.witnesses,
+        source="gm",
+    )
+    _print(f"recorded experience for {args.npc}: {args.summary}")
+    return 0
+
+
+def cmd_experience_list(args: argparse.Namespace) -> int:
+    store = _load(args.campaign)
+    exp_store = ExperienceStore(store.path.parent / "experiences.jsonl")
+    exps = exp_store.load_for_npc(args.npc, limit=args.limit)
+    if not exps:
+        _print(f"no experiences for {args.npc}")
+        return 0
+    for exp in exps:
+        when = exp.clock_at or f"break {exp.scene_break}"
+        label = f" ({exp.clock_label})" if exp.clock_label else ""
+        flag = f" [flag: {exp.flag_name}]" if exp.flag_name else ""
+        event_ref = f" [ev:{exp.event_id}]" if exp.event_id else ""
+        consequence = exp.consequence
+        consequence_mark = {"high": "‼️", "medium": "⚠️", "low": ""}.get(consequence, "")
+        witnesses = f" [w/ {', '.join(exp.witnesses)}]" if exp.witnesses else ""
+        session = f" [s{exp.session}]" if exp.session else ""
+        _print(f"- {when}{label}{flag}{event_ref}{witnesses}{session} {consequence_mark} [{exp.type}] {exp.summary}")
+    return 0
+
+
+def cmd_location_prep(args: argparse.Namespace) -> int:
+    store = _load(args.campaign)
+    exp_store = ExperienceStore(store.path.parent / "experiences.jsonl")
+    locations: list[str] = list(args.locations)
+    if args.from_file:
+        with open(args.from_file, "r") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    locations.append(line)
+    if not locations:
+        _print("no locations provided")
+        return 1
+    for loc in locations:
+        loc = loc.strip()
+        if not loc:
+            continue
+        card = exp_store.get_location_card(loc)
+        if card:
+            _print(f"location already exists: {loc} ({len(card.entries)} entries)")
+        else:
+            # Create empty card
+            exp_store.location_path.parent.mkdir(parents=True, exist_ok=True)
+            with exp_store.location_path.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"location": loc, "entries": [], "last_scene_break": 0, "last_clock_at": None}, ensure_ascii=False) + "\n")
+            _print(f"seeded location: {loc}")
+    return 0
+
+
+def cmd_location_show(args: argparse.Namespace) -> int:
+    store = _load(args.campaign)
+    exp_store = ExperienceStore(store.path.parent / "experiences.jsonl")
+    card = exp_store.get_location_card(args.location)
+    if not card:
+        _print(f"no card for location: {args.location}")
+        return 0
+    _print(f"Location: {card.location}")
+    _print(f"Last scene break: {card.last_scene_break}")
+    _print(f"Last clock: {card.last_clock_at or 'never'}")
+    _print(f"Entries: {len(card.entries)}")
+    for entry in card.entries:
+        when = entry.get("clock_at") or f"break {entry.get('scene_break', '?')}"
+        consequence = entry.get("consequence", "low")
+        consequence_mark = {"high": "‼️", "medium": "⚠️", "low": ""}.get(consequence, "")
+        _print(f"  - {when} {consequence_mark} [{entry['type']}] {entry['npc']}: {entry['summary']}")
+    return 0
+
+
 def cmd_wrapup(args: argparse.Namespace) -> int:
     store = _load(args.campaign)
     report = wrapup(store)
@@ -382,6 +476,9 @@ def build_parser() -> argparse.ArgumentParser:
     status_cmd = sub.add_parser("status", help="advance-on-read snapshot")
     status_cmd.add_argument("campaign")
     status_cmd.add_argument("--json", action="store_true")
+    status_cmd.add_argument("--npc-memory", action="store_true", help="include recent NPC experiences for active actors")
+    status_cmd.add_argument("--memory-limit", type=int, default=3, help="max experiences per NPC (default 3)")
+    status_cmd.add_argument("--location", help="show location memory card for this location")
     status_cmd.set_defaults(func=cmd_status)
 
     clock = sub.add_parser("clock", help="show or set the in-game clock without ticking")
@@ -497,6 +594,37 @@ def build_parser() -> argparse.ArgumentParser:
         settle.add_argument("id")
         settle.add_argument("--note")
         settle.set_defaults(func=cmd_converge_settle, outcome="paid" if outcome == "pay" else "dropped")
+
+    experience = sub.add_parser("experience", help="NPC experience log")
+    experience_sub = experience.add_subparsers(dest="experience_command", required=True)
+    exp_add = experience_sub.add_parser("add", help="manually record an experience for an NPC")
+    exp_add.add_argument("campaign")
+    exp_add.add_argument("npc")
+    exp_add.add_argument("summary", help="one-line description of the experience")
+    exp_add.add_argument("--type", choices=EXPERIENCE_TYPES, default="direct")
+    exp_add.add_argument("--consequence", choices=("low", "medium", "high"), default="low")
+    exp_add.add_argument("--event-id", help="link to an event id")
+    exp_add.add_argument("--flag-name", help="flag that triggered this")
+    exp_add.add_argument("--witnesses", nargs="*", default=[], help="other NPCs who also saw it")
+    exp_add.add_argument("--session", type=int, help="session number")
+    exp_add.set_defaults(func=cmd_experience_add)
+    exp_list = experience_sub.add_parser("list", help="show recent experiences for an NPC")
+    exp_list.add_argument("campaign")
+    exp_list.add_argument("npc")
+    exp_list.add_argument("--limit", type=int, default=10)
+    exp_list.set_defaults(func=cmd_experience_list)
+
+    location = sub.add_parser("location", help="location memory cards")
+    location_sub = location.add_subparsers(dest="location_command", required=True)
+    loc_prep = location_sub.add_parser("prep", help="seed location cards from adventure locations (comma-separated list or --from-file)")
+    loc_prep.add_argument("campaign")
+    loc_prep.add_argument("locations", nargs="*", help="location names to seed")
+    loc_prep.add_argument("--from-file", help="path to a text file with one location per line")
+    loc_prep.set_defaults(func=cmd_location_prep)
+    loc_show = location_sub.add_parser("show", help="show the memory card for a location")
+    loc_show.add_argument("campaign")
+    loc_show.add_argument("location")
+    loc_show.set_defaults(func=cmd_location_show)
 
     wrap = sub.add_parser("wrapup", help="campaign-end audit of open threads")
     wrap.add_argument("campaign")

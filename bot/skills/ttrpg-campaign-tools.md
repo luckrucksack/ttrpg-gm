@@ -107,8 +107,12 @@ When a session starts:
    anything that came due since the last scene; read the freeze audit and the
    convergence queue before narrating
 3. Loads current Foundry state (scene, actor positions, quest journals)
-4. Generates a session opener based on where the party left off
-5. Sends the opener to the player
+4. **If the opening scene is at a known location, read its card:**
+   `status --location "<place>"` (or `location show <campaign> "<place>"`)
+   — the card surfaces every experience that happened there, so the GM does not
+   have to remember it.
+5. Generates a session opener based on where the party left off
+6. Sends the opener to the player
 
 ## Session Conclusion
 
@@ -474,12 +478,17 @@ tick report, never regenerated, never the source of truth.
 Engine: `python3 -m worldengine` from `~/ttrpg_gm` (stdlib only, no install).
 
 ```
-status   <campaign>                  # advance-on-read: fires what is due, audits
+status   <campaign> [--npc-memory [--memory-limit N]] [--location "<place>"]
+                                        # advance-on-read: fires what is due, audits;
+                                        # --npc-memory surfaces active actors' recent
+                                        #   experiences; --location surfaces a place's card
 tick     <campaign> --by 2h --label "Day 4, dusk" --note "one line" --append-ledger
 actor    add|set|list <campaign> ...
 actor    reaction <campaign> NAME --on-flag F --does "..." --after 30m [--owed]
 event    add <campaign> --actor A --at ISO | --when-flag F ... --text "..." [--owed]
 flag     set <campaign> F [--note "..."]      # evidence the player uncovered
+location prep <campaign> "Place A" "Place B" ...   # seed cards for the adventure's places
+location show <campaign> "<place>"                 # read one place's card
 converge list|pay|drop <campaign> ...
 wrapup   <campaign> --strict
 ```
@@ -489,13 +498,27 @@ What the engine enforces: the clock never moves backwards; `WAITING-ON` and
 wait; `ACTIVE` actors untouched for three scene breaks surface in the freeze
 audit; `--owed` lands the pay-back on the convergence queue.
 
+**Location memory (authored, not remembered).** Every fired event also writes
+to its actor's `where` location card (`campaigns/<campaign>/location_cards.jsonl`),
+so a place remembers what happened there without the GM having to save it. Seed
+cards for the adventure's locations once with `location prep` (from the module's
+place list); grow them by play. When the party returns to a place — or the GM
+sets a scene there — read its card first: `status --location "<place>"` (or
+`location show`). The card and the offscreen ledger are the same events indexed
+two ways (by place, and as the running narrative); they agree. Same for an NPC
+met again: `status --npc-memory` surfaces what that actor recently lived
+through. Neither is a separate step to remember — authoring the event is what
+saves the memory.
+
 ### Scene-break tick pass (engine form)
 
 1. Set one flag per thing the player learned or saw this scene.
 2. `tick --by/--to ... --label ... --note "one line" --append-ledger`.
-3. Read the tick block and the freeze audit. Resolve every frozen actor now:
+3. **If the next scene is at a different location, read that location's card:**
+   `status --location "<place>"` before narrating the transition.
+4. Read the tick block and the freeze audit. Resolve every frozen actor now:
    give it a move, or flag it `STILLED-BY(<cause>)` / `DONE`.
-4. Pay or drop the owed beats the scene just landed; add new ones with `--owed`.
+5. Pay or drop the owed beats the scene just landed; add new ones with `--owed`.
 
 ## Living World Doctrine (compulsory; any system)
 

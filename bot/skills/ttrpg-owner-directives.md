@@ -96,3 +96,5 @@ Append new instructions here at the moment they are given. Keep the owner's nuan
 50. Generalise to the whole system. Anything that is not particular to one adventure belongs here, stated so it works for any adventure and any rules system.
 51. When asked for a list or an answer, give that and nothing else. Do not add analysis, suggestions, or offers that were not requested.
 52. Prefer "don't" to "never", and drop "always" unless the case genuinely needs it. Over-correcting is its own failure.
+53. Scope a negative claim to the evidence that produced it. A failure is usually a failed configuration, not a verdict on the tool class; re-test in the new configuration before treating it as a law.
+54. When a standing instruction arrives relayed from another part of the owner's operation, record the instruction itself as the owner's. Do not name the relay or import that project's specifics; a rule the GM carries belongs to the GM.

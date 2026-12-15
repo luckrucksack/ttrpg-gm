@@ -277,7 +277,16 @@ read and follow them; do not restate them here.
   `profiles/<p>/skills/ttrpg/<name>/SKILL.md`, then verify with a live turn.
   `hermes config set` accepts dotted keys and parses JSON values, which is how
   the MCP server block is written without the interactive `hermes mcp add`.
-  Recipe: `references/install-and-profiles.md`.
+- **Profiles install skills in two modes — detect the mode before writing.**
+  A profile's `skills/ttrpg/<name>/` may be plain copies or a symlink farm
+  pointing into the repo (`ls -l` shows it instantly). Copy-based sync over a
+  symlinked tree fails with bare "Permission denied" on every file, and a
+  copy-oriented drift check misreads a healthy symlink install as drift —
+  both look like tooling bugs but are the wrong mode. Treat a symlink farm as
+  the better state: the profile reads the repo directly, so editing a skill
+  through the profile IS a repo edit, and the sync tooling must handle both
+  modes (skip-or-relink on symlinks, compare-through on reads) instead of
+  forcing copies. Recipe: `references/install-and-profiles.md`.
 - **A cloned bot profile also needs its roster entry and its `Bot Chat`
   session.** `hermes profile create --clone-from` copies config but not the
   `ui_meta.hermes-bots` block or the canonical session titled exactly

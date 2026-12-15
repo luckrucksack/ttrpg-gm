@@ -1,0 +1,12 @@
+# Adventure locations — one per line
+# Fill this in after reading the module, then run:
+#   python3 -m worldengine location prep {{CAMPAIGN}} --from-file locations.txt
+
+Benthic Morgue
+Sheriff's Office
+Town Diner
+Reservoir
+Malmstrom AFB
+Water Treatment Plant
+Jacob Farm
+Hollow Farms

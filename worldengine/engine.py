@@ -13,9 +13,20 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .clock import Clock, format_iso, parse_duration, parse_iso
+from .experience import ExperienceStore, record_experience, EXPERIENCE_TYPES
 from .store import ACTOR_STATES, SCOPED_STATES, Store, StoreError, new_convergence, new_event
 
 APPLY_FIELDS = ("state", "state_detail", "where", "wants", "next")
+
+
+def _experience_store(store: Store) -> ExperienceStore:
+    """Get the experience store for this campaign."""
+    campaign_dir = store.path.parent
+    exp_path = campaign_dir / "experiences.jsonl"
+    return ExperienceStore(exp_path)
+
+
+# -- firing ------------------------------------------------------------
 
 
 # -- conditions --------------------------------------------------------
@@ -90,6 +101,31 @@ def _fire(store: Store, event: dict, now_iso: str) -> None:
         )
         item["id"] = store.next_id("cv", store.convergence)
         store.convergence.append(item)
+
+    # Record experience for the actor who witnessed this event
+    if event.get("actor") and event.get("text"):
+        exp_store = _experience_store(store)
+        # Determine consequence from event properties
+        consequence = "medium" if event.get("owed") else "low"
+        if event.get("kind") == "semantic":
+            consequence = "high"
+        # Get location from actor's where field
+        actor = store.actors.get(event["actor"])
+        location = actor.get("where") if actor else None
+        record_experience(
+            exp_store,
+            npc=event["actor"],
+            scene_break=store.scene_breaks,
+            session=None,  # GM can add session number manually if desired
+            clock_at=now_iso,
+            clock_label=store.clock.label,
+            type="direct",
+            summary=event["text"],
+            event_id=event["id"],
+            consequence=consequence,
+            source="gm",
+            location=location,
+        )
 
     store.log.append(
         {
@@ -171,6 +207,27 @@ def set_flag(store: Store, name: str, value: bool = True, note: str = "") -> lis
             event["created_at"] = format_iso(now)
             store.events.append(event)
             scheduled.append(event)
+
+            # Record experience for the NPC who reacted to this flag
+            exp_store = _experience_store(store)
+            consequence = "medium" if reaction.get("owed") else "low"
+            location = actor.get("where")
+            record_experience(
+                exp_store,
+                npc=actor["name"],
+                scene_break=store.scene_breaks,
+                session=None,
+                clock_at=format_iso(now),
+                clock_label=store.clock.label,
+                type="hearsay",
+                summary=f"Reacted to '{name}': {reaction['does']}",
+                flag_name=name,
+                event_id=event["id"],
+                consequence=consequence,
+                source="reaction",
+                location=location,
+            )
+
     store.log.append(
         {
             "seq": len(store.log) + 1,
@@ -282,10 +339,10 @@ def counts(store: Store) -> dict[str, int]:
     return tally
 
 
-def status(store: Store) -> dict:
+def status(store: Store, include_npc_memory: bool = False, memory_limit: int = 3, location: str | None = None) -> dict:
     fired = evaluate(store)
     clock = store.clock
-    return {
+    snap = {
         "campaign": store.data["campaign"],
         "clock": {
             "at": format_iso(clock.at) if clock.at else None,
@@ -301,6 +358,51 @@ def status(store: Store) -> dict:
             a["name"] for a in store.actors.values() if a["state"] == "UNREVIEWED"
         ],
     }
+    if include_npc_memory:
+        exp_store = _experience_store(store)
+        # Get actors who are ACTIVE or WAITING-ON (currently in play)
+        active_actors = [
+            a["name"] for a in store.actors.values()
+            if a["state"] in ("ACTIVE", "WAITING-ON")
+        ]
+        if active_actors:
+            memories = exp_store.load_recent_for_actors(active_actors, limit_per_npc=memory_limit)
+            snap["npc_memory"] = {
+                npc: [
+                    {
+                        "scene_break": exp.scene_break,
+                        "clock_at": exp.clock_at,
+                        "clock_label": exp.clock_label,
+                        "type": exp.type,
+                        "summary": exp.summary,
+                        "event_id": exp.event_id,
+                        "flag_name": exp.flag_name,
+                        "consequence": exp.consequence,
+                        "source": exp.source,
+                    }
+                    for exp in exps
+                ]
+                for npc, exps in memories.items()
+            }
+    if location:
+        exp_store = _experience_store(store)
+        card = exp_store.get_location_card(location)
+        if card:
+            snap["location_card"] = {
+                "location": card.location,
+                "entries": card.entries,
+                "last_scene_break": card.last_scene_break,
+                "last_clock_at": card.last_clock_at,
+            }
+        else:
+            # Create an empty card so the location exists
+            snap["location_card"] = {
+                "location": location,
+                "entries": [],
+                "last_scene_break": 0,
+                "last_clock_at": None,
+            }
+    return snap
 
 
 def wrapup(store: Store) -> dict:
@@ -361,8 +463,9 @@ def settle_convergence(store: Store, cid: str, outcome: str, note: str = "") -> 
 _STATE_ORDER = ("ACTIVE", "WAITING-ON", "STILLED-BY", "UNREVIEWED", "DONE")
 
 
-def status_markdown(store: Store) -> str:
-    snap = status(store)
+def status_markdown(store: Store, snap: dict | None = None) -> str:
+    if snap is None:
+        snap = status(store)
     clock = snap["clock"]
     lines = [f"# World engine — {snap['campaign']}", ""]
     when = clock["at"] or "clock unset"
@@ -378,6 +481,20 @@ def status_markdown(store: Store) -> str:
         lines.append("## Fired on read")
         for event in snap["fired_on_read"]:
             lines.append(f"- {event['actor'] or 'world'}: {event['text']}")
+        lines.append("")
+
+    # Location card (if requested)
+    if snap.get("location_card"):
+        card = snap["location_card"]
+        lines.append(f"## Location: {card['location']}")
+        if card["entries"]:
+            for entry in card["entries"]:
+                when = entry.get("clock_at") or f"break {entry.get('scene_break', '?')}"
+                consequence = entry.get("consequence", "low")
+                consequence_mark = {"high": "‼️", "medium": "⚠️", "low": ""}.get(consequence, "")
+                lines.append(f"- {when} {consequence_mark} [{entry['type']}] {entry['npc']}: {entry['summary']}")
+        else:
+            lines.append("- No memories at this location yet.")
         lines.append("")
 
     lines.append("## Pending")
@@ -407,6 +524,23 @@ def status_markdown(store: Store) -> str:
     else:
         lines.append("- Nothing owed.")
     lines.append("")
+
+    # NPC memory section
+    if snap.get("npc_memory"):
+        lines.append("## NPC memory (recent experiences)")
+        for npc, exps in snap["npc_memory"].items():
+            if not exps:
+                continue
+            lines.append(f"### {npc}")
+            for exp in exps:
+                when = exp.get("clock_at") or f"break {exp.get('scene_break', '?')}"
+                label = f" ({exp['clock_label']})" if exp.get("clock_label") else ""
+                flag = f" [flag: {exp['flag_name']}]" if exp.get("flag_name") else ""
+                event_ref = f" [ev:{exp['event_id']}]" if exp.get("event_id") else ""
+                consequence = exp.get("consequence", "low")
+                consequence_mark = {"high": "‼️", "medium": "⚠️", "low": ""}.get(consequence, "")
+                lines.append(f"- {when}{label}{flag}{event_ref} {consequence_mark} [{exp['type']}] {exp['summary']}")
+            lines.append("")
 
     if snap["unreviewed"]:
         lines.append("## Unreviewed (give each a state flag)")
