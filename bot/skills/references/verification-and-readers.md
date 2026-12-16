@@ -37,6 +37,13 @@ Ground truth for a write also comes from a fresh server spawn:
 Re-read through that script before reporting any write as failed or any delete
 as a no-op. `refresh_world_data` timing out proves nothing.
 
+## A rules claim names the source actually read
+
+When the owner asks for "the printed rules", say which text was read. A fan rules summary or a
+play reference is not the book, and the two disagree in places. Name the reference, name the
+disagreement, and where a number has to reach a character sheet, prefer the value the running
+system's own data model or compendium pack uses, read directly from the installed system.
+
 ## Reading journals off a copy of world data
 
 On a stock server long pages truncate mid-sentence; author under ~450 chars per

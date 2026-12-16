@@ -294,3 +294,17 @@ de-absolutized); style-dial idea pinned (docs/backlog.md).
   each near the top of its range), and the rule against hedging in every
   paragraph when instructions pull against each other. Filed: this file (Two
   prompt lineages; Calibration, not compression).
+
+- 2026-12-15 — Profanity restated (owner directive): "the characters can cuss
+  and curse as normal." No doctrine file read as a ban, so nothing was removed;
+  the NPC Speech line in `ttrpg-narrator.md` now says outright that language is
+  not rationed or softened, because a permissive line that reads as a ration is
+  the failure mode it invites.
+
+- 2026-12-15 — Optional crunch layer, and honest rules sourcing (owner request:
+  more simulationist gunfight and hand-to-hand rules, in the shape of old TSR
+  Top Secret). Two filings. The layer's principles are system-agnostic and live
+  in `references/table-mechanics.md` (Optional crunch layer), with the Delta
+  Green implementation in `campaigns/<campaign>/combat-options.md`. The sourcing
+  rule is in `references/verification-and-readers.md`: a rules claim names the
+  text actually read, and a play reference is not the book.

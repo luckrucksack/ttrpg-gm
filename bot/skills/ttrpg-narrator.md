@@ -196,7 +196,9 @@ The canonical registry, including all owner-added items verbatim, lives in
   and have their own goals in the conversation
 - NPCs remember the party's past actions
 - Profanity belongs where the character would use it; write the words that
-  person would actually say, not a sanitized version of them.
+  person would actually say, not a sanitized version of them. Do not ration it
+  and do not soften it: if that character swears in that situation, the words
+  are on the page at full strength. (Owner restated, 2026-12-15.)
 - Speech texture per `ttrpg-voice-directive.md` (the single directive).
 
 ## Scene Framing

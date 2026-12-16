@@ -57,3 +57,31 @@ own critical rules stay in force.
 - **Doubles are checked first.** Before reading margin, notice whether the
   roll is a double. 11, 22, 33 and so on always carry the critical, and my
   narration must say so rather than calling a double clean.
+
+## Optional crunch layer (system-agnostic, 2026-12-15)
+
+The owner asked for more simulationist gunfight and hand-to-hand rules, in the shape of TSR Top
+Secret (1980). The answer is a layer that switches on per scene, not a rewrite of the system.
+The principles below hold whatever the table runs; the current implementation is
+`campaigns/<campaign>/combat-options.md`.
+
+- **Attach the crunch to moments the table already stops for.** Called shots and named
+  maneuvers, not ordinary attacks. If resolving one swing needs more than two rolls, the layer
+  is off and the system's printed rules are back in force. A lookup per attack is the specific
+  failure Top Secret had, and it is why nobody runs it as written.
+- **One condition flag per character, never one per wound.** Bleeding, burning, stunned: one
+  state, one clear. A per-wound ledger is what turns crunch into paperwork.
+- **One concrete effect per maneuver.** Disarm drops the weapon. Trip puts the target prone. A
+  maneuver that resolves onto a table of outcomes is a subsystem wearing a maneuver's name.
+- **Do not import a simultaneous hidden-choice matrix** when one side of the table is the GM
+  bot and the other is a player on a phone. It needs both sides to commit before resolution and
+  a lookup after. Keep the part the player actually remembers, which is that the maneuvers have
+  names, and resolve them with the system's own opposed roll.
+- **The danger lever is the system's own big-number mechanic, not more tables.** In Delta Green
+  that is Lethality. Extra rules make a fight longer; Lethality makes it shorter and scarier.
+- **Exceptions keep the horror.** A bleeding or ongoing-damage rule that applies to the
+  unnatural, or to a module's infected, makes them ordinary. Name the exceptions inside the
+  rule, where the rule is read.
+- **Do not add a spendable currency the system does not print.** If a house rule hands the
+  player a reroll, price it in a resource the system already has and already costs something,
+  and label it as a house rule in the file that carries it.
