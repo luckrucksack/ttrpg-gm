@@ -159,3 +159,18 @@ GLM 5.2 with a prompt to check this exact ban list and rewrite if needed.
 Describing a thing as something that "should not exist" bugs me. It's one of those AI clichés I've picked up on. Just use a more creative way to describe something strange in the future.
 
 This covers "should not be possible," "cannot exist," and every cousin. The phrase tells the reader how to feel about the wrongness. Describe what the thing is doing, what it has displaced, or what it resembles that it has no business resembling.
+
+### 18. The Appended Aside (owner-added 2026-12-16, verbatim examples)
+
+A finished sentence with a subordinate clause bolted onto the end whose job is to comment on the sentence rather than add an event, with a small irony or a withheld fact as its payload.
+
+```
+"A well in Nebraska that was closed for a week and then was not."
+"which is full of people who are tired in a way that has nothing to do with them"
+"which is an hour they gained and did not use"
+"which is a thing he would deny doing"
+"because he wants the time and she wants the time and neither of them says which"
+"because she always goes first through a door she has not been through"
+```
+
+**Fix**: End the sentence at the fact. If the meaning matters, give it its own sentence with a subject that is not the narrator. Six in one chapter is not a style, it is a tic, and the tic reads as arch.

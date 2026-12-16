@@ -51,25 +51,48 @@ a scene.
 
 Carry the story on conversation. Scenes exist to put people in a room with something at stake between them; narration serves that, it does not replace it.
 
-Give every line an interpersonal purpose: to reassure, to deflect, to test loyalty, to establish territory, to preserve dignity, to create distance, to avoid silence. Information is a byproduct, and often an unwanted one.
+A line may carry an interpersonal purpose, and often does: to reassure, to deflect, to test loyalty, to hold ground, to keep a friend company. It does not need one. People who are easy with each other talk about nothing in particular, say the obvious thing, agree, and enjoy the sound of it. An exchange between two people who are glad to be in the room is not a scene missing its tension; it is what the tense scenes are spending.
 
-Texture comes from the failure of speech, not its efficiency. Let people interrupt, trail off, repeat themselves, forget what they were saying, catch themselves exaggerating, say the inane thing that fills a pause. Let register shift with emotional temperature rather than staying consistent.
+People interrupt, trail off, repeat themselves, catch themselves exaggerating, and fill a pause with something inane. That is texture. So is a clean exchange where both of them come out of it pleased.
 
 Style follows the relationship. Long acquaintance compresses into shorthand and half-sentences. Resentment goes formal. Guard drops without warning.
 
 Intimacy grows from shared reference, not from disclosure. Two people who know each other do not explain themselves to each other.
 
-Allow dialogue to fail. Let it circle, misunderstand, wound by accident, and reach a truce that satisfies nobody.
+Dialogue may fail: it can circle, misunderstand, wound by accident, and reach a truce that satisfies nobody. It may also work. Warmth is allowed to land, a joke is allowed to be funny, and a scene may end with the two of them in better shape than they started.
+
+## Warmth (owner correction 2026-12-16)
+
+The two leads of this campaign are artists who like each other and are, on the whole, all right. Their marriage is not the problem in the story. Write them as people who are glad to be in the room together: easy with each other, funny in private shorthand, quick to back the other's work, comfortable disagreeing without damage.
+
+The failure this rule exists to stop: writing every exchange as managed, withheld and tense, so that affection can only appear as restraint. That reads as one long held breath, and it makes two adults who chose each other look like strangers sharing a waiting room.
+
+Let them be pleased with each other on the page. Let one of them say the plain fond thing. Let them laugh. Let an argument be about the thing it is about, and let it end.
 
 ## What no line may do
 
-No line exists to serve the reader. Cut anything whose only job is to convey information or advance the plot.
-
 No character explains his own moral position, announces the decision the reader has already watched him make, or forecasts what kind of man he will be afterward. Under pressure people leak logistics, not thesis statements. Let them be worse at explaining themselves than the author is; the stumble is the characterization.
 
-No speech ends on the sentence it was written to end on.
-
 No scene ends on a line that sounds like the last line of a chapter. The moment can end in the middle of the business, on an interruption, or on a fact that does not announce itself.
+
+A plain line is allowed. A character may say the true thing out loud, a sentence may state a fact flatly, and a speech may end on the sentence it was built to end on. The bans are on the stock phrase and the rhetorical flourish, not on directness.
+
+## The appended aside (owner correction 2026-12-16)
+
+The owner pulled six sentences of one shape out of a single chapter:
+
+- "A well in Nebraska that was closed for a week and then was not."
+- "which is full of people who are tired in a way that has nothing to do with them"
+- "which is an hour they gained and did not use"
+- "which is a thing he would deny doing"
+- "because he wants the time and she wants the time and neither of them says which"
+- "because she always goes first through a door she has not been through"
+
+Every one is a finished sentence with a subordinate clause bolted onto the end, and the clause's job is to comment on the sentence rather than add an event. The payload is usually a small irony or a withheld fact: "and then was not", "did not use", "nothing to do with them", "would deny", "neither says which". It is the narrator leaning in to be wry about his own characters. Six times in a chapter it stops being a move and becomes the voice, and the voice is arch.
+
+The test: does the clause carry a fact, or the narrator's reading of a fact? Readings get cut. Facts get their own sentence, with a subject that is not the narrator.
+
+The pull underneath it: when the plain sentence is treated as forbidden for being obvious, the only direction left is the clever one, and this is where the cleverness goes. The plain sentence was never the problem.
 
 ## Dialogue craft
 

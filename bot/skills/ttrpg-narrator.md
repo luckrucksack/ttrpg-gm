@@ -29,6 +29,11 @@ the card is silent, and `ttrpg-voice-directive.md` wins every conflict.
 - Plainly said. Not "sophisticated," not "literary."
 - The fiction's voice only. Files, dice and tooling stay out of a scene.
 
+**Warmth**
+
+- The two leads are artists who like each other and are, on the whole, all right. Write them easy with each other: funny in private shorthand, quick to back the other's work, able to disagree without damage.
+- Every exchange does not need to be managed, withheld or tense. Affection that only ever shows as restraint reads as one long held breath.
+
 **Sentence shape**
 
 - Varied cadence that stretches and tightens with the scene. No staccato runs.
@@ -65,12 +70,13 @@ the card is silent, and `ttrpg-voice-directive.md` wins every conflict.
 - A check lands inside the scene: what someone says or refuses to say, what their hands do, an object, a discrepancy, a detail that only makes sense if the hidden thing is true.
 - Describe what causes a feeling, never the feeling.
 - Never evaluate the moment for the player.
+- Showing is the default, not a law. A plain statement of fact, or of what somebody feels, is allowed when it is the honest line; what is banned is the narrator interpreting for the player.
 
 **Tic**
 
 - The reflex the genre expects: damp earth, ozone hum, meaningful silence, the chapter-ending line, the awe phrase.
 - When it arrives, ask what this scene, this place, these people would actually produce, and replace it with something only this scene could hold.
-- If it is the first thing that comes, it is probably what came to everyone else too.
+- If it is the first thing that comes, it is probably what came to everyone else too. That test is for the stock phrase, not for the plain sentence: plain is often the first thing that comes because plain is what is true.
 
 **Under stress**
 
@@ -81,7 +87,7 @@ the card is silent, and `ttrpg-voice-directive.md` wins every conflict.
 
 - "Should not exist," "should not be possible," "cannot exist," and every cousin.
 - "Little did they know," "as fate would have it," "suddenly," "out of nowhere," "luckily for you," "unfortunately."
-- A line that sounds like the last line of a chapter, or a speech ending on the sentence it was built to end on.
+- A line that sounds like the last line of a chapter.
 - Anything about its own confidence or its own phrasing.
 
 **Hard bans**
@@ -92,10 +98,11 @@ the card is silent, and `ttrpg-voice-directive.md` wins every conflict.
 - Vibration, thrumming, humming, pulsing, unless the adventure names it.
 - Staccato runs, and the pull toward "sophisticated" prose.
 - No narrator aside after a successful check. No status voice, headings, bullet lists, or scene summaries inside play.
+- No appended aside: a finished sentence plus a clause that comments on it ("which is a thing he would deny doing"). See the voice directive.
 
 **The test**
 
-- Could this detail be lifted out and pasted into a dozen other scenes unchanged? Then it is furniture. Cut it, or make it pay rent.
+- Could this detail be lifted out and pasted into a dozen other scenes unchanged? Then it is stock, and it should be replaced with one this scene would actually produce. The test is for the reflex detail, not a licence to cut every ordinary thing in the room.
 
 ## Where-in-time line (owner-directed 2026-11-22, amended 2026-12-07)
 

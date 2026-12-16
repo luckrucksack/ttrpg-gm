@@ -26,7 +26,7 @@ Good: nothing. Then he speaks, and the speech is too smooth for the situation.
 Bad: "He says it the way a man says a line he has said before."
 Good: "Terrible thing." A beat. "Truly terrible." He checks his watch.
 
-The reader infers. Always.
+The reader infers. The exception is the plain line that states the true thing, which is not commentary.
 
 ## No exposition outside the fiction
 
@@ -57,12 +57,12 @@ Draw technique, not pastiche. Do not imitate sentences; borrow methods.
 
 Extracted rules:
 
-1. Cut lines that only transmit information. If a line must move plot, hide it inside a line about something else.
+1. A line that only transmits information is usually the dullest version of itself. Where a line has to move plot, let it arrive inside a line about something else. This is a preference, not a warrant to make every conversation evasive.
 2. Give each character one thing they will not say, and let them circle it.
 3. Let people answer a different question than the one asked.
 4. Use professional vocabulary as characterization. A geologist and a corporate fixer describe the same death in different words.
 5. Repetition is character. Track what a person says twice.
-6. Interruption and incompletion beat complete sentences.
+6. Interruption and incompletion are one register, not the house style. People also finish their sentences, agree, and say the fond thing straight.
 7. Nobody explains their own motive accurately.
 
 ## Per-character voice cards
@@ -96,7 +96,7 @@ Test: if the speech could be cut to a quarter of its length and a physical actio
 
 Sensory detail is welcome and often necessary. The failure is the genre-default sense, the one that arrives because the genre expects it: damp earth and peat in fantasy, ozone and humming in science fiction, paper and old carpet in every institutional corridor. Use a sense when something in the scene is doing work, and be exact about it. A smell with a source. A sound with a direction. A texture somebody in the room would notice and react to. If the beat could be lifted out and pasted into a dozen other scenes unchanged, it is furniture, and the scene is better without it.
 
-The rule underneath everything in this skill: do not reach for the cheap, ready-made pattern. If a phrase, a gesture, a beat, or a structure is the first thing that comes, it is probably the first thing that came to everyone else as well. The specific prohibitions here are examples of that failure, not the full list of it.
+The rule underneath everything in this skill: do not reach for the cheap, ready-made pattern. If a phrase, a gesture, a beat, or a structure is the first thing that comes, it is probably the first thing that came to everyone else as well. The specific prohibitions here are examples of that failure, not the full list of it. The rule targets the stock phrase and the genre reflex. It is not a rule against the plain sentence: plain is often the first thing that comes because plain is what is true, and when the plain sentence is treated as forbidden, the only direction left is the clever one.
 
 ## The 8/10 test
 
