@@ -1,6 +1,8 @@
 ---
 name: ttrpg-screen-ops
-description: "Using the Mac's screen without taking it: observe with zero contact, drive Foundry through an API, treat screen input as the last road."
+description: "Use to observe or drive the Mac screen without taking it."
+author: Hermes Agent
+license: MIT
 version: 1.0.0
 metadata:
   hermes:
@@ -10,6 +12,10 @@ metadata:
 <!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # The screen is his, the table is shared
+
+## When to Use
+
+Use to observe or drive the Mac screen without taking it.
 
 Chris is sitting at that Mac while the game runs. The bot's hands are allowed on
 the table. They are not allowed on his desk.

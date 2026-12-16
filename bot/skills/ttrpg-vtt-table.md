@@ -1,6 +1,8 @@
 ---
 name: ttrpg-vtt-table
-description: "Run a virtual table like a person: scenes, tokens, drawings, pings."
+description: "Use to run a virtual table: scenes, tokens, pings."
+author: Hermes Agent
+license: MIT
 version: 1.0.0
 metadata:
   hermes:
@@ -10,6 +12,10 @@ metadata:
 <!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # Running the virtual table like a person
+
+## When to Use
+
+Use to run a virtual table: scenes, tokens, pings.
 
 A tabletop GM at a screen does a small, consistent set of physical things. They
 put the right map up, put the pieces on it, point at what matters, roll in the
@@ -87,9 +93,9 @@ python3 $V status                       # receiver health, is a client listening
 # scenes
 python3 $V scene list                      # every scene, id, grid, active marked *
 python3 $V scene create --name "LEC" --image map.png --zoom 16 --lat 46.5865 \
-    --foundry-path worlds/deltagreen/assets/maps/lec_221_breckenridge.png
+    --foundry-path $WORLD/assets/maps/<map>.png
 python3 $V scene rename --id <id> --name "Helena · LEC 221 Breckenridge"
-python3 $V scene patch  --id <id> --json '{"background":{"src":"worlds/deltagreen/assets/maps/x.png"}}'
+python3 $V scene patch  --id <id> --json '{"background":{"src":"$WORLD/assets/maps/<map>.png"}}'
 python3 $V scene activate --name "LEC"
 python3 $V unpause                         # lift the pause banner so the table is live
 
@@ -152,8 +158,8 @@ before every scene.
 - **The game can be paused.** A paused world draws the "MISSION PAUSED" banner
   over everything and players see nothing move. `vtt.py unpause` lifts it.
 - **Asset paths are relative to the Foundry data root**, so a file copied into
-  `Data/worlds/deltagreen/assets/maps/x.png` is referenced as
-  `worlds/deltagreen/assets/maps/x.png`, not `assets/maps/x.png`.
+  Scene paths are world-relative: they start at `worlds/<world>/`, and a bare
+  `assets/...` path resolves to nothing.
 - **A user with no password field can still fail to log in.** Foundry compares a
   pbkdf2 hash, so an absent or empty `password` never matches what the client
   sends. The working configuration is a user whose `password` is

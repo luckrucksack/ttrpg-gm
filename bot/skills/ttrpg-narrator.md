@@ -1,10 +1,18 @@
 ---
 name: ttrpg-narrator
-description: "GM prose style guide: voice, pacing, anti-cliché rules, NPC speech, scene framing, combat narration for the TTRPG Bot."
+description: "Use for GM prose voice, pacing, and scene framing."
+version: 0.1.0
+author: Hermes Agent
+license: MIT
+metadata:
+  hermes:
+    tags: [ttrpg, ttrpg, narrator]
 ---
 <!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # TTRPG Narrator Skill: GM Prose Style Guide
+
+## When to Use
 
 Use this when generating narrative prose for the AI-DM. This defines
 how the bot should describe scenes, NPCs, and action.
@@ -324,7 +332,6 @@ Sentence-level rules live in `ttrpg-voice-directive.md`. What follows is table m
 - **Each scene gets its play.** Play scenes out for their beats, their
   information, and their people; compress only what the table has already
   chewed.
-
 
 ## Wind-down (owner directive, 2026-10-25)
 

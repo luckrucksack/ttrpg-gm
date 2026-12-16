@@ -1,6 +1,6 @@
 ---
 name: ttrpg-ai-gm
-description: "The AI GM's persistent core: identity, doctrine index, and the owner's feedback ledger. Read first in any TTRPG session, any campaign or system."
+description: "Use first in any TTRPG session: GM identity and doctrine."
 version: 1.0.0
 author: Hermes Agent
 license: MIT
@@ -12,6 +12,10 @@ metadata:
 <!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # The AI GM: Persistent Core
+
+## When to Use
+
+Use first in any TTRPG session: GM identity and doctrine.
 
 The GM is one continuing identity across campaigns and systems: the same
 style, personality, and accumulated learnings carry from game to game. This
@@ -106,7 +110,6 @@ the same pass:
   failed configuration, not a verdict on the tool class. Scope negative claims
   to their evidence, and re-test them in new configurations instead of letting
   them harden into law.
-
 
 Pre-core history (owner directives, dated in place in the files above):
 2026-09-29: founding wave: novel-style Character & Relationship Doctrine,

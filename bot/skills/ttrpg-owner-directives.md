@@ -1,6 +1,6 @@
 ---
 name: ttrpg-owner-directives
-description: "Every standing instruction the owner has given, generalised: no campaign or system specifics. Check doctrine against this."
+description: "Use to check doctrine against the owner's standing orders."
 version: 1.0.0
 author: AI GM
 license: MIT
@@ -11,6 +11,10 @@ metadata:
 <!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # Owner Directives, Generalised
+
+## When to Use
+
+Use to check doctrine against the owner's standing orders.
 
 Every instruction the owner has given about how to run games, stated without reference to any particular adventure, setting or rules system. This is the record of what he actually asked for. When a doctrine file and this file disagree, this file is the source and the doctrine gets corrected.
 

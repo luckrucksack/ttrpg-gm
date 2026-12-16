@@ -1,10 +1,20 @@
 ---
 name: ttrpg-dialogue-craft
-description: "Use for NPC dialogue. Show, never narrate delivery. Author toolkit, voice cards, 8/10 test."
+description: "Use for NPC dialogue: voice cards and the 8/10 test."
+version: 0.1.0
+author: Hermes Agent
+license: MIT
+metadata:
+  hermes:
+    tags: [ttrpg, ttrpg, dialogue, craft]
 ---
 <!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # Dialogue Craft
+
+## When to Use
+
+Use for NPC dialogue: voice cards and the 8/10 test.
 
 ## The core failure to avoid
 

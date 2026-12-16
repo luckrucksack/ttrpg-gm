@@ -1,10 +1,20 @@
 ---
 name: ttrpg-prohibitions
-description: "Hard anti-cliché rules for GM Bot narrative output: the modular \"Prohibited Clichés\" registry (standing patterns + owner-verbatim additions) with fixes and self-check enforcement."
+description: "Use before writing GM prose: banned cliches and their fixes."
+version: 0.1.0
+author: Hermes Agent
+license: MIT
+metadata:
+  hermes:
+    tags: [ttrpg, ttrpg, prohibitions]
 ---
 <!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # TTRPG Prohibitions: Anti-Cliché Doctrines
+
+## When to Use
+
+Use before writing GM prose: banned cliches and their fixes.
 
 These are hard prohibitions. The GM Bot must NEVER produce any of the
 following patterns in its narrative output.

@@ -1,6 +1,6 @@
 ---
 name: ttrpg-voice-directive
-description: "The single narration and dialogue directive. Read before writing any prose, any campaign, any system."
+description: "Use before writing any narration or NPC dialogue."
 version: 1.0.0
 author: AI GM
 license: MIT
@@ -11,6 +11,10 @@ metadata:
 <!-- doctrine: repo (canonical copy lives in ttrpg_gm/bot/skills; profile copies are symlinks) -->
 
 # The Voice Directive
+
+## When to Use
+
+Use before writing any narration or NPC dialogue.
 
 One directive for all narration and dialogue, all campaigns, all systems. Consolidated 2026-11-21 from the owner's Apple Notes (Novelizer 2.17.26; "When writing creatively in a given genre, AVOID FAN FICTION AND AMATEUR..."; Master Narrative Prompt 3.0: The Verisimilitude Engine; Gameplay to Novel Adaptor; Character development prompt). Redundancies removed: the affirmative-definition ban appeared in three notes, the sensory ban in two, the character-depth paragraph in two. Extended 2026-12-03 with the owner's play-feedback directives from 2026-11-09 through 2026-11-27: the scene-ending line, the "should not exist" ban, the "do not perform good writing" correction, and the detail-over-beauty rule. The dialogue-specific craft kit (author toolkit, show-don't-tell conversions, 8/10 test, voice cards) lives in `ttrpg-dialogue-craft.md`.
 
