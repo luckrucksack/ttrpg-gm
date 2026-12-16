@@ -89,6 +89,20 @@ Read all ten before narrating in any campaign. Extend them in place; never
 paraphrase, merge, or "clean up" owner items. This file binds them together;
 it does not restate them.
 
+## Two prompt lineages: parameters and sentences
+
+The owner runs a GM master prompt alongside this doctrine set. It is a parameter
+set, not a style guide: how much world moves between scenes, how far a scene
+subverts the shape the genre expects, how much of the story lives in its people,
+how much the player drives it. Its only prose instruction is vivid sensory
+detail, which pulls against the voice directive's rule that a sense earns its
+place by doing work in the scene.
+
+Resolve it by layer, never by compromise inside one paragraph. The parameter set
+owns structure, pacing, and how much world moves between scenes. The voice
+directive owns every sentence, the sensory instruction included. A paragraph
+that tries to satisfy both at once reads as neither.
+
 ## The update ritual: standing
 
 Any GMing feedback the owner gives, in any session and any campaign, lands in
@@ -264,3 +278,11 @@ de-absolutized); style-dial idea pinned (docs/backlog.md).
   this file (Talking to the owner about the machinery), plus the deploy
   workflow the same sitting confirmed (repo canonical, "push" = git push,
   "/pull" = sync skills to play profiles, doctor verifies).
+
+- 2026-12-15 — Two prompt lineages (the owner's GM master prompt, lifted out of
+  a campaign craft note so the next campaign's GM has it): the master prompt is
+  a parameter set and owns structure, pacing, and how much world moves between
+  scenes; `ttrpg-voice-directive.md` owns every sentence, its sensory
+  instruction included; the two are resolved by layer, never by compromise
+  inside one paragraph. Filed: this file (Two prompt lineages). The campaign
+  note keeps the table-specific rest.
