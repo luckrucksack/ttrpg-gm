@@ -158,8 +158,8 @@ before every scene.
 - **The game can be paused.** A paused world draws the "MISSION PAUSED" banner
   over everything and players see nothing move. `vtt.py unpause` lifts it.
 - **Asset paths are relative to the Foundry data root**, so a file copied into
-  Scene paths are world-relative: they start at `worlds/<world>/`, and a bare
-  `assets/...` path resolves to nothing.
+  Scene paths are world-relative: they start at the world's own directory, and a bare
+  `assets` path (no world prefix) resolves to nothing.
 - **A user with no password field can still fail to log in.** Foundry compares a
   pbkdf2 hash, so an absent or empty `password` never matches what the client
   sends. The working configuration is a user whose `password` is
