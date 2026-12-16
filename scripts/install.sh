@@ -100,9 +100,12 @@ for f in "$REPO"/bot/skills/*.md; do
   cp "$f" "$dest/SKILL.md"
   count=$((count + 1))
 done
-for d in "$REPO"/bot/skills/packages/*/; do
+# Directory skills live at bot/skills/<name>/; `packages/` is the legacy layout
+# and `references/` is shared prose, not a skill.
+for d in "$REPO"/bot/skills/*/; do
   [ -d "$d" ] || continue
   name="$(basename "$d")"
+  case "$name" in packages|references) continue ;; esac
   dest="$PROFILE_DIR/skills/ttrpg/$name"
   mkdir -p "$dest"
   cp -R "$d"/. "$dest/"

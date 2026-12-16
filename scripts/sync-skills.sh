@@ -95,9 +95,13 @@ for profile in "${PROFILES[@]}"; do
     [ -n "$name" ] || name="$(basename "$f" .md)"
     sync_one "$profile" "$f" "$root/$name" "$name"
   done
-  for d in "$REPO"/bot/skills/packages/*/; do
+  # Directory skills live at bot/skills/<name>/. `packages/` is the legacy
+  # layout and `references/` is shared prose, not a skill; both are skipped so
+  # a stale copy can never overwrite the current one.
+  for d in "$REPO"/bot/skills/*/; do
     [ -d "$d" ] || continue
     name="$(basename "$d")"
+    case "$name" in packages|references) continue ;; esac
     sync_one "$profile" "$d" "$root/$name" "$name"
   done
 done
