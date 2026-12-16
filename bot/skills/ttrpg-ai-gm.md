@@ -104,6 +104,37 @@ the same pass:
    relaying project's context into these files. The doctrine belongs to the
    AI GM alone; another project's names, incidents, and tooling stay out.
 
+## Deploying doctrine: the repo is canonical
+
+`~/ttrpg_gm/bot/skills/` holds the canonical doctrine and the maintenance
+scripts; play profiles get their copies from it. An edit made only in a
+profile's skill directory is lost at the next sync, so change the canonical
+copy, then deploy to every profile that plays:
+
+1. The owner's "push" = commit and push `~/ttrpg_gm` (always allowed; never
+   ask).
+2. The owner's "/pull" = deploy the repo's skills to the relevant play
+   profile: `cd ~/ttrpg_gm && ./scripts/sync-skills.sh --profile <profile>`.
+3. After any deploy, verify with
+   `./scripts/doctor.sh --campaign <campaign> --profile <profile>`; the
+   doctor's PASS list is the delivery receipt, and the sync's exit code is
+   not.
+4. Campaign state (`engine.json`, ledgers, location cards, NPC records) is
+   gitignored and lives on disk only. Code and doctrine travel by git; state
+   never does, so a play session never needs a git pull to resume.
+
+If a sync fails with a permission error on the target profile's skill
+directory, remove the stale synced directory and re-run the sync once: a
+leftover copy from an older layout blocks the fresh one.
+
+## Talking to the owner about the machinery
+
+When describing a system or feature to the owner: short, high level, plain
+register, no advert copy, no em dashes, no assumed jargon. Name the actual
+doer in every sentence — the GM is the bot, so write "the GM authors the
+event", never "you write an event": the owner is the player, and "you"
+reads as him.
+
 ## The ledger
 
 - 2026-12-07: Standing reasoning rule from the owner: a failure is usually a
@@ -225,3 +256,11 @@ de-absolutized); style-dial idea pinned (docs/backlog.md).
 - 2026-12-11 — Screen thrash (owner correction, plus field diagnosis): "figure out the Foundry thing on the computer screen first; you seem to be switching around screens willy nilly." Cause found by measurement, not guess: the world was open in two visible Chrome windows while `bridge/vtt.py status` read `foundry_client: false`, so the canvas command road was closed and the only remaining road was the visible UI. Fix is structural: a headless GM client in a `browser_exec` session that joins the `Gamemaster` seat, which turns `foundry_client` true and makes every canvas call an API call with no window and no focus change. Doctrine: the screen is the owner's, screen input is the last road, capture to observe, announce every scene activation, a receipt is not an outcome. Filed as new skill: `ttrpg-screen-ops.md`; research and local measurements in `references/desktop-input-and-foundry-clients.md`.
 
 - 2026-12-14 — Memory must be self-correcting, not a warning (owner directive, any system). A reminder the GM can ignore is not a safeguard; the GM cannot stop the game to run a checklist. The record has to be written by the act that creates it and read back by the act that needs it. Applied to offscreen memory: authoring an event *is* what saves the NPC's experience and the location's card, and returning to a place (or meeting an NPC again) *is* the retrieval trigger, so neither can be skipped without skipping the event that put anything there. The same shape generalizes: bind the write to the causal act and the read to the natural trigger, never to a separate discipline step. Filed: `ttrpg-world-engine.md` (standing rules 7-8, authored-memory layer) and `ttrpg-campaign-tools.md` (location memory).
+
+- 2026-12-15 — Machinery descriptions in plain register (owner correction):
+  summarize a system briefly and plainly, no advert copy, no em dashes, and
+  without assuming the reader knows the internals — and never cast the owner
+  as the doer; the GM (the bot) writes events, the player does not. Filed:
+  this file (Talking to the owner about the machinery), plus the deploy
+  workflow the same sitting confirmed (repo canonical, "push" = git push,
+  "/pull" = sync skills to play profiles, doctor verifies).
