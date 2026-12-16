@@ -82,6 +82,11 @@ The principles below hold whatever the table runs; the current implementation is
 - **Exceptions keep the horror.** A bleeding or ongoing-damage rule that applies to the
   unnatural, or to a module's infected, makes them ordinary. Name the exceptions inside the
   rule, where the rule is read.
+- **Give the layer a default position, not a switch to remember.** Default it on where the
+  maneuvers are the point, which is hand-to-hand: a fistfight, a grapple, a knife in a
+  stairwell. Default it off where the exchange is one roll each, which is two shooters behind
+  cover with nothing else happening. Turn it on for a gunfight when the fight is the scene. A
+  layer that only runs when someone remembers to enable it is off in practice.
 - **Do not add a spendable currency the system does not print.** If a house rule hands the
   player a reroll, price it in a resource the system already has and already costs something,
   and label it as a house rule in the file that carries it.

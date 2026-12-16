@@ -308,3 +308,9 @@ de-absolutized); style-dial idea pinned (docs/backlog.md).
   Green implementation in `campaigns/<campaign>/combat-options.md`. The sourcing
   rule is in `references/verification-and-readers.md`: a rules claim names the
   text actually read, and a play reference is not the book.
+
+- 2026-12-15 — The crunch layer gets a default position (coordinator ruling):
+  on for hand-to-hand, off for a plain exchange of fire. My first draft
+  defaulted off for everything and waited for the table to enable it per scene,
+  which is a layer that never runs. It is the first rule of the set in
+  `references/table-mechanics.md`.
