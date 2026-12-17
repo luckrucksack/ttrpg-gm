@@ -49,9 +49,7 @@ else
   echo "AI GM check FAILED"; exit 1
 fi
 
-CONFIG_PATH="$(hermes -p "$PROFILE" config path 2>/dev/null | tail -1)"
 ENV_PATH="$(hermes -p "$PROFILE" config env-path 2>/dev/null | tail -1)"
-PROFILE_DIR="$(dirname "$CONFIG_PATH")"
 
 # --- Skills ------------------------------------------------------------------
 skill_count="$(hermes -p "$PROFILE" skills list 2>/dev/null | grep -Ec 'ttrpg-|foundry-vtt')"
