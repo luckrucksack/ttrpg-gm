@@ -33,6 +33,7 @@ import os
 import re
 import shutil
 import struct
+import sys
 import tempfile
 
 DEFAULT_DATA = os.path.expanduser("~/Library/Application Support/FoundryVTT/Data")
@@ -125,6 +126,7 @@ def main():
     shutil.copytree(src, copy)  # copy first: safe while Foundry is running
 
     latest = {}  # raw key -> parsed doc, or None for a tombstone; last write wins
+    undecodable = 0
     for path in sorted(glob.glob(os.path.join(copy, "*.log"))):
         for key, val, deleted in logical_records(path):
             if deleted:
@@ -133,7 +135,11 @@ def main():
             try:
                 latest[key] = json.loads(val.decode("utf-8"))
             except (json.JSONDecodeError, UnicodeDecodeError):
+                undecodable += 1
                 continue
+    if undecodable:
+        print("read-journals: %d record(s) could not be decoded and are not in the dump"
+              % undecodable, file=sys.stderr)
 
     entries, pages = {}, {}
     for key, obj in latest.items():

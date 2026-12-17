@@ -82,25 +82,33 @@ class Bridge:
 
     def read_until(self, pred, timeout=300):
         deadline = time.time() + timeout
+        noise = 0
+        found = None
         while time.time() < deadline:
             r, _, _ = select.select([self.p.stdout], [], [], 1.0)
             if not r:
                 if self.p.poll() is not None:
-                    return None
+                    break
                 continue
             line = self.p.stdout.readline()
             if not line:
-                return None
+                break
             line = line.strip()
             if not line:
                 continue
             try:
                 msg = json.loads(line)
             except json.JSONDecodeError:
+                noise += 1
                 continue
             if pred(msg):
-                return msg
-        return None
+                found = msg
+                break
+        if noise:
+            print("foundry-call: %d line(s) from the bridge were not JSON — stdout is the "
+                  "protocol channel, so the bridge is writing somewhere it should not"
+                  % noise, file=sys.stderr)
+        return found
 
     def _call(self, method: str, params: dict, raw: bool = False):
         i = self.next_id
