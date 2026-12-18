@@ -1,0 +1,352 @@
+{
+  "cozyVttPackage": 1,
+  "id": "delta-green",
+  "name": "Delta Green",
+  "version": "1.0.0",
+  "authors": ["The CozyVTT project", "Chris Coon (ttrpg-gm)"],
+  "licence": {
+    "name": "AGPL-3.0",
+    "notice": "Delta Green is © Arc Dream Publishing. This package defines the rules for use with CozyVTT. You must own the Delta Green rulebook to play."
+  },
+  "description": "Delta Green: the RPG of cosmic horror and conspiracy. Agents investigate the unnatural, losing Sanity and Bonds along the way. Percentile skills, lethal combat, and a downward spiral.",
+  "tint": "green",
+  "dice": { "check": "d100-under", "advantage": false },
+  "sheet": {
+    "nameField": "name",
+    "sections": [
+      {
+        "id": "identity",
+        "type": "group",
+        "title": "Identity",
+        "columns": 2,
+        "fields": [
+          { "id": "name", "label": "Agent Name", "type": "text" },
+          { "id": "player", "label": "Player", "type": "text" },
+          { "id": "service", "label": "Service", "type": "select", "options": [
+            { "id": "fbi", "label": "FBI" },
+            { "id": "cia", "label": "CIA" },
+            { "id": "nsa", "label": "NSA" },
+            { "id": "military", "label": "Military" },
+            { "id": "cdc", "label": "CDC" },
+            { "id": "other", "label": "Other Federal" },
+            { "id": "contractor", "label": "Contractor" },
+            { "id": "friendly", "label": "Friendly" }
+          ]},
+          { "id": "role", "label": "Role", "type": "text" },
+          { "id": "profession", "label": "Profession", "type": "text" },
+          { "id": "clearance", "label": "Clearance", "type": "select", "options": [
+            { "id": "top_secret", "label": "Top Secret" },
+            { "id": "secret", "label": "Secret" },
+            { "id": "confidential", "label": "Confidential" },
+            { "id": "none", "label": "None" }
+          ]}
+        ]
+      },
+      {
+        "id": "attributes",
+        "type": "group",
+        "title": "Attributes",
+        "columns": 3,
+        "fields": [
+          { "id": "str", "label": "STR", "type": "number", "min": 1, "max": 100, "default": 50, "roll": { "dice": "1d100", "target": "str" } },
+          { "id": "con", "label": "CON", "type": "number", "min": 1, "max": 100, "default": 50, "roll": { "dice": "1d100", "target": "con" } },
+          { "id": "dex", "label": "DEX", "type": "number", "min": 1, "max": 100, "default": 50, "roll": { "dice": "1d100", "target": "dex" } },
+          { "id": "int", "label": "INT", "type": "number", "min": 1, "max": 100, "default": 50, "roll": { "dice": "1d100", "target": "int" } },
+          { "id": "pow", "label": "POW", "type": "number", "min": 1, "max": 100, "default": 50, "roll": { "dice": "1d100", "target": "pow" } },
+          { "id": "chr", "label": "CHA", "type": "number", "min": 1, "max": 100, "default": 50, "roll": { "dice": "1d100", "target": "chr" } },
+          { "id": "hp_max", "label": "Max HP", "type": "computed", "formula": "floor((con + str) / 10)" },
+          { "id": "wp_max", "label": "Max WP", "type": "computed", "formula": "floor(pow / 10)" },
+          { "id": "san_max", "label": "Max SAN", "type": "computed", "formula": "pow * 5" }
+        ]
+      },
+      {
+        "id": "resources",
+        "type": "group",
+        "title": "Resources",
+        "columns": 2,
+        "fields": [
+          { "id": "hp", "label": "Hit Points", "type": "resource", "max": { "formula": "floor((con + str) / 10)" }, "starts": "full" },
+          { "id": "wp", "label": "Willpower", "type": "resource", "max": { "formula": "floor(pow / 10)" }, "starts": "full" },
+          { "id": "san", "label": "Sanity", "type": "resource", "max": { "formula": "pow * 5" }, "starts": "full" }
+        ]
+      },
+      {
+        "id": "bonds",
+        "type": "table",
+        "title": "Bonds",
+        "rows": "free",
+        "columns": [
+          { "id": "bond", "label": "Bond", "type": "text" },
+          { "id": "value", "label": "Value", "type": "number", "min": 1, "max": 100 },
+          { "id": "status", "label": "Status", "type": "select", "options": [
+            { "id": "intact", "label": "Intact" },
+            { "id": "strained", "label": "Strained" },
+            { "id": "broken", "label": "Broken" },
+            { "id": "lost", "label": "Lost" }
+          ]}
+        ]
+      },
+      {
+        "id": "motivations",
+        "type": "table",
+        "title": "Motivations",
+        "rows": "free",
+        "columns": [
+          { "id": "motivation", "label": "Motivation", "type": "text" },
+          { "id": "description", "label": "Description", "type": "longtext" }
+        ]
+      },
+      {
+        "id": "disorders",
+        "type": "table",
+        "title": "Disorders",
+        "rows": "free",
+        "columns": [
+          { "id": "disorder", "label": "Disorder", "type": "text" },
+          { "id": "severity", "label": "Severity", "type": "number", "min": 1, "max": 10 },
+          { "id": "notes", "label": "Notes", "type": "longtext" }
+        ]
+      },
+      {
+        "id": "skills",
+        "type": "group",
+        "title": "Skills (Base %)",
+        "columns": 2,
+        "fields": [
+          { "id": "accounting", "label": "Accounting (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "accounting" } },
+          { "id": "alertness", "label": "Alertness (25%)", "type": "number", "min": 0, "max": 100, "default": 25, "roll": { "dice": "1d100", "target": "alertness" } },
+          { "id": "anthropology", "label": "Anthropology (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "anthropology" } },
+          { "id": "archaeology", "label": "Archaeology (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "archaeology" } },
+          { "id": "artillery", "label": "Artillery (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "artillery" } },
+          { "id": "athletics", "label": "Athletics (30%)", "type": "number", "min": 0, "max": 100, "default": 30, "roll": { "dice": "1d100", "target": "athletics" } },
+          { "id": "bureaucracy", "label": "Bureaucracy (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "bureaucracy" } },
+          { "id": "computer_science", "label": "Computer Science (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "computer_science" } },
+          { "id": "criminology", "label": "Criminology (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "criminology" } },
+          { "id": "demolitions", "label": "Demolitions (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "demolitions" } },
+          { "id": "disguise", "label": "Disguise (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "disguise" } },
+          { "id": "dodge", "label": "Dodge (DEX×2%)", "type": "number", "min": 0, "max": 100, "default": 50, "roll": { "dice": "1d100", "target": "dodge" } },
+          { "id": "drive", "label": "Drive (20%)", "type": "number", "min": 0, "max": 100, "default": 20, "roll": { "dice": "1d100", "target": "drive" } },
+          { "id": "firearms", "label": "Firearms (20%)", "type": "number", "min": 0, "max": 100, "default": 20, "roll": { "dice": "1d100", "target": "firearms" } },
+          { "id": "first_aid", "label": "First Aid (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "first_aid" } },
+          { "id": "forensics", "label": "Forensics (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "forensics" } },
+          { "id": "heavy_machinery", "label": "Heavy Machinery (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "heavy_machinery" } },
+          { "id": "heavy_weapons", "label": "Heavy Weapons (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "heavy_weapons" } },
+          { "id": "history", "label": "History (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "history" } },
+          { "id": "humint", "label": "HUMINT (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "humint" } },
+          { "id": "law", "label": "Law (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "law" } },
+          { "id": "medicine", "label": "Medicine (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "medicine" } },
+          { "id": "melee_weapons", "label": "Melee Weapons (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "melee_weapons" } },
+          { "id": "navigate", "label": "Navigate (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "navigate" } },
+          { "id": "occult", "label": "Occult (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "occult" } },
+          { "id": "persuade", "label": "Persuade (15%)", "type": "number", "min": 0, "max": 100, "default": 15, "roll": { "dice": "1d100", "target": "persuade" } },
+          { "id": "pharmacy", "label": "Pharmacy (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "pharmacy" } },
+          { "id": "psychotherapy", "label": "Psychotherapy (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "psychotherapy" } },
+          { "id": "ride", "label": "Ride (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "ride" } },
+          { "id": "search", "label": "Search (25%)", "type": "number", "min": 0, "max": 100, "default": 25, "roll": { "dice": "1d100", "target": "search" } },
+          { "id": "sigint", "label": "SIGINT (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "sigint" } },
+          { "id": "stealth", "label": "Stealth (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "stealth" } },
+          { "id": "surgery", "label": "Surgery (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "surgery" } },
+          { "id": "survival", "label": "Survival (10%)", "type": "number", "min": 0, "max": 100, "default": 10, "roll": { "dice": "1d100", "target": "survival" } },
+          { "id": "swim", "label": "Swim (20%)", "type": "number", "min": 0, "max": 100, "default": 20, "roll": { "dice": "1d100", "target": "swim" } },
+          { "id": "unarmed", "label": "Unarmed Combat (30%)", "type": "number", "min": 0, "max": 100, "default": 30, "roll": { "dice": "1d100", "target": "unarmed" } },
+          { "id": "unnatural", "label": "Unnatural (01%)", "type": "number", "min": 0, "max": 100, "default": 1, "roll": { "dice": "1d100", "target": "unnatural" } }
+        ]
+      },
+      {
+        "id": "gear",
+        "type": "table",
+        "title": "Gear",
+        "rows": "free",
+        "columns": [
+          { "id": "item", "label": "Item", "type": "text" },
+          { "id": "notes", "label": "Notes", "type": "text" }
+        ]
+      },
+      {
+        "id": "weapons",
+        "type": "table",
+        "title": "Weapons",
+        "rows": "free",
+        "columns": [
+          { "id": "weapon", "label": "Weapon", "type": "text" },
+          { "id": "skill", "label": "Skill", "type": "select", "options": [
+            { "id": "firearms", "label": "Firearms" },
+            { "id": "melee_weapons", "label": "Melee Weapons" },
+            { "id": "heavy_weapons", "label": "Heavy Weapons" },
+            { "id": "unarmed", "label": "Unarmed" }
+          ]},
+          { "id": "damage", "label": "Damage", "type": "text" },
+          { "id": "range", "label": "Range", "type": "text" },
+          { "id": "ammo", "label": "Ammo", "type": "text" }
+        ]
+      },
+      {
+        "id": "notes",
+        "type": "longtext",
+        "title": "Notes"
+      },
+      {
+        "id": "gm_notes",
+        "type": "longtext",
+        "title": "GM's Notes",
+        "gmOnly": true
+      }
+    ]
+  },
+  "table": {
+    "hitPoints": "hp",
+    "initiative": { "kind": "roll", "expression": "1d10 + {dex_tens}" },
+    "conditions": [
+      { "name": "Wounded", "abbreviation": "WND" },
+      { "name": "Incapacitated", "abbreviation": "INC" },
+      { "name": "Dying", "abbreviation": "DYG" },
+      { "name": "Unconscious", "abbreviation": "UNC" },
+      { "name": "Shocked", "abbreviation": "SHK" },
+      { "name": "Frenzied", "abbreviation": "FRZ" },
+      { "name": "Stunned", "abbreviation": "STN" }
+    ]
+  },
+  "lookups": {
+    "san_loss": [
+      [0, 0, "None"],
+      [1, 5, "Minor"],
+      [6, 10, "Significant"],
+      [11, 20, "Severe"],
+      [21, 100, "Catastrophic"]
+    ]
+  },
+  "presets": [
+    { "name": "blank", "label": "Blank Agent", "data": {} },
+    {
+      "name": "fbi_agent",
+      "label": "FBI Agent",
+      "description": "Federal investigator with law enforcement background",
+      "data": {
+        "service": "fbi",
+        "clearance": "top_secret",
+        "accounting": 20,
+        "alertness": 40,
+        "bureaucracy": 30,
+        "criminology": 30,
+        "drive": 30,
+        "firearms": 30,
+        "first_aid": 20,
+        "humint": 30,
+        "law": 20,
+        "persuade": 30,
+        "search": 30,
+        "stealth": 20,
+        "unarmed": 40
+      }
+    },
+    {
+      "name": "intel_officer",
+      "label": "Intelligence Officer",
+      "description": "Analyst or field operative from CIA/NSA/DIA",
+      "data": {
+        "service": "cia",
+        "clearance": "top_secret",
+        "alertness": 35,
+        "bureaucracy": 25,
+        "computer_science": 20,
+        "criminology": 20,
+        "disguise": 20,
+        "firearms": 20,
+        "humint": 40,
+        "navigate": 20,
+        "persuade": 35,
+        "search": 30,
+        "sigint": 30,
+        "stealth": 30
+      }
+    },
+    {
+      "name": "medical_examiner",
+      "label": "Medical Examiner",
+      "description": "Forensic pathologist or field medic",
+      "data": {
+        "service": "cdc",
+        "clearance": "secret",
+        "alertness": 30,
+        "first_aid": 50,
+        "forensics": 40,
+        "medicine": 40,
+        "pharmacy": 30,
+        "surgery": 30,
+        "occult": 10,
+        "search": 35,
+        "unarmed": 20
+      }
+    }
+  ],
+  "creatures": {
+    "sections": [
+      {
+        "id": "attributes",
+        "type": "group",
+        "title": "Attributes",
+        "columns": 3,
+        "fields": [
+          { "id": "str", "label": "STR", "type": "number", "min": 1, "max": 300, "default": 50, "roll": { "dice": "1d100", "target": "str" } },
+          { "id": "con", "label": "CON", "type": "number", "min": 1, "max": 300, "default": 50, "roll": { "dice": "1d100", "target": "con" } },
+          { "id": "dex", "label": "DEX", "type": "number", "min": 1, "max": 300, "default": 50, "roll": { "dice": "1d100", "target": "dex" } },
+          { "id": "int", "label": "INT", "type": "number", "min": 1, "max": 300, "default": 50, "roll": { "dice": "1d100", "target": "int" } },
+          { "id": "pow", "label": "POW", "type": "number", "min": 1, "max": 300, "default": 50, "roll": { "dice": "1d100", "target": "pow" } },
+          { "id": "hp_max", "label": "Max HP", "type": "computed", "formula": "floor((con + str) / 10)" },
+          { "id": "wp_max", "label": "Max WP", "type": "computed", "formula": "floor(pow / 10)" }
+        ]
+      },
+      {
+        "id": "skills",
+        "type": "table",
+        "title": "Skills",
+        "rows": "free",
+        "columns": [
+          { "id": "skill", "label": "Skill", "type": "text" },
+          { "id": "value", "label": "Value", "type": "number", "min": 0, "max": 300 },
+          { "id": "roll", "label": "Roll", "type": "text" }
+        ]
+      },
+      {
+        "id": "attacks",
+        "type": "table",
+        "title": "Attacks",
+        "rows": "free",
+        "columns": [
+          { "id": "attack", "label": "Attack", "type": "text" },
+          { "id": "skill", "label": "Skill", "type": "text" },
+          { "id": "damage", "label": "Damage", "type": "text" },
+          { "id": "notes", "label": "Notes", "type": "text" }
+        ]
+      },
+      {
+        "id": "armor",
+        "type": "group",
+        "title": "Armor",
+        "columns": 2,
+        "fields": [
+          { "id": "armor_value", "label": "Armor Value", "type": "number", "min": 0, "max": 20, "default": 0 },
+          { "id": "armor_notes", "label": "Notes", "type": "text" }
+        ]
+      },
+      {
+        "id": "traits",
+        "type": "list",
+        "title": "Traits",
+        "checkable": false
+      },
+      {
+        "id": "gm_notes",
+        "type": "longtext",
+        "title": "GM's Notes",
+        "gmOnly": true
+      }
+    ],
+    "hitPoints": { "label": "HP", "max": { "formula": "floor((con + str) / 10)" } },
+    "initiative": { "kind": "roll", "expression": "1d10 + floor({dex} / 10)" },
+    "texts": [
+      { "list": "traits", "title": "Traits" },
+      { "list": "attacks", "title": "Attacks" }
+    ]
+  }
+}

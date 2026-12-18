@@ -1,60 +1,84 @@
-site_name: TTRPG Game Master — AI Game Master System
-site_description: Open-source AI-powered published adventure runner for Foundry VTT
+site_name: TTRPG-GM — AI Game Master for Published Adventures
+site_description: Run published TTRPG adventures with an AI that narrates, voices NPCs, tracks the world, and plays fair. Self-hosted, no subscription.
 site_url: https://luckrucksack.github.io/ttrpg-gm/
 repo_url: https://github.com/luckrucksack/ttrpg-gm
-
-nav:
-  - Home: index.md
-  - Quick Start: quickstart.md
-  - Adventure Support: adventure-support.md
-  - Architecture:
-    - Current (2026-09-29): ttrpg-gm-architecture-2026-09-29.md
-    - Offscreen World Engine: architecture/offscreen-world-engine.md
-    - Adventure Runtime (playkit): playkit-architecture.md
-    - Review Brief (2026-12-07): review-brief.md
-    - Review Packet (brief + source): review-packet.md
-    - Archive:
-      - Previous (2026-09-25): archive/ttrpg-gm-architecture-2026-09-25.md
-      - Previous (2026-09-01): archive/ttrpg-gm-architecture-2026-09-01.md
-      - Origins (2026-08-27): archive/ttrpg-gm-architecture-2026-08-27.md
-  - Design:
-    - NPC Bots (retired 2026-10-11): npc-bots-design-sketch-2026-08-26.md
-    - NPC Bot Base Structure v2 (2026-10-09, retired): npc-bot-base-structure-v2-2026-10-09.md
-    - Prompt Architecture: ai-dm-prompt-architecture-2026-08-07.md
-  - Research:
-    - Offscreen World Engine Survey (2026-11-17): offscreen-world-engine-research-2026-11-17.md
-    - AI DM Landscape: ai-dm-landscape-2026-08-06.md
-    - Foundry Modules Review: foundry-modules-review-2026-08-06.md
-    - VTT Landscape: vtt-landscape-2026-08-05.md
-    - Memory Backend Deep Dive: ai-dm-memory-backend-deep-dive-2026-08-13.md
-    - Token Reduction: ai-dm-token-reduction-playbook-2026-08-13.md
-    - Noodlr vs FoundryAI: noodlr-vs-foundryai-2026-08-06.md
-    - Notes Research Brief: ai-dm-notes-research-brief.md
-    - DM Research Prompt: dm-research-prompt.md
-    - Free Models for NPC Bots (2026-10-01, retired): free-models-for-npc-bots-2026-10-01.md
-    - AI NPC Agents Survey (2026-10-08): research-ai-npc-agents-landscape-2026-10.md
-  - Management:
-    - Repo Map: REPO-MAP.md
-    - Future Work: FUTURE.md
-    - Module Shortlist (2026-10-25): module-shortlist-2026-10-25.md
-    - Migration Plan (Mini PC): migration-mini-pc-2026-11-18.md
-    - Plug and Play: plug-and-play-2026-12-05.md
-    - Backlog: backlog.md
-    - Development Notes: development-notes.md
+repo_name: luckrucksack/ttrpg-gm
+edit_uri: edit/main/docs/
 
 theme:
   name: material
+  palette:
+    - scheme: slate
+      primary: teal
+      accent: light-green
+      toggle:
+        icon: material/brightness-7
+        name: Switch to light mode
+    - scheme: default
+      primary: teal
+      accent: green
+      toggle:
+        icon: material/brightness-4
+        name: Switch to dark mode
   features:
     - navigation.tabs
     - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.tooltips
 
 markdown_extensions:
   - admonition
-  - codehilite
+  - codehilite:
+      guess_lang: false
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
   - toc:
       permalink: true
+
+nav:
+  - Home: index.md
+  - Quick Start:
+      - Foundry VTT Path: quickstart-foundry.md
+      - CozyVTT Path (Free): quickstart-cozyvtt.md
+      - Interactive Wizard: setup-wizard.md
+  - Architecture:
+      - Overview: architecture/overview.md
+      - Worldengine: architecture/worldengine.md
+      - Memory System: architecture/memory.md
+      - MCP Bridges: architecture/bridges.md
+  - Game Systems:
+      - Delta Green (Foundry): systems/delta-green-foundry.md
+      - Delta Green (CozyVTT): systems/delta-green-cozyvtt.md
+  - Operations:
+      - Campaign Management: ops/campaigns.md
+      - Doctor & Health Checks: ops/doctor.md
+      - Syncing Skills: ops/sync-skills.md
+      - Profiles & Switching: ops/profiles.md
+  - Development:
+      - Repository Layout: dev/layout.md
+      - Adding Game Systems: dev/game-systems.md
+      - Pipeline (PDF → Foundry): dev/pipeline.md
+      - Testing: dev/testing.md
+  - Reference:
+      - Worldengine CLI: reference/worldengine-cli.md
+      - Hermes Commands: reference/hermes-commands.md
+      - Configuration: reference/configuration.md
+      - Troubleshooting: reference/troubleshooting.md
+  - Philosophy: philosophy.md
+  - License: license.md
 
 extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/luckrucksack/ttrpg-gm
+  generator: false
+
+copyright: MIT License — luckrucksack/ttrpg-gm

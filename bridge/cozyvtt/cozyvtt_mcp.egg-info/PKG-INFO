@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: cozyvtt-mcp
+Version: 0.6.1
+Summary: MCP bridge for CozyVTT: let an AI agent drive a campaign as DM/KP
+Requires-Python: >=3.11
+License-File: LICENSE
+Requires-Dist: fastmcp>=2.0
+Requires-Dist: requests>=2.31
+Requires-Dist: python-socketio[client]>=5.11
+Requires-Dist: websocket-client>=1.7
+Dynamic: license-file

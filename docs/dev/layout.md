@@ -1,0 +1,178 @@
+# Repository Layout
+
+```
+ttrpg-gm/
+├── .github/workflows/       # CI/CD pipelines
+├── bot/skills/              # GM doctrine skills (source of truth)
+│   ├── ttrpg-ai-gm/         # Core GM identity & loop
+│   ├── ttrpg-campaign-tools/ # Session workflow, tick, doctor
+│   ├── ttrpg-dialogue-craft/ # NPC dialogue, 8/10 test
+│   ├── ttrpg-foundry-bridge/ # Foundry MCP tool wrappers
+│   ├── ttrpg-narrator/      # Prose style, sensory, pacing
+│   ├── ttrpg-owner-directives/ # User's standing orders
+│   ├── ttrpg-prep/          # Pre-game protocol
+│   ├── ttrpg-prohibitions/  # Banned clichés, prose rules
+│   ├── ttrpg-screen-ops/    # Screen driving (CUA)
+│   ├── ttrpg-voice-directive/ # NPC voice cards
+│   ├── ttrpg-vtt-table/     # VTT table management
+│   ├── foundry-vtt-gm-operations/ # Foundry deep reference
+│   ├── ttrpg-npc-dossiers/  # NPC dossier workflow
+│   └── ttrpg-world-engine/  # Worldengine reference
+├── bridge/
+│   ├── vendor/              # Patched Foundry MCP bridge
+│   │   ├── foundryvtt-mcp/
+│   │   └── setup.sh         # Regenerates patched build
+│   └── cozyvtt/             # CozyVTT MCP bridge
+│       ├── launch_cozyvtt_mcp.py
+│       └── (cloned cozyvtt-mcp)
+├── worldengine/             # Offscreen timeline engine
+│   ├── __main__.py          # CLI entry
+│   ├── cli.py               # All commands
+│   ├── engine.py            # Core logic (tick, events, actors)
+│   ├── experience.py        # Memory system (experiences, location cards, NPC profiles)
+│   ├── store.py             # JSON persistence, actor states
+│   ├── clock.py             # ISO8601 clock parsing
+│   └── tests/               # 63 unit tests
+├── scripts/
+│   ├── install.sh           # One-time Hermes + profile setup
+│   ├── new-campaign.sh      # Foundry campaign scaffold
+│   ├── new-campaign-cozyvtt.sh # CozyVTT campaign scaffold
+│   ├── sync-skills.sh       # Repo → profile skills copy
+│   ├── doctor.sh            # Foundry health check
+│   ├── doctor-cozyvtt.sh    # CozyVTT health check
+│   └── install-cozyvtt.sh   # CozyVTT one-shot installer
+├── templates/
+│   ├── campaign/            # Campaign scaffold files
+│   │   ├── engine.json      # Worldengine initial state
+│   │   ├── locations.txt    # Location seeds for location prep
+│   │   └── offscreen-ledger.md # Ledger template
+│   └── cozyvtt/
+│       └── game-systems/
+│           └── delta-green.json # Delta Green game system package
+├── campaigns/               # YOUR campaign data (gitignored)
+│   ├── extremophilia/       # Active Delta Green campaign
+│   │   ├── engine.json
+│   │   ├── experiences.jsonl
+│   │   ├── location_cards.jsonl
+│   │   ├── offscreen-ledger.md
+│   │   └── npc-dossiers.md
+│   └── .skill-sync/         # Skill sync backups
+├── pipeline/                # PDF → Foundry import (experimental)
+│   ├── ingest.py            # MarkItDown + LLM extraction
+│   └── import_foundry/      # Foundry JSON generation
+├── playkit/                 # System-agnostic published-adventure runtime
+│   ├── adventure.py         # Adventure loading
+│   ├── scene.py             # Scene management
+│   └── gm.py                # GM orchestration
+├── docs/                    # This documentation (MkDocs)
+│   ├── index.md
+│   ├── quickstart-*.md
+│   ├── setup-wizard.html
+│   ├── architecture/
+│   ├── systems/
+│   ├── ops/
+│   ├── dev/
+│   ├── reference/
+│   ├── philosophy.md
+│   └── license.md
+├── tests/                   # Worldengine tests (63 tests)
+├── mkdocs.yml               # Documentation config
+├── pyproject.toml           # Python package config
+├── uv.lock                  # Locked dependencies
+├── README.md                # This file
+├── CHANGELOG.md
+├── STATUS.md
+└── AGENTS.md                # AI agent instructions
+```
+
+---
+
+## Key Directories Explained
+
+### `bot/skills/` — The GM's Brain
+
+Every skill is a markdown file with YAML frontmatter. The installer copies these to Hermes profiles.
+
+**Loading order matters:** Core skills load first, then domain skills.
+
+| Skill | Purpose |
+|-------|---------|
+| `ttrpg-ai-gm` | Core GM identity, doctrine index, feedback ledger |
+| `ttrpg-campaign-tools` | Session workflow, tick, doctor, actor/event mgmt |
+| `ttrpg-narrator` | Prose style, show-don't-tell, sensory detail |
+| `ttrpg-voice-directive` | NPC voice cards, 8/10 test |
+| `ttrpg-dialogue-craft` | Dialogue technique, subtext, compression |
+| `ttrpg-prohibitions` | Banned clichés, prose rules |
+| `ttrpg-prep` | Pre-game protocol (read module end-to-end) |
+| `ttrpg-foundry-bridge` | Foundry MCP tool wrappers |
+| `ttrpg-world-engine` | Worldengine reference, experience store |
+| `ttrpg-npc-dossiers` | NPC dossier workflow (read before voicing) |
+| `ttrpg-owner-directives` | User's standing orders (feedback, prose, etc.) |
+| `ttrpg-screen-ops` | CUA screen driving |
+| `ttrpg-vtt-table` | VTT table management |
+
+### `worldengine/` — The Clock
+
+Pure Python, no external deps except stdlib. Deterministic.
+
+| File | Responsibility |
+|------|----------------|
+| `engine.py` | Tick loop, event firing, actor state machine |
+| `experience.py` | Experience store, location cards, NPC profiles, surprise, retrieval, reflection |
+| `store.py` | JSON persistence, actor states, convergence |
+| `clock.py` | ISO8601 parsing, duration parsing |
+| `cli.py` | All CLI commands (status, tick, event, actor, etc.) |
+
+### `bridge/` — VTT Connectors
+
+| Bridge | VTT | Language |
+|--------|-----|----------|
+| `vendor/foundryvtt-mcp/` | Foundry VTT | Node.js (MCP over stdio) |
+| `cozyvtt/` | CozyVTT | Python (MCP over stdio) |
+
+### `campaigns/` — Private Data
+
+**Never committed.** Each campaign is a directory with:
+
+```
+campaigns/NAME/
+├── engine.json           # Worldengine state (schema v1)
+├── game-system.json      # Copied game system (CozyVTT)
+├── experiences.jsonl     # NPC memories (append-only JSONL)
+├── location_cards.jsonl  # Per-place memories (append-only JSONL)
+├── offscreen-ledger.md   # GM's narrative log
+├── npc-dossiers.md       # NPC journal ID index
+└── README.md             # Campaign notes
+```
+
+---
+
+## Data Flow
+
+```
+Repo (bot/skills/) ──sync-skills.sh──→ Profile (~/.hermes/profiles/PROFILE/skills/)
+                                                              │
+                                                              ▼
+User speaks → Hermes → Model → Tools → VTT/Worldengine → Result → Model → Narration
+                                                              │
+                                                              ▼
+Campaign (campaigns/NAME/) ← Worldengine tick ← Events/Flags ← Model authors
+```
+
+---
+
+## Adding a New Skill
+
+1. Create `bot/skills/ttrpg-new-skill/SKILL.md`
+2. Add to `scripts/sync-skills.sh` skill list
+3. Run `./scripts/sync-skills.sh --profile PROFILE`
+5. Doctor will verify it's installed
+
+---
+
+## Adding a New Game System (CozyVTT)
+
+1. Create `templates/cozyvtt/game-systems/<name>.json`
+2. Import in CozyVTT Admin → Game Systems
+3. Create campaign with that system
+4. Done — GM doctrine is system-agnostic

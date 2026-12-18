@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Game Master Setup — TTRPG-GM</title>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --fg: #e8e8e8;
+      --muted: #888;
+      --accent: #2ecc71;
+      --accent-dim: #1a8a4a;
+      --card: #161616;
+      --border: #2a2a2a;
+      --warn: #f39c12;
+      --error: #e74c3c;
+      --info: #3498db;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+    h1 { font-size: 1.8rem; font-weight: 600; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.3rem; font-weight: 600; margin: 2rem 0 1rem; color: var(--accent); }
+    h3 { font-size: 1.1rem; font-weight: 500; margin: 1.5rem 0 0.5rem; }
+    p { margin-bottom: 1rem; color: var(--muted); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { background: #1a1a1a; padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.9em; }
+    pre { background: #111; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; margin: 1rem 0; }
+    pre code { background: none; padding: 0; }
+    .step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      position: relative;
+    }
+    .step-number {
+      position: absolute;
+      top: -12px;
+      left: 1.5rem;
+      background: var(--bg);
+      padding: 0 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.85rem;
+    }
+    .step-title { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.75rem; }
+    .checklist { list-style: none; margin: 1rem 0; }
+    .checklist li { padding: 0.5rem 0 0.5rem 2rem; position: relative; }
+    .checklist li::before {
+      content: "☐";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+    }
+    .checklist li.done::before { content: "✓"; color: var(--accent); }
+    .verify-btn {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-top: 1rem;
+    }
+    .verify-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+    .verify-btn.running { background: var(--warn); }
+    .output { background: #111; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; font-family: monospace; font-size: 0.85rem; white-space: pre-wrap; max-height: 300px; overflow: auto; display: none; margin-top: 1rem; }
+    .output.show { display: block; }
+    .note { background: rgba(52,152,219,0.1); border-left: 3px solid var(--info); padding: 0.75rem 1rem; margin: 1rem 0; border-radius: 0 8px 8px 0; }
+    .warn { background: rgba(243,156,18,0.1); border-left: 3px solid var(--warn); padding: 0.75rem 1rem; margin: 1rem 0; border-radius: 0 8px 8px 0; }
+    .progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin: 1rem 0; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s ease; }
+    .step-content { opacity: 1; transition: opacity 0.3s; }
+    .step-content.locked { opacity: 0.5; pointer-events: none; }
+    .terminal { font-family: monospace; font-size: 0.85rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>AI Game Master Setup</h1>
+  <p>This guide takes you from a fresh computer to running your own AI Game Master for published TTRPG adventures. You'll need about 30 minutes and a terminal.</p>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+  <!-- STEP 0: Prerequisites -->
+  <div class="step" id="step-0">
+    <span class="step-number">STEP 0</span>
+    <div class="step-title">Check Prerequisites</div>
+    <p>You need a Mac, Linux, or Windows (WSL2) machine with:</p>
+    <ul class="checklist" id="checklist-0">
+      <li>Terminal access (Terminal.app, iTerm2, or WSL)</li>
+      <li>Git installed (<code>git --version</code>)</li>
+      <li>Docker & Docker Compose (<code>docker compose version</code>)</li>
+      <li>Node.js 18+ (<code>node --version</code>)</li>
+      <li>Python 3.11+ (<code>python3 --version</code>)</li>
+    </ul>
+    <button class="verify-btn" onclick="verifyPrereqs()">Verify Prerequisites</button>
+    <div class="output" id="output-0"></div>
+  </div>
+
+  <!-- STEP 1: Get Gemini API Key -->
+  <div class="step" id="step-1">
+    <span class="step-number">STEP 1</span>
+    <div class="step-title">Get a Free Gemini API Key</div>
+    <p><strong>What's an API key?</strong> It's a secret string that lets software talk to Google's Gemini models. Think of it like a password for the AI — your Hermes bot uses it to "think."</p>
+    <p>You'll use <strong>Google AI Studio</strong> (free tier, generous limits, no credit card):</p>
+    <ul class="checklist" id="checklist-1">
+      <li>Open <a href="https://aistudio.google.com/" target="_blank">aistudio.google.com</a> in your browser</li>
+      <li>Sign in with your Google account</li>
+      <li>Click "Get API key" → "Create API key in new project"</li>
+      <li>Copy the key (starts with <code>AIza...</code>)</li>
+      <li>Save it somewhere safe — you'll paste it in Step 4</li>
+    </ul>
+    <div class="note">The free tier gives ~1,500 requests/day. That's plenty for solo play. If you hit limits later, you can add billing for higher quotas.</div>
+    <button class="verify-btn" onclick="markStepDone(1)">I Have My API Key</button>
+  </div>
+
+  <!-- STEP 2: Install Hermes -->
+  <div class="step" id="step-2">
+    <span class="step-number">STEP 2</span>
+    <div class="step-title">Install Hermes Agent</div>
+    <p>Hermes is the AI runtime that runs the GM bot. We'll install it via the official script.</p>
+    <pre><code>curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash</code></pre>
+    <p>This installs Hermes to <code>~/.hermes/</code> and adds <code>hermes</code> to your PATH. Restart your terminal after.</p>
+    <button class="verify-btn" onclick="verifyHermes()">Verify Installation</button>
+    <div class="output" id="output-2"></div>
+  </div>
+
+  <!-- STEP 3: Start CozyVTT (the VTT) -->
+  <div class="step" id="step-3">
+    <span class="step-number">STEP 3</span>
+    <div class="step-title">Start CozyVTT (Virtual Tabletop)</div>
+    <p>CozyVTT is the free, open-source VTT that runs in Docker. It hosts your maps, tokens, and character sheets.</p>
+    <pre><code># Clone CozyVTT
+git clone https://github.com/CheekyChinchilla/CozyVTT.git ~/CozyVTT
+cd ~/CozyVTT
+
+# Copy example env and generate secrets
+cp .env.example .env
+# Edit .env and fill in:
+#   DATABASE_PASSWORD= (openssl rand -hex 16)
+#   SESSION_SECRET= (openssl rand -hex 32)
+#   CORS_ORIGIN=http://localhost
+
+# Start it
+docker compose up -d</code></pre>
+    <p>Wait ~30 seconds for containers to start, then open <a href="http://localhost" target="_blank">http://localhost</a> in your browser.</p>
+    <div class="note">First visit runs a setup wizard. Create an admin account (you). This becomes your GM account in CozyVTT.</div>
+    <button class="verify-btn" onclick="verifyCozyVTT()">Verify CozyVTT is Running</button>
+    <div class="output" id="output-3"></div>
+  </div>
+
+  <!-- STEP 4: Import Delta Green Game System -->
+  <div class="step" id="step-4">
+    <span class="step-number">STEP 4</span>
+    <div class="step-title">Import the Delta Green Rules</div>
+    <p>CozyVTT uses JSON game system packages. We've built one for Delta Green.</p>
+    <ul class="checklist" id="checklist-4">
+      <li>In CozyVTT, go to Admin → Game Systems</li>
+      <li>Click "Import Game System"</li>
+      <li>Upload <code>templates/cozyvtt/game-systems/delta-green.json</code> from this repo</li>
+      <li>Wait for import to complete</li>
+    </ul>
+    <button class="verify-btn" onclick="markStepDone(4)">Game System Imported</button>
+  </div>
+
+  <!-- STEP 5: Create a Campaign in CozyVTT -->
+  <div class="step" id="step-5">
+    <span class="step-number">STEP 5</span>
+    <div class="step-title">Create Your Campaign</div>
+    <p>In CozyVTT, click "New Campaign" → name it → select "Delta Green" as the game system.</p>
+    <ul class="checklist" id="checklist-5">
+      <li>Create campaign in CozyVTT</li>
+      <li>Open the campaign, note the UUID in the URL: <code>http://localhost/campaign/<b>UUID-HERE</b>/table</code></li>
+      <li>Copy that UUID — you'll need it in Step 6</li>
+    </ul>
+    <button class="verify-btn" onclick="markStepDone(5)">Campaign Created, UUID Copied</button>
+  </div>
+
+  <!-- STEP 6: Configure Hermes Profile -->
+  <div class="step" id="step-6">
+    <span class="step-number">STEP 6</span>
+    <div class="step-title">Configure the AI GM Profile</div>
+    <p>We'll create a dedicated Hermes profile for CozyVTT play and plug in your keys.</p>
+    <pre><code># Create profile
+hermes profile create bugbear-rodeo
+
+# Set your Gemini API key
+hermes -p bugbear-rodeo config set env.GEMINI_API_KEY "YOUR_GEMINI_API_KEY_HERE"
+
+# Set CozyVTT connection (replace with your campaign UUID)
+hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_URL "http://localhost:8899"
+hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_EMAIL "your-admin-email@example.com"
+hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_PASSWORD "your-cozyvtt-password"
+hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_CAMPAIGN_ID "YOUR_CAMPAIGN_UUID_HERE"
+
+# Sync the GM skills
+cd ~/ttrpg-gm
+./scripts/sync-skills.sh --profile bugbear-rodeo</code></pre>
+    <div class="warn">Replace the placeholder values with your actual credentials. The CozyVTT email/password are the admin account you created in Step 3.</div>
+    <button class="verify-btn" onclick="verifyProfile()">Verify Profile Config</button>
+    <div class="output" id="output-6"></div>
+  </div>
+
+  <!-- STEP 7: Create Your First Campaign Scaffold -->
+  <div class="step" id="step-7">
+    <span class="step-number">STEP 7</span>
+    <div class="step-title">Create the Campaign Scaffold</div>
+    <p>This creates the worldengine files (clock, actors, events, memory) that the GM bot uses.</p>
+    <pre><code>cd ~/ttrpg-gm
+./scripts/new-campaign-cozyvtt.sh my-first-campaign delta-green</code></pre>
+    <p>This creates <code>~/ttrpg-gm/campaigns/my-first-campaign/</code> with all the needed files.</p>
+    <button class="verify-btn" onclick="verifyCampaign()">Verify Campaign Created</button>
+    <div class="output" id="output-7"></div>
+  </div>
+
+  <!-- STEP 8: Run the Doctor Check -->
+  <div class="step" id="step-8">
+    <span class="step-number">STEP 8</span>
+    <div class="step-title">Run the Health Check</div>
+    <p>The doctor verifies everything is wired correctly before you play.</p>
+    <pre><code>cd ~/ttrpg-gm
+./scripts/doctor-cozyvtt.sh my-first-campaign bugbear-rodeo</code></pre>
+    <p>All checks should PASS. If any FAIL, the output tells you what to fix.</p>
+    <button class="verify-btn" onclick="runDoctor()">Run Doctor Check</button>
+    <div class="output" id="output-8"></div>
+  </div>
+
+  <!-- STEP 9: Start Playing -->
+  <div class="step" id="step-9">
+    <span class="step-number">STEP 9</span>
+    <div class="step-title">Start the AI GM</div>
+    <p>Everything is ready. Launch the GM bot and start your first scene.</p>
+    <pre><code>hermes -p bugbear-rodeo</code></pre>
+    <p>The bot will connect to CozyVTT, read the Delta Green module, and wait for you to speak.</p>
+    <div class="note">First run downloads the model (~2 min). Subsequent starts are instant.</div>
+    <ul class="checklist" id="checklist-9">
+      <li>Type: "I'm ready to start. Run the opening scene."</li>
+      <li>The GM narrates, you respond, the game begins.</li>
+    </ul>
+    <button class="verify-btn" onclick="markStepDone(9)">I'm Playing!</button>
+  </div>
+
+  <hr style="margin: 3rem 0; border-color: var(--border);">
+  <h2>Quick Reference</h2>
+  <h3>Common Commands</h3>
+  <pre><code># Start a play session
+hermes -p bugbear-rodeo
+
+# Advance time / tick the world
+python3 -m worldengine tick my-first-campaign --by 4h --label "Day 1, evening" --append-ledger
+
+# Check world state
+python3 -m worldengine status my-first-campaign --npc-memory --location "Location Name"
+
+# Add NPC memory manually
+python3 -m worldengine experience add my-first-campaign "NPC Name" "What happened" --type direct --consequence medium
+
+# Sync skills after repo updates
+cd ~/ttrpg-gm && ./scripts/sync-skills.sh --profile bugbear-rodeo
+
+# Health check
+./scripts/doctor-cozyvtt.sh my-first-campaign bugbear-rodeo</code></pre>
+
+  <h3>File Locations</h3>
+  <pre><code>~/ttrpg-gm/                    # Main repo (git tracked)
+~/ttrpg-gm/campaigns/           # Campaign data (gitignored, private)
+~/CozyVTT/                      # CozyVTT Docker install
+~/.hermes/profiles/bugbear-rodeo/  # Hermes profile config
+~/.hermes/profiles/bugbear-rodeo/.env  # Secrets (never commit)</code></pre>
+
+  <h3>Getting Help</h3>
+  <p>Repo: <a href="https://github.com/luckrucksack/ttrpg-gm" target="_blank">github.com/luckrucksack/ttrpg-gm</a><br>
+  Docs: <a href="https://luckrucksack.github.io/ttrpg-gm/" target="_blank">luckrucksack.github.io/ttrpg-gm</a><br>
+  Issues: <a href="https://github.com/luckrucksack/ttrpg-gm/issues" target="_blank">GitHub Issues</a></p>
+
+  <script>
+    const steps = document.querySelectorAll('.step');
+    const progressFill = document.getElementById('progress');
+    let completedSteps = 0;
+
+    function updateProgress() {
+      const total = steps.length;
+      const pct = (completedSteps / total) * 100;
+      progressFill.style.width = pct + '%';
+    }
+
+    function markStepDone(num) {
+      const step = document.getElementById('step-' + num);
+      const checklist = step.querySelector('.checklist');
+      if (checklist) {
+        checklist.querySelectorAll('li').forEach(li => li.classList.add('done'));
+      }
+      step.classList.add('completed');
+      completedSteps = Math.max(completedSteps, num);
+      updateProgress();
+    }
+
+    function setOutput(stepNum, text, isError = false) {
+      const out = document.getElementById('output-' + stepNum);
+      out.textContent = text;
+      out.classList.add('show');
+      if (isError) out.style.borderColor = 'var(--error)';
+    }
+
+    async function runCommand(cmd) {
+      try {
+        const res = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cmd })
+        });
+        const data = await res.json();
+        return { stdout: data.stdout || '', stderr: data.stderr || '', code: data.code };
+      } catch (e) {
+        return { stdout: '', stderr: e.message, code: 1 };
+      }
+    }
+
+    async function verifyPrereqs() {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      btn.classList.add('running');
+
+      const checks = [
+        { cmd: 'git --version', name: 'Git' },
+        { cmd: 'docker compose version', name: 'Docker Compose' },
+        { cmd: 'node --version', name: 'Node.js' },
+        { cmd: 'python3 --version', name: 'Python 3' }
+      ];
+
+      let allPass = true;
+      let output = '';
+      for (const check of checks) {
+        const result = await runCommand(check.cmd);
+        const pass = result.code === 0;
+        allPass = allPass && pass;
+        output += `${pass ? '✓' : '✗'} ${check.name}: ${result.stdout.trim() || result.stderr.trim()}\n`;
+      }
+      setOutput(0, output, !allPass);
+      if (allPass) markStepDone(0);
+      btn.disabled = false;
+      btn.textContent = 'Verify Prerequisites';
+      btn.classList.remove('running');
+    }
+
+    async function verifyHermes() {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      btn.classList.add('running');
+
+      const result = await runCommand('hermes --version');
+      const pass = result.code === 0 && result.stdout.includes('Hermes');
+      setOutput(2, pass ? `✓ ${result.stdout.trim()}` : `✗ ${result.stderr || 'Hermes not found'}`, !pass);
+      if (pass) markStepDone(2);
+      btn.disabled = false;
+      btn.textContent = 'Verify Installation';
+      btn.classList.remove('running');
+    }
+
+    async function verifyCozyVTT() {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      btn.classList.add('running');
+
+      const result = await runCommand('curl -sf http://localhost/health');
+      const pass = result.code === 0;
+      setOutput(3, pass ? '✓ CozyVTT responding at http://localhost' : '✗ CozyVTT not reachable. Check `docker compose logs` in ~/CozyVTT', !pass);
+      if (pass) markStepDone(3);
+      btn.disabled = false;
+      btn.textContent = 'Verify CozyVTT is Running';
+      btn.classList.remove('running');
+    }
+
+    async function verifyProfile() {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      btn.classList.add('running');
+
+      const checks = [
+        'hermes -p bugbear-rodeo config get env.GEMINI_API_KEY',
+        'hermes -p bugbear-rodeo config get mcp_servers.cozyvtt.env.COZYVTT_CAMPAIGN_ID'
+      ];
+      let allPass = true;
+      let output = '';
+      for (const cmd of checks) {
+        const result = await runCommand(cmd);
+        const pass = result.code === 0 && result.stdout.trim() && !result.stdout.includes('your_');
+        allPass = allPass && pass;
+        output += `${pass ? '✓' : '✗'} ${cmd}\n${result.stdout}\n`;
+      }
+      setOutput(6, output, !allPass);
+      if (allPass) markStepDone(6);
+      btn.disabled = false;
+      btn.textContent = 'Verify Profile Config';
+      btn.classList.remove('running');
+    }
+
+    async function verifyCampaign() {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      btn.classList.add('running');
+
+      const result = await runCommand('ls -la ~/ttrpg-gm/campaigns/my-first-campaign/');
+      const pass = result.code === 0 && result.stdout.includes('engine.json');
+      setOutput(7, pass ? '✓ Campaign scaffold created' : '✗ Campaign not found. Run the new-campaign script.', !pass);
+      if (pass) markStepDone(7);
+      btn.disabled = false;
+      btn.textContent = 'Verify Campaign Created';
+      btn.classList.remove('running');
+    }
+
+    async function runDoctor() {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = 'Running doctor...';
+      btn.classList.add('running');
+
+      const result = await runCommand('cd ~/ttrpg-gm && ./scripts/doctor-cozyvtt.sh my-first-campaign bugbear-rodeo');
+      const pass = result.code === 0;
+      setOutput(8, result.stdout + (result.stderr ? '\n' + result.stderr : ''), !pass);
+      if (pass) markStepDone(8);
+      btn.disabled = false;
+      btn.textContent = 'Run Doctor Check';
+      btn.classList.remove('running');
+    }
+
+    // Initialize progress
+    updateProgress();
+  </script>
+</body>
+</html>

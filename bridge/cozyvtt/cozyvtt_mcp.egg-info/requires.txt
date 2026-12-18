@@ -1,0 +1,4 @@
+fastmcp>=2.0
+requests>=2.31
+python-socketio[client]>=5.11
+websocket-client>=1.7
