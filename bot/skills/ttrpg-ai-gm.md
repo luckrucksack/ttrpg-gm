@@ -379,8 +379,8 @@ instead of here.
   generates one per named NPC.
 
 - 2026-12-18 — Item 21, avoid formulaic prose (owner-added, verbatim;
-  the owner replaced the wording the same day, and the revised text is
-  the one in force): the general standard that items 18 through 20 are
+  the owner replaced the wording the same day, then revised it once more
+  the same day (see the second-revision entry below): the general standard that items 18 through 20 are
   instances of. "Write with originality and specificity. Avoid stock literary
   expressions, generic character archetypes, predictable comparisons,
   and familiar narrative templates. Don’t manufacture profundity or
@@ -396,3 +396,24 @@ instead of here.
   Filed: `ttrpg-prohibitions.md` (item 21, the full revised text
   verbatim).
 
+- 2026-12-18 (second revision) — Item 21, avoid formulaic prose: tightened
+  again by the owner the same day. The text in force adds "Avoid using
+  sequences of glances, pauses, gestures, and isolated sentences as
+  automatic dramatic punctuation; give them a purpose within the scene."
+  and drops the two closing lines ("Show, don’t tell." and "Don’t
+  emulate good writing; put in the hard work to write well."). Full text
+  in force, verbatim: "Write with originality and specificity. Avoid
+  stock literary expressions, generic character archetypes, predictable
+  comparisons, and familiar narrative templates. Don’t manufacture
+  profundity or dramatic significance through elaborate phrasing,
+  trailing clauses, or redundant interpretations. Don’t explain what
+  an action or dialogue already communicates. Resist making every
+  observation evocative or meaningful. Vary sentence structure and
+  rhythm naturally. Avoid using sequences of glances, pauses, gestures,
+  and isolated sentences as automatic dramatic punctuation; give them a
+  purpose within the scene. Write what actually happens, choosing
+  details that belong to this particular scene and these particular
+  characters. Let the reader interpret the evidence. Prioritize
+  substance over the appearance of literary sophistication." Filed:
+  `ttrpg-prohibitions.md` item 21 and the fleet copy
+  (`ai-writing-tells/SKILL.md`); pushed to origin/main.
