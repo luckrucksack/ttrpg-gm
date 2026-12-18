@@ -26,13 +26,15 @@ cp .env.example .env
 # Edit .env and set:
 #   DATABASE_PASSWORD=<openssl rand -hex 16>
 #   SESSION_SECRET=<openssl rand -hex 32>
-#   CORS_ORIGIN=http://localhost
+#   CORS_ORIGIN=http://localhost:8080
+#   HTTP_PORT=8080
+#   HTTPS_PORT=8443
 
 # 3. Start CozyVTT
 docker compose up -d
 ```
 
-Wait ~30 seconds, then open **http://localhost** in your browser.
+Wait ~30 seconds, then open **http://localhost:8080** in your browser.
 
 ---
 
@@ -44,7 +46,7 @@ Wait ~30 seconds, then open **http://localhost** in your browser.
 4. **Create Campaign** → name it, select **Delta Green** as game system
 5. Open the campaign, copy the **UUID** from the URL:
    ```
-   http://localhost/campaign/<COPY-THIS-UUID>/table
+   http://localhost:8080/campaign/<COPY-THIS-UUID>/table
    ```
 
 ---
@@ -59,7 +61,7 @@ hermes profile create bugbear-rodeo
 hermes -p bugbear-rodeo config set env.GEMINI_API_KEY "YOUR_GEMINI_API_KEY"
 
 # Set CozyVTT connection (replace with your values)
-hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_URL "http://localhost:8899"
+hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_URL "http://localhost:8080"
 hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_EMAIL "your-admin@email.com"
 hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_PASSWORD "your-cozyvtt-password"
 hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_CAMPAIGN_ID "YOUR_CAMPAIGN_UUID"
@@ -131,7 +133,7 @@ Open `docs/setup-wizard.html` in your browser — it walks you through every ste
 | CozyVTT not loading | `docker compose logs -f` in `~/CozyVTT` |
 | "Game system not found" | Re-import `delta-green.json` in Admin → Game Systems |
 | "Campaign UUID invalid" | Copy the full UUID from the campaign URL |
-| MCP bridge fails | Check `COZYVTT_URL` is `http://localhost:8899`, not `http://localhost` |
+| MCP bridge fails | Check `COZYVTT_URL` is `http://localhost:8080`, not `http://localhost` |
 | Doctor fails | Read the FAIL output — it tells you exactly what to fix |
 
 ---

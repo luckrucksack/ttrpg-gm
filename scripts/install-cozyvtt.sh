@@ -44,7 +44,10 @@ if [[ ! -f "$ENV_FILE" ]]; then
   SESS_SECRET=$(openssl rand -hex 32)
   sed -i '' "s/DATABASE_PASSWORD=.*/DATABASE_PASSWORD=$DB_PASS/" "$ENV_FILE"
   sed -i '' "s/SESSION_SECRET=.*/SESSION_SECRET=$SESS_SECRET/" "$ENV_FILE"
-  sed -i '' "s|CORS_ORIGIN=.*|CORS_ORIGIN=http://localhost|" "$ENV_FILE"
+  sed -i '' "s|CORS_ORIGIN=.*|CORS_ORIGIN=http://localhost:8080|" "$ENV_FILE"
+  # Use non-standard ports to avoid conflicts with existing services on 80/443
+  echo "HTTP_PORT=8080" >> "$ENV_FILE"
+  echo "HTTPS_PORT=8443" >> "$ENV_FILE"
   echo "  ✓ .env generated with random secrets"
 else
   echo ""
@@ -61,8 +64,8 @@ cd "$COZYVTT_DIR"
 echo ""
 echo "Waiting for CozyVTT to be healthy..."
 for i in {1..60}; do
-  if curl -sf http://localhost/health >/dev/null 2>&1; then
-    echo "  ✓ CozyVTT is up at http://localhost"
+  if curl -sf http://localhost:8080/health >/dev/null 2>&1; then
+    echo "  ✓ CozyVTT is up at http://localhost:8080"
     break
   fi
   sleep 2
@@ -85,7 +88,7 @@ fi
 echo ""
 echo "=== NEXT STEPS (manual) ==="
 echo ""
-echo "1. Open http://localhost in your browser"
+echo "1. Open http://localhost:8080 in your browser"
 echo "   → Complete the CozyVTT setup wizard"
 echo "   → Create your admin account (email + password)"
 echo ""
@@ -94,13 +97,13 @@ echo "   → Upload: $REPO_ROOT/templates/cozyvtt/game-systems/delta-green.json"
 echo ""
 echo "3. Create a campaign in CozyVTT (any name, select Delta Green)"
 echo "   → Open the campaign, copy the UUID from the URL:"
-echo "     http://localhost/campaign/<UUID>/table"
+echo "     http://localhost:8080/campaign/<UUID>/table"
 echo ""
 echo "4. Run this to configure Hermes (replace placeholders):"
 echo ""
 cat <<'EOF'
 hermes -p bugbear-rodeo config set env.GEMINI_API_KEY "YOUR_GEMINI_API_KEY"
-hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_URL "http://localhost:8899"
+hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_URL "http://localhost:8080"
 hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_EMAIL "your@email.com"
 hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_PASSWORD "your-cozyvtt-password"
 hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_CAMPAIGN_ID "YOUR_CAMPAIGN_UUID"
