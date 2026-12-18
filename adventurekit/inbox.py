@@ -19,7 +19,10 @@ nothing is exactly the case where someone has to be told.
 """
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
+import os
 import shutil
 import sys
 import time
@@ -28,6 +31,75 @@ from pathlib import Path
 from . import ir, runner
 
 SUPPORTED = {".pdf", ".md", ".markdown", ".txt", ".html", ".htm"}
+
+#: How long a second run waits for the first before giving up and saying so. A
+#: book takes minutes; anything past this is a run that is not coming back.
+LOCK_WAIT_SECONDS = 900
+
+
+class InboxBusy(RuntimeError):
+    """Another run has held the inbox lock for longer than anyone should wait."""
+
+
+@contextlib.contextmanager
+def _lock(inbox: Path):
+    """One run at a time, across processes.
+
+    launchd fires the watcher when the watched directory changes, and moving a
+    converted file out of `inbox/` is itself a change, so a second run starting
+    while the first is still working is normal rather than exotic. Without this,
+    both runs scan the same file, both convert it (paying the model twice), and
+    the loser dies trying to move a file the winner already moved.
+
+    The lock file sits beside the inbox and never inside it: a file appearing in
+    the watched directory is the thing that starts a run, so a lock in there
+    would make every run start another.
+
+    The wait is bounded and the give-up is loud. A second run that cannot get in
+    reports that, rather than exiting quietly and leaving the file to a run that
+    never finished.
+    """
+    path = Path(inbox).parent / ".inbox.lock"
+    handle = open(path, "w", encoding="utf-8")
+    deadline = time.monotonic() + LOCK_WAIT_SECONDS
+    try:
+        while True:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                if time.monotonic() >= deadline:
+                    raise InboxBusy(
+                        f"{path} has been locked for {LOCK_WAIT_SECONDS}s by another run; "
+                        "if none is running, the lock is stale and the file can be removed"
+                    )
+                time.sleep(0.5)
+        handle.seek(0)
+        handle.truncate()
+        handle.write(f"{os.getpid()} {time.strftime('%Y-%m-%dT%H:%M:%S%z')}\n")
+        handle.flush()
+        yield
+    finally:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+        finally:
+            handle.close()
+
+
+def _park(path: Path, target: Path, inbox: Path) -> bool:
+    """Move a file out of the inbox, or say why not.
+
+    A file that vanished while the run was reading it is not an exception: a
+    person deleting it, or a second run that got past the lock somehow, is a fact
+    to record. Raising here aborts the whole run over one file nobody wants.
+    """
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(path), str(target))
+        return True
+    except OSError as err:
+        _log(inbox, f"could not move {path.name} to {target.parent.name}/: {err}")
+        return False
 
 
 def load_config(inbox: Path, overrides: dict | None = None) -> dict:
@@ -79,8 +151,33 @@ def run(
     force: bool = False,
     progress=None,
 ) -> int:
+    """Convert everything in the inbox, one run at a time."""
     inbox = Path(inbox)
-    done = Path(done)
+    inbox.parent.mkdir(parents=True, exist_ok=True)
+    with _lock(inbox):
+        return _run(
+            inbox,
+            Path(done),
+            build_base=build_base,
+            system=system,
+            backends=backends,
+            campaign=campaign,
+            force=force,
+            progress=progress,
+        )
+
+
+def _run(
+    inbox: Path,
+    done: Path,
+    *,
+    build_base: Path,
+    system: str | None = None,
+    backends: tuple[str, ...] | None = None,
+    campaign: str | None = None,
+    force: bool = False,
+    progress=None,
+) -> int:
     config = load_config(inbox, {"system": system, "backends": list(backends or []) or None,
                                  "campaign": campaign})
     system = config["system"]
@@ -118,7 +215,7 @@ def run(
             failed_dir = inbox / "failed"
             failed_dir.mkdir(parents=True, exist_ok=True)
             target = failed_dir / path.name
-            shutil.move(str(path), str(target))
+            _park(path, target, inbox)
             _log(inbox, f"FAILED {path.name}: {err}; left at {target}")
             continue
 
@@ -138,7 +235,7 @@ def run(
             failed_dir = inbox / "failed"
             failed_dir.mkdir(parents=True, exist_ok=True)
             target = failed_dir / path.name
-            shutil.move(str(path), str(target))
+            _park(path, target, inbox)
             _log(
                 inbox,
                 f"INCOMPLETE {path.name}: {adventure.title}, {adventure.counts()}, "
@@ -152,6 +249,6 @@ def run(
             inbox,
             f"done {path.name}: {adventure.title}, {adventure.counts()}, {cards} voice card(s)",
         )
-        shutil.move(str(path), str(done / path.name))
+        _park(path, done / path.name, inbox)
 
     return 1 if failures else 0

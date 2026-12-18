@@ -15,7 +15,25 @@ mkdir -p adventures/inbox adventures/done
 # The launchd job has no PATH of its own worth trusting.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
 
-python3 -m adventurekit inbox \
+# launchd's environment is not the shell's, and `python3` on a stock PATH is not
+# always one that can read a PDF. The resolver tests for the capability and the
+# chosen interpreter goes in the log, so a conversion that could not read the
+# book is never something you have to guess at.
+# shellcheck source=pick-python.sh
+. "$REPO/scripts/pick-python.sh"
+
+PY="$(pick_python || true)"
+if [ -z "$PY" ]; then
+  echo "adventure-watch: no python3 here can import pymupdf, so a PDF cannot be read." >&2
+  echo "adventure-watch: install it into one of these:" >&2
+  pick_python_candidates | sed 's/^/  /' >&2
+  echo "adventure-watch:   <python> -m pip install --user pymupdf" >&2
+  exit 1
+fi
+
+echo "adventure-watch: $PY ($("$PY" -V 2>&1))"
+
+"$PY" -m adventurekit inbox \
   --inbox "$REPO/adventures/inbox" \
   --done "$REPO/adventures/done" \
   --build "$REPO/build"

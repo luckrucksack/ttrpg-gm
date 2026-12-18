@@ -127,7 +127,16 @@ fi
 # node, the pack writer, the Foundry library it needs, the extraction key, both
 # backends, an IR round trip); this line is the gate, not a summary of it.
 if [ -f "$REPO/adventurekit/__main__.py" ]; then
-  if out="$(cd "$REPO" && python3 -m adventurekit doctor 2>&1)"; then
+  # Same interpreter choice the watcher makes. `python3` on a stock PATH is not
+  # always one that can read a PDF, and this gate is the one that would notice.
+  # shellcheck source=pick-python.sh
+  . "$REPO/scripts/pick-python.sh"
+  AK_PY="$(pick_python || true)"
+  if [ -z "$AK_PY" ]; then
+    fail "no python3 here can import pymupdf"
+    info "install it: python3 -m pip install --user pymupdf"
+    printf '%s\n' "$(pick_python_candidates)" | sed 's/^/       tried /'
+  elif out="$(cd "$REPO" && "$AK_PY" -m adventurekit doctor 2>&1)"; then
     pass "adventure pipeline ready ($(printf '%s\n' "$out" | tail -1))"
   else
     fail "adventure pipeline not ready"

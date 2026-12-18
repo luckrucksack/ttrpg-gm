@@ -13,6 +13,9 @@ as something the table can import. Nobody has to remember a command.
   hole in it is not a finished conversion; the log line says which stage was
   short, and dropping the file in again redoes that stage.
 - `inbox.log` — one line per file: what it became, and what was missing.
+- `.inbox.lock` — held for the length of a run so two runs never work the same
+  file. It sits beside `inbox/` and never inside it, because a file appearing in
+  the watched directory is what starts a run.
 
 ## What happens
 
@@ -21,6 +24,15 @@ as something the table can import. Nobody has to remember a command.
 timer and nothing to poll. By hand, the same thing is:
 
     python3 -m adventurekit inbox
+
+Moving a converted file into `done/` changes the watched directory too, so the
+job fires again and finds nothing to do. That is expected, and the lock is what
+keeps the second fire from working the same file as the first.
+
+The job does not trust `PATH` for its interpreter. launchd hands it almost no
+environment, and this machine has a `python3` that cannot read a PDF ahead of one
+that can, so the script tries its candidates for `import pymupdf`, logs the one it
+picked, and refuses to run rather than converting without a PDF reader.
 
 ## The settings
 

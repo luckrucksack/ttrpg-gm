@@ -38,6 +38,7 @@ adventures/inbox/*
 adventures/done/*
 !adventures/done/.gitkeep
 adventures/inbox.local.json
+adventures/.inbox.lock
 adventures/inbox.log
 adventures/watch.log
 

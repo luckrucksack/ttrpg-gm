@@ -28,6 +28,7 @@ sys.path.insert(0, str(REPO))
 
 from adventurekit import enrich as enrich_stage  # noqa: E402
 from adventurekit import ir, llm, render, runner, systems  # noqa: E402
+from adventurekit.inbox import _lock as inbox_lock  # noqa: E402
 
 FIXTURE = REPO / "adventurekit" / "fixtures" / "lantern-keepers.md"
 CLASSIC_LEVEL = Path(
@@ -590,6 +591,65 @@ class TestFailuresAreReported(unittest.TestCase):
         # The documents survive, so the work is not lost with the pack.
         self.assertTrue((self.build / "render" / "foundry" / "pack-documents.json").exists())
         self.assertIn("render", result["incomplete"])
+
+
+class TestInboxLock(unittest.TestCase):
+    """Two runs over one inbox must not overlap.
+
+    launchd fires the watcher on a directory change, and moving a converted file
+    into `done/` is a directory change, so a second run starting while the first
+    is still working is the normal case rather than a rare one. Observed live: the
+    watcher and a hand-run command both converted the same PDF and the second died
+    in `shutil.move` with FileNotFoundError because the first had already moved it.
+
+    Two real processes, because that is the situation: a lock held in one process
+    proves nothing about another.
+    """
+
+    def test_two_runs_do_not_overlap(self):
+        tmp = Path(tempfile.mkdtemp(prefix="adventurekit-lock-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        inbox = tmp / "inbox"
+        inbox.mkdir()
+        trace = tmp / "trace.txt"
+        repo = Path(__file__).resolve().parents[2]
+        # Built by concatenation rather than dedent: the indentation of a
+        # triple-quoted block inside an f-string inside a test method is a
+        # guessing game, and a holder that does not run proves nothing.
+        holder = (
+            "import sys, time\n"
+            "from pathlib import Path\n"
+            f"sys.path.insert(0, {str(repo)!r})\n"
+            "from adventurekit.inbox import _lock\n"
+            f"with _lock(Path({str(inbox)!r})):\n"
+            f"    with open({str(trace)!r}, 'a') as fh:\n"
+            "        fh.write('start\\n')\n"
+            "    time.sleep(1.0)\n"
+            f"    with open({str(trace)!r}, 'a') as fh:\n"
+            "        fh.write('end\\n')\n"
+        )
+        procs = [
+            subprocess.Popen([sys.executable, "-c", holder], stderr=subprocess.PIPE, text=True)
+            for _ in range(2)
+        ]
+        for proc in procs:
+            _out, err = proc.communicate(timeout=120)
+            self.assertEqual(proc.returncode, 0, f"a lock holder failed: {err}")
+
+        events = trace.read_text(encoding="utf-8").split()
+        self.assertEqual(events, ["start", "end", "start", "end"],
+                         f"the two runs overlapped: {events}")
+
+    def test_the_lock_file_is_not_in_the_watched_directory(self):
+        # A lock file inside `inbox/` would change the watched directory and start
+        # another run, which would take the lock, which would change the directory.
+        tmp = Path(tempfile.mkdtemp(prefix="adventurekit-lock-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        inbox = tmp / "inbox"
+        inbox.mkdir()
+        with inbox_lock(inbox):
+            self.assertEqual([p.name for p in inbox.iterdir()], [])
+        self.assertTrue((tmp / ".inbox.lock").exists())
 
 
 if __name__ == "__main__":

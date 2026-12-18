@@ -11,7 +11,8 @@ python3 -m adventurekit convert "adventures/inbox/Some Book.pdf" --system deltag
 
 Or drop the file in `adventures/inbox/` and walk away. `scripts/install-adventure-watch.sh`
 installs a launchd job that watches that directory and runs the same command when
-it changes.
+it changes. The job picks its own interpreter, waits its turn, and says which
+interpreter it used.
 
 This replaces `pipeline/ingest.py`, `pipeline/import_foundry.py`,
 `pipeline/ingest_cozyvtt.py`, `pipeline/import_cozyvtt.py` and
@@ -169,6 +170,35 @@ hole instead of baking it in.
 
 Malformed answers are retried three times before any of that, because a model
 that returns unparseable JSON usually returns parseable JSON when asked again.
+
+## One run at a time, in an interpreter that can read the book
+
+The drop folder has two failure modes that only show up once it runs unattended,
+and both were found by watching it do exactly that.
+
+**Two runs over one file.** launchd fires the watcher when the watched directory
+changes, and moving a converted file into `done/` is a change, so a second run
+starting while the first is still working is the normal case. Observed live: the
+watcher and a hand-run command both converted the same PDF and the second died in
+`shutil.move` with `FileNotFoundError`, because the first had already moved it.
+`inbox.run()` now takes an exclusive lock for the whole run, waiting up to
+`LOCK_WAIT_SECONDS` and saying so loudly if it never gets in. The lock file lives
+beside the inbox, never inside it, because a file appearing in the watched
+directory is the thing that starts a run. The move itself reports a file that
+went away instead of raising, so one file nobody wants cannot abort a run.
+
+**The wrong python.** launchd gives a job almost no environment, and this machine
+has more than one `python3` with different packages: Homebrew's 3.15 is first on
+a stock `PATH` and cannot `import pymupdf`, while `/usr/local/bin/python3` (3.14)
+can. The watcher used to inherit whichever one `PATH` found, so a PDF dropped in
+the folder failed there while the identical command worked by hand, and a
+markdown file hid it because markdown needs no PDF reader. `scripts/pick-python.sh`
+holds one resolver, sourced by the watcher and by `scripts/doctor.sh`: it tests the
+candidates for `import pymupdf`, the chosen one goes in the log, and a machine with
+none of them refuses to run rather than converting without a reader.
+`adventurekit doctor` prints
+`sys.executable` beside the version for the same reason: "3.14.0" alone cannot
+tell you whether the run you are looking at is the run you tested.
 
 ## The IR
 

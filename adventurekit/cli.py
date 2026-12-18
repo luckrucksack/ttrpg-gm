@@ -142,7 +142,14 @@ def cmd_doctor(_args) -> int:
     def check(name: str, ok: bool, detail: str = "") -> None:
         checks.append((name, ok, detail))
 
-    check("python", sys.version_info >= (3, 11), sys.version.split()[0])
+    # The path, not just the version: this machine has more than one python3 and
+    # they do not carry the same packages, so "3.14.0" alone cannot tell you
+    # whether the run you are looking at is the run you tested.
+    check(
+        "python",
+        sys.version_info >= (3, 11),
+        f"{sys.executable} ({sys.version.split()[0]})",
+    )
     try:
         import pymupdf  # noqa: F401
 
