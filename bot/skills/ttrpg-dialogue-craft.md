@@ -67,7 +67,11 @@ Extracted rules:
 
 ## Per-character voice cards
 
-Every significant NPC needs one, stored in their dossier:
+Every significant character needs one, the NPCs and the agents the GM writes
+dialogue for alike, stored with the character.
+
+The card has two halves. The **delivery half** is the older list, and it is still
+what you read while the scene runs:
 
 - **Register:** formal / colloquial / clinical / procedural
 - **Sentence shape:** long and qualified, or short and landing hard
@@ -77,7 +81,74 @@ Every significant NPC needs one, stored in their dossier:
 - **Never says:** the word or admission they route around
 - **Under stress:** what changes in their speech
 
-One screen maximum. Voice cards are for consistency, not performance. Stylization budget: real speech with the boring parts removed; no phonetic accents, no dialect spelling, no speeches.
+The **personality half** is the Big Five, scored 1 to 5 from what the published
+adventure actually prints about the person:
+
+```
+## Dr. Brent McCaslan
+C5 O4 E2 A3 N4   ·  lean C  ·  facets O4 high / O6 low
+- O 4 — reads the equipment before the people, asks what a thing does
+- C 5 — arrives with the procedure already written, and follows it past the point it stops working
+- E 2 — answers in the order asked, then stops talking
+- A 3 — courteous by default, and it costs him nothing
+- N 4 — his hands are the tell; he checks a thing twice
+tell: what he does with his hands once he has decided something he has not said
+evidence: "<printed fragment>" — <file, printed heading>
+```
+
+One screen maximum, both halves together. Voice cards are for consistency, not
+performance. Stylization budget: real speech with the boring parts removed; no
+phonetic accents, no dialect spelling, no speeches.
+
+The axis line is always in the order O C E A N so two cards compare at a glance.
+`lean` names the one axis doing the work for this person, and it is what the
+tally counts. Every score carries a line of evidence from the printed text, and a
+score with no evidence line is a guess and fails validation.
+
+`bot/skills/references/big-five-voice-cards.md` has the axes, the thirty facets
+and what they are for. `scripts/voice-cards.py` prints the cards for whoever is
+on stage, validates them, and tallies which axes the cast has been leaning on.
+
+Three rules govern the numbers.
+
+1. **They inform the writing and never hem it in.** A 2 extraversion does not
+   forbid the one scene where the person talks for two minutes. If a scene needs
+   him off the card, write the scene and note the shift.
+2. **Vary the axis.** Do not let the cast lean on the same one or two. The tool
+   tallies the leans and flags a run of characters who share an axis; when it
+   fires, go back to the printed text and find what you skipped.
+3. **They predict, they do not describe.** The card tells you what this person
+   would credibly do next. It is never narrated at the reader.
+
+## A trait shows through a choice, a line, or an action
+
+The rule underneath the card, and underneath prohibitions 19 and 20:
+
+A trait shows through a choice, a line of speech, or an action. It never shows
+through the narrator's summary of it.
+
+So a high-conscientiousness character arrives with the paperwork already done,
+and the paragraph does not say he is thorough. A low-agreeableness character
+takes the last chair, and nobody tells the reader he is abrasive. The score is
+for you.
+
+Two shapes this bans, both owner-added 2026-12-17 and both in
+`ttrpg-prohibitions.md`:
+
+**The typological simile** (item 19). A simile whose second half names a category
+instead of showing an event. "He looked at the two of them the way men in that
+building looked at anybody new" and "something in her settled, the way a person
+settles when the cavalry arrives" both file a person into a group and hand the
+reader a label. End the sentence at the fact, or give the comparison two
+observable halves.
+
+**Telling someone who they are** (item 20). "We're consultants on the Jacob
+matter. You're Janet." The addressee already knows her own name. What it conveys
+is nothing, and its effect is to make the speaker sound commanding at the reader.
+It is also the safest line available, which is the second problem: a cast built
+from characters who announce the situation and name the person in front of them
+reads as one person wearing different jobs. If he means to establish authority,
+show it in what he assumes, what he asks for, or what he takes without asking.
 
 ## Nobody gives a speech about himself
 

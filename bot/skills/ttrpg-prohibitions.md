@@ -174,3 +174,32 @@ A finished sentence with a subordinate clause bolted onto the end whose job is t
 ```
 
 **Fix**: End the sentence at the fact. If the meaning matters, give it its own sentence with a subject that is not the narrator. Six in one chapter is not a style, it is a tic, and the tic reads as arch.
+
+### 19. The Typological Simile (owner-added 2026-12-17, verbatim examples)
+
+A simile whose second half names a category instead of showing an event. It explains a person by filing them into a group, so the reader is handed a label where an observation was owed.
+
+```
+"He looked at the two of them the way men in that building looked at anybody new"
+"and something in her settled, the way a person settles when the cavalry arrives"
+```
+
+This is item 18 in its comparison-shaped form, the same clause that comments on the sentence instead of adding to it. "Men in that building" and "a person when the cavalry arrives" are both groups the reader is asked to picture, and neither one is on the page. The sentence ends up saying that something happened and that it resembled a thing the reader already has a feeling about.
+
+**Fix**: End the sentence at the fact. If the meaning matters, replace the comparison with something a camera could record, the thing he did with his eyes or the thing she stopped doing. The Novelizer note carries the general test for comparisons: both halves have to be physically observable and the relationship between them spatial or material, not abstract.
+
+### 20. Telling Someone Who They Are (owner-added 2026-12-17, verbatim specimen)
+
+```
+"We're consultants on the Jacob matter. You're Janet."
+```
+
+What it conveys is nothing. It is a character telling another character a fact that character already knows, and its only effect is to signal authority at the reader, who is made to watch a person sound commanding.
+
+It is also the safest available line, which is the second problem. A character who announces the situation and then names the person in front of him is the matter-of-fact genre default, and a cast built from that default reads as one person wearing different jobs.
+
+**Fix**: If the character means to establish authority, show it in what he assumes, what he asks for, or what he takes without asking. If he genuinely needs to name someone, make it a question, a challenge to a claim, or a name he was not supposed to have. A name used to prove he knows something he should not know is an event. A name used to introduce a person to themselves is nothing.
+
+### The rule underneath 19 and 20
+
+A trait shows through a choice, a line of speech, or an action. It never shows through the narrator's summary of it. Item 19 files a person into a category; item 20 has a speaker announce an authority he could simply use. Both put a label in the reader's hands where the scene owed them a fact.
