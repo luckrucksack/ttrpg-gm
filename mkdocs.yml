@@ -5,6 +5,11 @@ repo_url: https://github.com/luckrucksack/ttrpg-gm
 repo_name: luckrucksack/ttrpg-gm
 edit_uri: edit/main/docs/
 
+# The archive holds dated research and history. It stays in the repo and out of
+# the site, so it is never built, never navved, and its old links are not chased.
+exclude_docs: |
+  archive/
+
 theme:
   name: material
   palette:
@@ -52,15 +57,27 @@ nav:
       - The offscreen clock: architecture/worldengine.md
       - Memory: architecture/memory.md
       - Bridges: architecture/bridges.md
+      - The adventure runtime: playkit-architecture.md
   - Running a game:
       - Campaigns: ops/campaigns.md
       - Health checks: ops/doctor.md
       - Syncing skills: ops/sync-skills.md
       - Profiles: ops/profiles.md
+      - Foundry operations:
+          - Overview: foundry-operations.md
+          - Session orientation: foundry-operations/session-orientation.md
+          - Table and combat: foundry-operations/table-and-combat.md
+          - Content provisioning: foundry-operations/content-provisioning.md
+          - Published module prep: foundry-operations/published-module-prep.md
+          - The bridge: foundry-operations/mcp-bridge.md
+          - The vendored patch: foundry-operations/vendored-patch.md
+          - The data model: foundry-operations/deltagreen-data-model.md
+          - State authority: foundry-operations/state-authority.md
   - Game systems:
       - Delta Green (Foundry): systems/delta-green-foundry.md
       - Delta Green (CozyVTT): systems/delta-green-cozyvtt.md
   - Adding content:
+      - Readable modules: adventure-support.md
       - Game systems: dev/game-systems.md
       - Adventure pipeline: adventure-pipeline.md
       - Repository layout: dev/layout.md

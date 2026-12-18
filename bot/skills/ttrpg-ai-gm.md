@@ -162,7 +162,7 @@ Pre-core history (owner directives, dated in place in the files above):
 dialogue-first fill-in, "Prohibited Clichés" registry, Table & Mechanics
 Doctrine. 2026-10-04: invisible machinery; scene momentum; short inputs earn
 full scenes. 2026-10-13: Register (naturalistic, loose; style language
-de-absolutized); style-dial idea pinned (docs/backlog.md).
+de-absolutized); style-dial idea pinned (notes/backlog.md).
 
 - 2026-10-14: Core established on owner direction: GMing feedback persists
   into the general AI GM across campaigns and systems, updated as it is given.
@@ -246,7 +246,7 @@ de-absolutized); style-dial idea pinned (docs/backlog.md).
   pay it back on screen when paths cross. Filed: `ttrpg-campaign-tools.md`
   (Offscreen Ledger) and `campaigns/delta-green-convergence/offscreen-ledger.md`.
 
-- 2026-10-25 — Owner requirement: a real offscreen-world engine. The universe outside the narrative must advance on an in-game clock, with semantic triggers seeded by player actions and convergence points that pay threads back later. Current mechanism is the campaign offscreen ledger, advanced at scene breaks. Research prompt for the build filed at docs/gemini-research-prompt-2026-10-25.md. Owner's green light phrase: "Make it so."
+- 2026-10-25 — Owner requirement: a real offscreen-world engine. The universe outside the narrative must advance on an in-game clock, with semantic triggers seeded by player actions and convergence points that pay threads back later. Current mechanism is the campaign offscreen ledger, advanced at scene breaks. Research prompt for the build filed at docs/archive/gemini-research-prompt-2026-10-25.md. Owner's green light phrase: "Make it so."
 
 - 2026-11-17 — Engine built: `worldengine/` (in-game clock, event table with scheduled and semantic triggers, convergence queue, freeze audit, wrap-up pass, ledger importer; 26 tests). The markdown ledger is now the narrative mirror, not the state. Filed: `ttrpg-campaign-tools.md` (Offscreen Ledger, engine form).
 

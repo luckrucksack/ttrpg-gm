@@ -48,7 +48,7 @@ One god-prompt → specialist agents, spawned on the fly, each with a small sing
 - **Tiered routing**: questionnaire answering + profile assembly + prose refinement run on cheap/free tiers (OpenRouter `:free` models, OAuth free tiers via Hermes proxy); only adjudication and scene direction run on the paid tier (V4 Flash default, V4 Pro for heavy scenes).
 - Independent NPC generations run **in parallel** (wall-clock win; cost is the sum — tiering is what keeps the sum acceptable).
 - Bounded contexts: the questionnaire is Q&A, not essay — each answer is a few tokens; assembly is template + fill.
-- Config-level token savings already identified: `docs/ai-dm-token-reduction-playbook-2026-08-13.md`.
+- Config-level token savings already identified: `docs/archive/ai-dm-token-reduction-playbook-2026-08-13.md`.
 
 **5. Foundry VTT bridge (the target).**
 - **Foundry is the source of truth** for characters/NPCs (actors, journals) — no state living in prompts, no model-rolled dice (consistent with `ai-dm-landscape-2026-08-06.md`).

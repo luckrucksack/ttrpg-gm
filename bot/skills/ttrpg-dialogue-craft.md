@@ -181,4 +181,4 @@ Read it aloud. If a line could be reassigned to another character without change
 
 ## Where these rules come from
 
-This skill distills the owner's own prompt corpus in Apple Notes (folder `TTRPG Master Prompts` and the root `Notes` folder). `docs/owner-directives-voice.md` maps which note governs which rules, quotes the load-bearing passages, and records the one place those notes fight each other. Read it when the owner asks what the source prompts actually say, or when a rule here seems to conflict with one.
+This skill distills the owner's own prompt corpus in Apple Notes (folder `TTRPG Master Prompts` and the root `Notes` folder). `notes/owner-directives-voice.md` maps which note governs which rules, quotes the load-bearing passages, and records the one place those notes fight each other. Read it when the owner asks what the source prompts actually say, or when a rule here seems to conflict with one.

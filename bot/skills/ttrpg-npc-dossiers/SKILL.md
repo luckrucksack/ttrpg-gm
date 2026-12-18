@@ -116,7 +116,7 @@ a world id or a campaign name into this skill.
   template — deleted the same day; the world is the single home.
 - The machinery of that era — `message_agent` delegation, "Bot Chat"
   reachability, model re-pins — is moot. History:
-  `docs/npc-bot-base-structure-v2-2026-10-09.md` (carries a superseded banner).
+  `docs/archive/npc-bot-base-structure-v2-2026-10-09.md` (carries a superseded banner).
 
 ## Related
 

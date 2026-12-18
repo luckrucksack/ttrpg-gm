@@ -27,7 +27,7 @@ The ttrpg profile is already configured at
 
 Rule: default stays flash; promote to pro per-session only when the scene
 needs it. Cost is the constraint — see
-`docs/ai-dm-token-reduction-playbook-2026-08-13.md`.
+`docs/archive/ai-dm-token-reduction-playbook-2026-08-13.md`.
 
 ## Required config additions
 
@@ -87,7 +87,7 @@ in Foundry beside the dossiers (`NPC Dossier — Writing Standard (GM)`).
 The NPC bot system (one isolated Hermes profile per NPC, driven through Bot
 Mode's `message_agent`) and its maker were **retired 2026-10-11**; the retired
 base structure is kept as history in
-`docs/npc-bot-base-structure-v2-2026-10-09.md`.
+`docs/archive/npc-bot-base-structure-v2-2026-10-09.md`.
 
 ## Session Mode
 

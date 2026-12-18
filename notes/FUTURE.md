@@ -29,12 +29,12 @@ done, delete the item.
 - **When the map phase begins.** The bridge has no create-scene or create-token
   tool. Solve that first (Foundry-side setup, or extend the bridge), then wire
   scene reading into the session start. Engineering brief + do-it-better design:
-  `docs/familiar-scene-orchestration-2026-11-06.md`.
+  `docs/archive/familiar-scene-orchestration-2026-11-06.md`.
 
 ## Pinned, no trigger yet
 
 - **Live on-screen Foundry orchestration** (fog, tokens, lighting, voice in and
-  out). Phase plan is in `docs/architecture/offscreen-world-engine.md`. Start
+  out). Phase plan is in `docs/archive/offscreen-world-engine.md`. Start
   only after the engine runs and a cheap model path is proven.
 - **Cost pass on the GM loop.** Measure tokens per scene once the engine ticks
   exist, then tune.

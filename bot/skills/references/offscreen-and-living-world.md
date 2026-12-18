@@ -60,7 +60,7 @@ saves the memory.
 Applies to every campaign, whatever the ruleset. The VTT owns the mechanics
 (dice, sheets, combat); this layer owns causation, time, and intent only. The
 rules below were drawn from the Convergence postmortem
-(`docs/convergence-living-world-postmortem-2026-11-06.md`), where the offscreen
+(`docs/archive/convergence-living-world-postmortem-2026-11-06.md`), where the offscreen
 layer worked when it was switched on and every failure was an actor that was
 never given a next action.
 
@@ -110,5 +110,5 @@ semantic triggers keyed to player actions, and convergence points where
 offscreen threads re-enter the visible narrative by cause and effect. In-game
 time decouples from wall time and runs at every granularity, from combat rounds
 to months between operations. Research prompt for the build:
-`docs/gemini-research-prompt-2026-10-25.md`; build spec:
-`docs/architecture/offscreen-world-engine.md`.
+`docs/archive/gemini-research-prompt-2026-10-25.md`; build spec:
+`docs/archive/offscreen-world-engine.md`.

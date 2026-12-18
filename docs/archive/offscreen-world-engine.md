@@ -11,7 +11,7 @@ pass, and a one-way importer for the hand-written ledger. 24 unit tests
 Deliberately not built: continuous wall-clock simulation — the fiction clock is
 the only clock — and any model call inside the engine. The LLM authors events
 and narrates convergence; the tick itself is arithmetic. Prior art behind those
-two calls: `docs/offscreen-world-engine-research-2026-11-17.md`.
+two calls: `docs/archive/offscreen-world-engine-research-2026-11-17.md`.
 
 ## What the player wants
 
@@ -31,11 +31,11 @@ The campaign's offscreen ledger (`campaigns/<id>/offscreen-ledger.md`) is advanc
 
 ## Research prompt
 
-See `docs/gemini-research-prompt-2026-10-25.md` for the full brief to Gemini Deep Research, covering prior art, patterns, MV design, convergence mechanics, and failure modes.
+See `docs/archive/gemini-research-prompt-2026-10-25.md` for the full brief to Gemini Deep Research, covering prior art, patterns, MV design, convergence mechanics, and failure modes.
 
 ## Rules from the Convergence postmortem (2026-11-06)
 
-Evidence and full analysis: `docs/convergence-living-world-postmortem-2026-11-06.md`.
+Evidence and full analysis: `docs/archive/convergence-living-world-postmortem-2026-11-06.md`.
 The campaign's offscreen layer worked when it was on, and the failures all
 share one shape: lone human NPCs with phones and goals that were never
 ticked. Binding rules below.
