@@ -1,0 +1,5 @@
+{
+  "system": "generic",
+  "backends": ["foundry"],
+  "campaign": null
+}

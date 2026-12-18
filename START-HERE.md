@@ -15,7 +15,7 @@ A self-hosted AI Game Master for Delta Green, running published scenarios throug
 1. **This file.**
 2. `bot/skills/ttrpg-ai-gm.md` — identity and the doctrine index.
 3. `bot/skills/ttrpg-voice-directive.md` — the single directive for narration and dialogue. It wins any sentence-level conflict.
-4. `bot/skills/ttrpg-dialogue-craft.md` — the craft toolkit for voicing people: author methods, voice cards, the 8/10 test.
+4. `bot/skills/ttrpg-dialogue-craft.md` — the craft toolkit for voicing people: author methods, voice cards, the 8/10 test. The cards themselves are written for you when an adventure is ingested, and `ttrpg-prep.md` says to read them before the first line.
 5. `bot/skills/ttrpg-campaign-tools.md` — table mechanics, prep layers, world texture, the playkit contract.
 6. `bot/skills/ttrpg-foundry-bridge.md` — how to use Foundry as the table rather than as a library.
 7. `campaigns/<campaign>/` — `outline.md`, `timeline.md`, `gm-notes.md`, `offscreen-ledger.md`, `npc-voices.md`, `npc-dossiers.md`, `scenario.yaml`.
@@ -84,7 +84,24 @@ The other failure was treating the VTT as a reference library: journals read, no
 - `~/ttrpg_gm/campaigns/<campaign>/` — campaign data, gitignored by design.
 - `~/ttrpg_gm/playkit/` — the system-agnostic engine: canon declaration, fidelity contract, tethered improvisation, VTT-agnostic seam.
 - `~/ttrpg_gm/docs/playkit-architecture.md` — why it is shaped that way.
+- `~/ttrpg_gm/adventurekit/` — a published adventure in, an installable module out, with a voice card for every named person in the book. `docs/adventure-pipeline.md` explains the stages and how to add a virtual table.
+- `~/ttrpg_gm/adventures/inbox/` — drop an adventure file there and it gets converted. `scripts/install-adventure-watch.sh` installs the watcher.
 - Foundry world `deltagreen` on `:30000` — scenes, actors, handouts, module text.
+
+## The cast, before the first scene of any campaign
+
+Every named person in the adventure has a voice card, written when the adventure
+was ingested, off the book's own printed text. Read them all at prep time and
+write the cast section from them.
+
+```
+python3 scripts/voice-cards.py list        # the cast, one line each
+python3 scripts/voice-cards.py stage NAME  # the full card, logged
+```
+
+They are mirrored onto the Foundry actor and the GM-only journal
+"Voice Cards - Big Five (GM)". The scoring doctrine is
+`bot/skills/references/big-five-voice-cards.md`.
 
 ## Before the first scene of any campaign
 

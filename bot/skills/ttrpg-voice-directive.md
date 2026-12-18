@@ -20,6 +20,22 @@ One directive for all narration and dialogue, all campaigns, all systems. Consol
 
 Where this file and any other doctrine disagree on a sentence, this file wins.
 
+## Before an NPC speaks
+
+Read that character's card first. The cards live in the campaign's
+`npc-voices.md`, and they are mirrored onto the Foundry actor and the GM-only
+journal "Voice Cards - Big Five (GM)". `scripts/voice-cards.py stage <name>`
+prints the card for whoever is in the scene and logs it.
+
+The cards are written for you. Ingesting an adventure writes one for every named
+person in it, scored off that adventure's own printed text, so the prep loop has
+them whether or not anyone opens the file. The scoring doctrine is
+`references/big-five-voice-cards.md`; the craft kit that plays from a card is
+`ttrpg-dialogue-craft.md`.
+
+A card predicts, it does not describe. It is never narrated at the reader, and it
+never overrides what the scene is doing. A card is a place to stand, not a fence.
+
 ## What governs a play message
 
 Two style regimes run on this machine and they must not be mixed. The fleet's

@@ -1,0 +1,202 @@
+"""adventurekit.llm — the one place this package talks to a model.
+
+Deliberately stdlib-only. The extraction stages are the only part of the
+pipeline that needs a network, and the machine's system python has no `openai`
+package, so the call is a plain HTTPS request against the OpenAI-compatible
+endpoint the repo already uses (OpenRouter).
+
+The `Completer` protocol is the seam that makes the pipeline testable without a
+network: every stage takes a completer, and the tests pass a stub that answers
+from a fixed table.
+"""
+from __future__ import annotations
+
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from typing import Any, Protocol
+
+DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
+DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
+DEFAULT_TIMEOUT = 300
+
+
+class LlmError(RuntimeError):
+    """The model could not be reached, or answered with something unusable."""
+
+
+class Completer(Protocol):
+    """Anything that turns a system prompt and a user prompt into a JSON object."""
+
+    def __call__(self, system: str, user: str, *, max_tokens: int = 8000) -> dict[str, Any]: ...
+
+
+def api_key() -> str | None:
+    """The key, from the environment or the GM profile's `.env`.
+
+    The pipeline runs from the repo, where the key is not exported; the GM
+    profiles hold it. Reading it here keeps the pipeline runnable by hand and by
+    the inbox watcher without a wrapper that sources a shell profile.
+    """
+    for name in ("OPENROUTER_API_KEY", "ADVENTUREKIT_API_KEY"):
+        value = os.environ.get(name)
+        if value:
+            return value
+    candidates = [
+        os.path.expanduser("~/.hermes/profiles/ttrpg/.env"),
+        os.path.expanduser("~/.hermes/profiles/extremophilia-actual-play/.env"),
+    ]
+    unreadable: list[str] = []
+    for path in candidates:
+        if not os.path.exists(path):
+            continue
+        try:
+            handle = open(path, encoding="utf-8")
+        except OSError as err:
+            # An unreadable .env is not the same as a missing key: the key may be
+            # sitting in there behind a permissions problem, so this is recorded
+            # and reported rather than skipped.
+            unreadable.append(f"{path} ({err.strerror or err})")
+            continue
+        with handle:
+            for line in handle:
+                line = line.strip()
+                if line.startswith("OPENROUTER_API_KEY="):
+                    value = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    if value:
+                        return value
+    if unreadable:
+        raise LlmError(
+            "no extraction key in the environment, and these env files could not be read: "
+            + "; ".join(unreadable)
+        )
+    return None
+
+
+def model() -> str:
+    return os.environ.get("ADVENTUREKIT_MODEL", DEFAULT_MODEL)
+
+
+def base_url() -> str:
+    return os.environ.get("ADVENTUREKIT_BASE_URL", DEFAULT_BASE_URL)
+
+
+def openrouter(
+    system: str,
+    user: str,
+    *,
+    max_tokens: int = 8000,
+    temperature: float = 0.1,
+    attempts: int = 3,
+) -> dict[str, Any]:
+    """One JSON-mode completion. Retries the transient failures, raises the rest."""
+    key = api_key()
+    if not key:
+        raise LlmError(
+            "no API key: set OPENROUTER_API_KEY, or run where a GM profile .env is readable"
+        )
+    payload = {
+        "model": model(),
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        "response_format": {"type": "json_object"},
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+    }
+    body = json.dumps(payload).encode("utf-8")
+    last: Exception | None = None
+    for attempt in range(1, attempts + 1):
+        request = urllib.request.Request(
+            f"{base_url().rstrip('/')}/chat/completions",
+            data=body,
+            headers={
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://github.com/luckrucksack/ttrpg-gm",
+                "X-Title": "ttrpg-gm adventurekit",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=DEFAULT_TIMEOUT) as response:
+                raw = response.read().decode("utf-8")
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode("utf-8", "replace")[:400]
+            last = LlmError(f"HTTP {err.code} from {base_url()}: {detail}")
+            if err.code in (408, 409, 429) or err.code >= 500:
+                time.sleep(2 ** attempt)
+                continue
+            raise last from err
+        except (urllib.error.URLError, TimeoutError) as err:
+            last = LlmError(f"could not reach {base_url()}: {err}")
+            time.sleep(2 ** attempt)
+            continue
+
+        try:
+            envelope = json.loads(raw)
+        except json.JSONDecodeError as err:
+            raise LlmError(f"model returned non-JSON envelope: {raw[:200]}") from err
+
+        if "error" in envelope:
+            raise LlmError(f"model error: {str(envelope['error'])[:400]}")
+        choices = envelope.get("choices") or []
+        if not choices:
+            raise LlmError(f"model returned no choices: {raw[:200]}")
+        content = (choices[0].get("message") or {}).get("content")
+        if not content:
+            raise LlmError("model returned an empty message")
+        return parse_json(content)
+
+    raise last or LlmError("completion failed with no error recorded")
+
+
+def parse_json(text: str) -> dict[str, Any]:
+    """Read a JSON object out of a model message.
+
+    A model asked for JSON returns JSON, and sometimes returns JSON wrapped in a
+    fence, or preceded by a sentence it decided to add. Both are recoverable, so
+    both are recovered. A message that is genuinely malformed fails with the
+    position of the fault and the text around it, because "not JSON" tells the
+    person reading the log nothing they can act on.
+    """
+    cleaned = (text or "").strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        while lines and lines[-1].strip().startswith("```"):
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+
+    try:
+        parsed = json.loads(cleaned)
+    except json.JSONDecodeError as err:
+        start, end = cleaned.find("{"), cleaned.rfind("}")
+        if start < 0 or end <= start:
+            raise LlmError(f"model message holds no JSON object: {cleaned[:200]!r}") from err
+        try:
+            parsed = json.loads(cleaned[start:end + 1])
+        except json.JSONDecodeError as inner:
+            where = max(0, inner.pos)
+            window = cleaned[max(0, where - 120):where + 120]
+            raise LlmError(
+                f"model message is malformed JSON at line {inner.lineno} column {inner.colno} "
+                f"({inner.msg}); around there: {window!r}"
+            ) from inner
+
+    if not isinstance(parsed, dict):
+        raise LlmError(f"model returned a {type(parsed).__name__}, not an object")
+    return parsed
+
+
+def describe() -> dict[str, Any]:
+    """What the doctor prints: which model, and whether a key was found."""
+    return {
+        "model": model(),
+        "base_url": base_url(),
+        "key": "found" if api_key() else "missing",
+    }

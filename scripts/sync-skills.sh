@@ -96,14 +96,21 @@ for profile in "${PROFILES[@]}"; do
     sync_one "$profile" "$f" "$root/$name" "$name"
   done
   # Directory skills live at bot/skills/<name>/. `packages/` is the legacy
-  # layout and `references/` is shared prose, not a skill; both are skipped so
-  # a stale copy can never overwrite the current one.
+  # layout and `references/` is handled on its own below; both are skipped here
+  # so neither can be installed twice.
   for d in "$REPO"/bot/skills/*/; do
     [ -d "$d" ] || continue
     name="$(basename "$d")"
     case "$name" in packages|references) continue ;; esac
     sync_one "$profile" "$d" "$root/$name" "$name"
   done
+
+  # Shared doctrine prose. The skill files point at it as `references/<topic>.md`,
+  # which resolves against the installed skills root, so it installs as a sibling
+  # of the skills rather than inside any one of them. It carries no SKILL.md and
+  # is therefore not a skill; it is a file the bot reads, and a doctrine pointer
+  # that resolves to nothing is a doctrine the bot does not have.
+  sync_one "$profile" "$REPO/bot/skills/references" "$root/references" "references"
 done
 
 if [ "$CHECK" -eq 1 ] && [ "$drift" -gt 0 ]; then

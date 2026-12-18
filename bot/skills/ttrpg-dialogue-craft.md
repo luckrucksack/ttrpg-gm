@@ -105,9 +105,15 @@ The axis line is always in the order O C E A N so two cards compare at a glance.
 tally counts. Every score carries a line of evidence from the printed text, and a
 score with no evidence line is a guess and fails validation.
 
-`bot/skills/references/big-five-voice-cards.md` has the axes, the thirty facets
-and what they are for. `scripts/voice-cards.py` prints the cards for whoever is
-on stage, validates them, and tallies which axes the cast has been leaning on.
+`references/big-five-voice-cards.md` has the axes, the thirty facets and what they
+are for. `scripts/voice-cards.py` prints the cards for whoever is on stage,
+validates them, and tallies which axes the cast has been leaning on.
+
+You do not write these by hand. Ingesting an adventure writes a card for every
+named person in it, scored off that adventure's printed text and checked against
+the same validator the tool runs (`python3 -m adventurekit convert <file>
+--campaign <id>`). Hand-edited cards are kept as they are: the generator appends
+only people who have no card yet.
 
 Three rules govern the numbers.
 

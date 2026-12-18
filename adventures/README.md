@@ -1,0 +1,48 @@
+# Drop folder
+
+Put a published adventure in `inbox/` and it gets read, rendered, and written out
+as something the table can import. Nobody has to remember a command.
+
+- `inbox/` — where a file goes. PDF, markdown, text or HTML.
+- `done/` — what has been converted, kept as the record.
+- `inbox/failed/` — a file that could not be converted, with the reason in
+  `inbox.log`. Never deleted, never skipped quietly.
+- `inbox.log` — one line per file: what it became, and what was missing.
+
+## What happens
+
+`scripts/install-adventure-watch.sh` installs a launchd job that watches the
+`inbox/` directory itself and fires when the directory changes. There is no
+timer and nothing to poll. By hand, the same thing is:
+
+    python3 -m adventurekit inbox
+
+## The settings
+
+`inbox.json` holds the game system and which virtual tables to render, so the
+watcher needs no arguments. `inbox.local.json` overrides it and is gitignored,
+because which campaign this is belongs to this table and not to the public repo.
+
+    {
+      "system": "deltagreen",
+      "backends": ["foundry"],
+      "campaign": "extremophilia2"
+    }
+
+With `campaign` set, the voice cards go into `campaigns/<id>/npc-voices.md` and
+the prep loop reads them without being told to.
+
+## What comes out
+
+`build/<name>/` holds the whole run, stage by stage, so a failure at enrichment
+does not throw away the extraction:
+
+    build/<name>/source/            the pages, with a hash of the file they came from
+    build/<name>/extract/ir.json    the adventure, VTT-neutral
+    build/<name>/enrich/enrich.json voice cards, cast index, scene graph
+    build/<name>/render/foundry/    the installable module
+    build/<name>/GAPS.md            everything the source could not supply
+
+`GAPS.md` is the one to read. It names every missing map, every absent wall, and
+every stat block the book did not print. Nothing in it was filled in with a
+guess.

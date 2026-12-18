@@ -1,0 +1,183 @@
+# The adventure pipeline
+
+A published adventure goes in, an installable module comes out, and every named
+person in the book gets a voice card without anyone remembering to ask for one.
+
+One command:
+
+```
+python3 -m adventurekit convert "adventures/inbox/Some Book.pdf" --system deltagreen --backend foundry
+```
+
+Or drop the file in `adventures/inbox/` and walk away. `scripts/install-adventure-watch.sh`
+installs a launchd job that watches that directory and runs the same command when
+it changes.
+
+This replaces `pipeline/ingest.py`, `pipeline/import_foundry.py`,
+`pipeline/ingest_cozyvtt.py`, `pipeline/import_cozyvtt.py` and
+`scripts/pdf-to-cozyvtt.sh`. Those were two parallel pipelines with separate
+readers, prompts, model ids and truncation bugs. The modules are still on disk as
+shims that print the new command, so an old habit fails with a signpost instead
+of a traceback.
+
+## The shape
+
+Four stages, one intermediate representation, backends behind one seam. It is the
+same shape as `playkit/`: the IR is the contract, and adding a virtual table
+means adding one module in `render/` plus one line in its registry.
+
+```
+source  ->  extract  ->  enrich  ->  render
+ pages       IR          cards       module
+                        cast index   pack
+                        scene graph  import plan
+```
+
+Each stage writes its artifact under `build/<name>/` and records in `run.json`
+which source hash it consumed. A failure at stage three does not throw away
+stages one and two: `--from enrich` picks up where it stopped, and `--only
+extract` runs one stage alone. Nothing is recomputed if its artifact is on disk
+and its input hash is unchanged.
+
+### source — `adventurekit/source.py`
+
+Reads the file page by page. PDF through `pymupdf`, markdown, text and HTML
+directly. The page number travels with the text from here on, because it is the
+only provenance that matters when someone later asks where a fact came from.
+
+### extract — `adventurekit/extract.py`, `adventurekit/llm.py`
+
+Chunked extraction, one artifact per chunk (`extract/chunk-000.json`), each
+stamped with the hash of the text it read. Chunking is why the old 60,000
+character truncation is gone: a long book is read in pieces and merged, and the
+merge collapses a person who appears in three chapters into one record.
+
+The model is asked for JSON and gives JSON. `adventurekit/llm.py` is stdlib only
+and talks to OpenRouter directly, so the pipeline has no dependency on an SDK
+being installed in whatever python runs it. `Completer` is the seam: the tests
+pass a stub and run the whole pipeline with no network.
+
+What the model returns is not trusted. Numbers that come from a printed stat
+block are kept verbatim and separately from the narrative fields, and a fact with
+no page behind it is marked inferred.
+
+### enrich — `adventurekit/enrich.py`
+
+Three things derived from the printed text, not from a template:
+
+- a **voice card** for every named person, scored on the five axes against
+  `bot/skills/references/big-five-voice-cards.md`
+- a **cast index**: who appears in which scene, and who is named but never placed
+- a **scene graph**: the clues each scene holds and the scenes they point at
+
+The card markdown is byte-for-byte the format `scripts/voice-cards.py` already
+parses. That was a deliberate choice: a generator with its own format would
+produce cards the existing validator rejects and the existing reader cannot
+print. Existing cards are never overwritten — the generator appends only people
+who have no card yet, so a hand-edited card survives a re-run.
+
+### render — `adventurekit/render/`
+
+`RenderResult` in, files out, no shared state, the same seam shape as
+`playkit/backend.py`.
+
+The **Foundry** backend writes a module directory with a `module.json` and a
+compendium pack of type `Adventure` — the pack type Foundry's own importer
+consumes. Importing it creates the scenes, journals, actors, items, tables and
+folders in one click, the way a sold module is imported. The document shapes come
+from two authorities rather than from memory: Foundry's own
+`common/documents/adventure.mjs` and the shape of a real sold pack read out of a
+LevelDB copy.
+
+The **CozyVTT** backend renders a campaign scaffold, a JSON document set and a
+printed import plan naming the bridge calls in order. It does not perform the
+import, because CozyVTT is a live server and a renderer that also wrote to it
+could not be re-run.
+
+Adding a backend is one module and one registry line:
+
+```python
+# adventurekit/render/myvtt.py
+def render(adventure, out_dir, options) -> RenderResult: ...
+```
+
+```python
+# adventurekit/render/__init__.py
+BACKENDS = {"foundry": ..., "cozyvtt": ..., "myvtt": ...}
+```
+
+Nothing in `source.py`, `extract.py` or `enrich.py` changes, and no backend sees
+another backend's output.
+
+## Adding a game system
+
+One file: `adventurekit/systems.py`. A `SystemProfile` says the Foundry system
+id, the actor type, the item types, whether stats are rolled on a d100 or a d20,
+and the stat block shape the extractor should look for. Extraction, enrichment
+and every renderer are system-blind.
+
+## What a PDF cannot give you
+
+A published PDF carries prose and printed numbers. It does not carry a map as
+geometry, and it does not carry art at all.
+
+So these are recorded as gaps and never invented:
+
+- **map images**, when a map is printed as a picture in the book
+- **walls, lights and token placement** — geometry is not in the text
+- **token and handout art** — the publisher ships those as image files
+- **stat blocks the book does not print**, for people who only get a mention
+
+Every gap lands in `build/<name>/GAPS.md` and in the module's `MANIFEST.md`, with
+what is missing, where in the book it belongs, and why it could not be produced.
+`GAPS.md` is the file to read before running the thing. A module that imports
+cleanly and has fourteen gaps is honest; a module with invented wall geometry
+would be a lie the table discovers in play.
+
+## The IR
+
+`adventurekit/ir.py` is the contract, and it is VTT-neutral: metadata, chapters
+and areas, scenes, journal entries with page structure, NPCs with printed
+statblocks, items, roll tables, handouts.
+
+Two rules hold everywhere in it.
+
+**Absence is absent.** There is no empty-string placeholder and no `null` default
+that reads as "no difference here". A field that is not there was not in the
+source. A record that gains a dimension states its value, so a missing key never
+silently means "nothing to say".
+
+**Every fact carries provenance.** Printed page, printed heading, and where it
+matters the quoted fragment. An `inferred` flag marks material the pipeline added
+rather than read.
+
+Ids are derived from printed names (`sha256` prefix), so re-importing an
+adventure updates the documents it made instead of duplicating them.
+
+## Tests
+
+```
+python3 -m unittest discover -s adventurekit/tests -t .
+```
+
+The fixture is `adventurekit/fixtures/lantern-keepers.md`, this repo's own prose,
+and the suite runs the whole pipeline over it: real source reader, real IR, real
+Foundry renderer, real LevelDB pack writer, and the real `scripts/voice-cards.py`
+parser reading back the card file the pipeline wrote. Only the model is stubbed,
+because only the model needs a network.
+
+The pack test reads the pack back out of LevelDB with `adventurekit/tests/read-pack.mjs`.
+A pack that was written is not a pack that can be read, and only the second one
+matters.
+
+## Checking the install
+
+```
+python3 -m adventurekit doctor
+scripts/doctor.sh
+```
+
+`adventurekit doctor` checks the PDF reader, node, the pack writer, the Foundry
+library the pack writer needs, the extraction key, both backends, and an IR round
+trip. `scripts/doctor.sh` runs it as part of the repo's health check, so a broken
+install is visible before it is discovered at the table.

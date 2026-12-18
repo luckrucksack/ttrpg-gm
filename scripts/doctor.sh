@@ -122,6 +122,21 @@ else
   fail "world reader cannot list journals"
 fi
 
+# --- Adventure pipeline -------------------------------------------------------
+# PDF in, importable module out. The pipeline checks its own install (PDF reader,
+# node, the pack writer, the Foundry library it needs, the extraction key, both
+# backends, an IR round trip); this line is the gate, not a summary of it.
+if [ -f "$REPO/adventurekit/__main__.py" ]; then
+  if out="$(cd "$REPO" && python3 -m adventurekit doctor 2>&1)"; then
+    pass "adventure pipeline ready ($(printf '%s\n' "$out" | tail -1))"
+  else
+    fail "adventure pipeline not ready"
+    printf '%s\n' "$out" | sed 's/^/       /'
+  fi
+else
+  fail "adventurekit missing from the repo"
+fi
+
 # --- Campaign ----------------------------------------------------------------
 if [ -n "$CAMPAIGN" ]; then
   d="$REPO/campaigns/$CAMPAIGN"

@@ -71,6 +71,31 @@ Do this at prep time, once, and keep it in the campaign folder as a dossier.
   beside it and every one of them also a scene in the VTT. A dossier that needs
   study is a dossier that will not be read.
 
+## 2c. Read the voice cards before the first line
+
+Every named NPC in the adventure has a voice card. Read them all at prep time, not
+at the table, and write the cast section of the prep notes from them: what the
+person wants and knows comes from the module text, how they sound comes from the
+card.
+
+- The cards are in the campaign's `npc-voices.md`. `scripts/voice-cards.py list`
+  shows the cast in one line each; `stage <name>` prints the full card for
+  whoever is in the scene and logs it; `tally` flags a cast that has started
+  leaning on one axis.
+- They are also mirrored onto the Foundry actor and the GM-only journal
+  "Voice Cards - Big Five (GM)", so they are readable inside the world.
+- Nobody has to remember to write them. Ingesting an adventure writes a card for
+  every named person off that adventure's own printed text
+  (`python3 -m adventurekit convert <file> --system <system> --campaign <id>`),
+  so a session that never opens the file still has them.
+- A thin card is still a card. Where the module prints only a role and a stat
+  block, the card says so in its note and the score is inferred from the work,
+  not from a line about the person. Do not treat an inferred score as a fact
+  about the character; treat it as the opening position until the table moves it.
+
+The scoring doctrine, the axes and the facets are in
+`references/big-five-voice-cards.md`.
+
 ## 3. Start the clock before the first scene
 
 In-game time starts before the player arrives.

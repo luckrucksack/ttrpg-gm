@@ -40,11 +40,18 @@ jobs:
           python -V
           node -v
 
-      # Both trees: `tests/` (systems, worldengine, worldengine CLI) and
-      # `playkit/tests/` (scenario model and its contract). Passing them
-      # explicitly because pytest.ini sets no testpaths.
+      # Three trees: `tests/` (systems, worldengine, worldengine CLI),
+      # `playkit/tests/` (scenario model and its contract) and
+      # `adventurekit/tests/` (the PDF pipeline, end to end over its own
+      # fixture, with only the model stubbed). Passing them explicitly because
+      # pytest.ini sets no testpaths.
+      #
+      # The pipeline's LevelDB pack test skips itself here: it needs the
+      # `classic-level` that ships inside the Foundry app, which a CI runner does
+      # not have. It runs wherever Foundry is installed, and says so when it
+      # skips rather than passing quietly.
       - name: pytest
-        run: python -m pytest tests playkit/tests -q
+        run: python -m pytest tests playkit/tests adventurekit/tests -q
 
       # The roll composer is JavaScript and its tests are node scripts, so pytest
       # cannot see them. This one is pure: no Foundry, no network, no vendored

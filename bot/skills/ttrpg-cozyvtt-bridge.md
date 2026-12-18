@@ -39,9 +39,13 @@ The MCP server **exits at startup if CozyVTT is unreachable or the credentials a
 
 5. **Never print secrets.** The CozyVTT credentials live only in the profile `.env` as `COZYVTT_EMAIL`, `COZYVTT_PASSWORD`, `COZYVTT_CAMPAIGN_ID`; config references them via `${env:...}`. A password pasted into chat is exposed; say so and do not echo it.
 
-6. **No tables in replies.** The owner reads on a phone; wide tables overflow. Use prose or short bullet lists.
+6. **Provisioning lives in the repo, not in hand-typing.** `scripts/install-cozyvtt.sh` clones/starts the CozyVTT stack (docker compose, HTTP 8080 / HTTPS 8443) and writes the profile env (`COZYVTT_URL`, `COZYVTT_EMAIL`, `COZYVTT_PASSWORD`, `COZYVTT_CAMPAIGN_ID`); `scripts/new-campaign-cozyvtt.sh NAME` scaffolds a campaign; `scripts/doctor-cozyvtt.sh PROFILE CAMPAIGN` is the gate — every line passes or the install is not done; `python3 -m adventurekit convert FILE --system <system> --backend cozyvtt --campaign NAME` renders a published adventure into this campaign's import set (one extraction, one IR, this backend); `scripts/pdf-to-cozyvtt.sh` is the wrapper for it. Verify the live stack with `curl :8080/health` (must return `"status":"healthy"`) before doctor.
+   - Invoke compose as the full docker binary with the compose plugin, e.g. `/usr/local/bin/docker compose up -d` — a plain `docker compose` can resolve a shim that rejects compose's flags with an opaque `unknown shorthand flag` error that reads as a syntax problem rather than a wrong binary.
+   - First-ever `compose up` pulls images for 20+ minutes; that is normal — poll rather than killing it, and treat a slow pull as progress, not failure.
 
-7. **The repo owns doctrine.** Read the doctrine set before narrating; do not regenerate it in the chat. When the owner gives feedback, fold it into the owning file and log it in the core's ledger in the same pass.
+7. **No tables in replies.** The owner reads on a phone; wide tables overflow. Use prose or short bullet lists.
+
+8. **The repo owns doctrine.** Read the doctrine set before narrating; do not regenerate it in the chat. When the owner gives feedback, fold it into the owning file and log it in the core's ledger in the same pass.
 
 ## Workflow
 

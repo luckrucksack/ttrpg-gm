@@ -65,7 +65,8 @@ nav:
   - Development:
       - Repository Layout: dev/layout.md
       - Adding Game Systems: dev/game-systems.md
-      - Pipeline (PDF → Foundry): dev/pipeline.md
+      - Adventure Pipeline: adventure-pipeline.md
+      - Pipeline (PDF → Foundry), retired: dev/pipeline.md
       - Testing: dev/testing.md
   - Reference:
       - Worldengine CLI: reference/worldengine-cli.md

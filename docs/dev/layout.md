@@ -40,7 +40,11 @@ ttrpg-gm/
 │   ├── sync-skills.sh       # Repo → profile skills copy
 │   ├── doctor.sh            # Foundry health check
 │   ├── doctor-cozyvtt.sh    # CozyVTT health check
-│   └── install-cozyvtt.sh   # CozyVTT one-shot installer
+│   ├── install-cozyvtt.sh   # CozyVTT one-shot installer
+│   ├── pdf-to-cozyvtt.sh    # Wrapper: the one pipeline, CozyVTT backend
+│   ├── adventure-watch.sh   # What the inbox watcher runs
+│   ├── install-adventure-watch.sh # launchd WatchPaths job on adventures/inbox
+│   └── voice-cards.py       # Prints, validates and tallies the Big Five cards
 ├── templates/
 │   ├── campaign/            # Campaign scaffold files
 │   │   ├── engine.json      # Worldengine initial state
@@ -57,13 +61,36 @@ ttrpg-gm/
 │   │   ├── offscreen-ledger.md
 │   │   └── npc-dossiers.md
 │   └── .skill-sync/         # Skill sync backups
-├── pipeline/                # PDF → Foundry import (experimental)
-│   ├── ingest.py            # MarkItDown + LLM extraction
-│   └── import_foundry/      # Foundry JSON generation
-├── playkit/                 # System-agnostic published-adventure runtime
-│   ├── adventure.py         # Adventure loading
-│   ├── scene.py             # Scene management
-│   └── gm.py                # GM orchestration
+├── adventurekit/            # A published adventure in, an installable module out
+│   ├── ir.py                # The contract: the VTT-neutral adventure
+│   ├── source.py            # Stage 1a: the file, page by page
+│   ├── extract.py           # Stage 1b: page-chunked extraction into the IR
+│   ├── enrich.py            # Stage 2: voice cards, cast index, scene graph
+│   ├── systems.py           # The one file that varies per game system
+│   ├── llm.py               # stdlib-only model call; Completer is the seam
+│   ├── runner.py            # Stage sequencing, resumable, with run.json
+│   ├── cli.py               # convert / status / inbox / install / doctor
+│   ├── inbox.py             # The drop folder
+│   ├── render/
+│   │   ├── base.py          # The seam: RenderResult in, files out
+│   │   ├── foundry.py       # module.json + an Adventure compendium pack
+│   │   ├── cozyvtt.py       # campaign scaffold + JSON + an import plan
+│   │   └── pack-leveldb.mjs # Writes the pack with Foundry's own classic-level
+│   ├── fixtures/            # Our own prose: the end-to-end test adventure
+│   └── tests/               # The pipeline tests, plus read-pack.mjs
+├── adventures/              # The drop folder (see adventures/README.md)
+│   ├── inbox/               # Put a file here
+│   ├── done/                # What has been converted
+│   ├── inbox.json           # Which system, which tables to render
+│   └── inbox.log            # One line per file: what it became, what was missing
+├── pipeline/                # Retired. Shims that print the new command.
+├── playkit/                 # System-agnostic runtime for a published adventure
+│   ├── backend.py           # The VTT seam (the shape adventurekit/render copies)
+│   ├── contract.py          # Fidelity contract and lint
+│   ├── model.py             # Adventure and scene model
+│   ├── runtime.py           # Play loop
+│   ├── state.py             # play-state.json
+│   └── cli.py               # brief / visit / status
 ├── docs/                    # This documentation (MkDocs)
 │   ├── index.md
 │   ├── quickstart-*.md
