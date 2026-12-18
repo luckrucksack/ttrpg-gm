@@ -116,7 +116,7 @@ mcp_servers:
     command: python3
     args: ["/Users/chriscoon/ttrpg_gm/bridge/cozyvtt/launch_cozyvtt_mcp.py"]
     env:
-      COZYVTT_URL: "http://localhost:8899"
+      COZYVTT_URL: "http://localhost:8080"
       COZYVTT_EMAIL: "admin@email.com"
       COZYVTT_PASSWORD: "cozyvtt-password"
       COZYVTT_CAMPAIGN_ID: "campaign-uuid"

@@ -1,118 +1,56 @@
-# TTRPG-GM — AI Game Master for Published Adventures
+# AI Game Master for Published Adventures
 
-Run published TTRPG adventures with an AI that narrates, voices NPCs, tracks the world, and plays fair. Self-hosted. No subscription. Your data stays yours.
+Play the adventures you already own with an AI game master. It reads the module,
+runs it as written, narrates, voices the characters, rolls real dice, and
+remembers what happened. It runs on your own computer.
 
----
-
-## What This Does
-
-You own a Foundry VTT module (Delta Green: Extremophilia, Call of Cthulhu, D&D 5e, etc.) or play on **CozyVTT** (free, open source). This system connects an AI to your VTT so the AI can:
-
-- **Read the module** — rooms, NPCs, events, handouts, maps
-- **Narrate scenes** — prose, not boxed text; it improvises within the adventure
-- **Voice NPCs** — distinct voices, motives, secrets; they remember what you did
-- **Run mechanics** — real dice rolls on your sheets, real HP/SAN/WP tracking
-- **Track the world offscreen** — NPCs move, factions scheme, clocks tick while you're not looking
-- **Play fair** — no fudging, no hidden rails; the dice fall where they fall
-
-**Cost:** ~$0.05–0.15 per 4-hour session (DeepSeek via OpenRouter).  
-**Host:** Your Mac, a mini PC, or a small VPS.  
-**License:** MIT. The engine is free; you buy the adventure modules you play.
+A session costs a few cents. The software is free. You bring the adventure.
 
 ---
 
-## Quick Start
+## Start here
 
-| Path | Best For | Time |
-|------|----------|------|
-| [Foundry VTT](quickstart-foundry.md) | You already own Foundry, want full features | ~15 min |
-| [CozyVTT (Free)](quickstart-cozyvtt.md) | No $50 license, want open-source stack | ~25 min |
-| [Interactive Wizard](setup-wizard.html) | Step-by-step with live checks | ~30 min |
-
----
-
-## Two VTT Options
-
-### Foundry VTT (Option A)
-- One-time $50 license
-- Best lighting, modules, character sheet automation
-- Delta Green 2.0.1 system, official modules
-- 1000+ community modules
-
-### CozyVTT (Option B — Free)
-- AGPLv3, self-hosted via Docker
-- Game systems = one JSON file (we built Delta Green for you)
-- Basic fog of war, tokens, sheets, dice
-- MCP bridge built for AI GM use
-- No license cost ever
-
-**The GM engine works with both.** Start with whichever you already have.
+1. **[Set up the game master](quickstart.md)** — from nothing to playing, one
+   step at a time, for both tables.
+2. **[Interactive setup wizard](setup-wizard.html)** — the same steps, with each
+   one checked as you go. Open it in a browser.
+3. **[Troubleshooting](reference/troubleshooting.md)** — when something does not
+   work.
 
 ---
 
-## Proven On
+## What you need
 
-- **Delta Green: Extremophilia** (ongoing)
-- **Delta Green: Convergence** (completed)
-- Custom homebrew (via pipeline: PDF → MarkItDown → LLM → Foundry JSON)
-
-System-agnostic doctrine. Delta Green is the reference implementation.
-
----
-
-## Architecture Overview
-
-```
-You speak → Hermes calls model → Model decides action → Tools hit VTT/Worldengine →
-Result returns → Model narrates → You speak → (repeat)
-```
-
-**No hidden state.** Every roll is printed. Every NPC decision is logged. You can audit the whole session.
-
-### Core Components
-
-| Component | Role |
-|-----------|------|
-| **Hermes Agent** | AI runtime, conversation management, tool execution |
-| **Foundry VTT / CozyVTT** | Virtual tabletop — maps, tokens, sheets, adventure module |
-| **MCP Bridge** | Lets Hermes talk to the VTT (read journals, move tokens, roll dice) |
-| **Worldengine** | Offscreen clock — tracks time, fires events, advances NPC plans |
-| **Memory System** | NPCs remember. Location cards store what happened where. |
-| **Doctrine Skills** | GM's "brain" — prose style, prohibitions, voice directives, procedures |
+- A computer (Mac, Linux, or Windows with WSL2).
+- An adventure you own.
+- Foundry VTT (one-time $50) or CozyVTT (free).
+- A free OpenRouter account for the model.
 
 ---
 
-## Repository Layout
+## Choosing a table
 
-```
-ttrpg-gm/
-├── bot/skills/           # GM doctrine (prose, voice, prohibitions, campaign tools)
-├── bridge/               # Pinned Foundry MCP bridge + CozyVTT MCP bridge
-├── worldengine/          # Offscreen clock, events, memory, NPC profiles
-├── scripts/              # install.sh, new-campaign.sh, sync-skills.sh, doctor.sh
-├── templates/
-│   ├── campaign/         # Campaign scaffold (engine.json, ledger, etc.)
-│   └── cozyvtt/game-systems/delta-green.json  # Free VTT game system
-├── campaigns/            # YOUR campaign data (gitignored, private)
-├── pipeline/             # PDF → Foundry import (experimental)
-├── playkit/              # System-agnostic published-adventure runtime
-└── docs/                 # This documentation site
-```
+Foundry VTT gives you the best maps, lighting and sheets, and the largest module
+library. CozyVTT is free and open source, and does everything this system needs.
+The game master works the same either way. Use whichever you have.
 
 ---
 
-## Philosophy
+## Beyond the basics
 
-- **Published adventures first.** Human authors write the skeleton. AI fills the joints.
-- **No SaaS.** You host it. You own the data. No account required to play.
-- **Verifiable.** Every roll printed. Every tool call logged. No "trust me."
-- **Extensible.** Add a game system → drop in a JSON package (CozyVTT) or module (Foundry).
-- **Solo-friendly.** Built for one player + AI GM. Scales to groups.
+This documentation is written for two readers. If you only want to play, the
+setup guide is all you need. The rest is here for when you want to look under the
+hood.
 
----
-
-## Links
-
-- **Repo:** https://github.com/luckrucksack/ttrpg-gm
-- **Issues:** https://github.com/luckrucksack/ttrpg-gm/issues
-- **Discussions:** https://github.com/luckrucksack/ttrpg-gm/discussions
+- **How it works** — [architecture](architecture/overview.md),
+  [the offscreen clock](architecture/worldengine.md),
+  [memory](architecture/memory.md).
+- **Running a game** — [campaigns](ops/campaigns.md),
+  [health checks](ops/doctor.md), [syncing skills](ops/sync-skills.md).
+- **Adding content** — [game systems](dev/game-systems.md),
+  [the adventure pipeline](adventure-pipeline.md).
+- **Command reference** — [worldengine](reference/worldengine-cli.md),
+  [Hermes](reference/hermes-commands.md),
+  [configuration](reference/configuration.md).
+- **[Why it is built this way](philosophy.md)**
+- **[License](license.md)**

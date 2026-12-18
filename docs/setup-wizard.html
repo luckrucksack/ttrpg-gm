@@ -111,20 +111,20 @@
     <div class="output" id="output-0"></div>
   </div>
 
-  <!-- STEP 1: Get Gemini API Key -->
+  <!-- STEP 1: Get an OpenRouter API Key -->
   <div class="step" id="step-1">
     <span class="step-number">STEP 1</span>
-    <div class="step-title">Get a Free Gemini API Key</div>
-    <p><strong>What's an API key?</strong> It's a secret string that lets software talk to Google's Gemini models. Think of it like a password for the AI — your Hermes bot uses it to "think."</p>
-    <p>You'll use <strong>Google AI Studio</strong> (free tier, generous limits, no credit card):</p>
+    <div class="step-title">Get an OpenRouter API Key</div>
+    <p><strong>What's an API key?</strong> A secret string that lets the AI talk to the model that runs it. Think of it as a password for the AI's thinking. Like any password, keep it private.</p>
+    <p>OpenRouter is where the model runs, and its free tier is enough to try this out:</p>
     <ul class="checklist" id="checklist-1">
-      <li>Open <a href="https://aistudio.google.com/" target="_blank">aistudio.google.com</a> in your browser</li>
-      <li>Sign in with your Google account</li>
-      <li>Click "Get API key" → "Create API key in new project"</li>
-      <li>Copy the key (starts with <code>AIza...</code>)</li>
-      <li>Save it somewhere safe — you'll paste it in Step 4</li>
+      <li>Open <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a> in your browser</li>
+      <li>Sign in (Google works)</li>
+      <li>Click "Create Key" and name it anything</li>
+      <li>Copy the key (starts with <code>sk-or-...</code>)</li>
+      <li>Save it somewhere safe. You'll paste it in Step 6</li>
     </ul>
-    <div class="note">The free tier gives ~1,500 requests/day. That's plenty for solo play. If you hit limits later, you can add billing for higher quotas.</div>
+    <div class="note">A few dollars of credit covers months of solo play. One session costs only a few cents.</div>
     <button class="verify-btn" onclick="markStepDone(1)">I Have My API Key</button>
   </div>
 
@@ -169,11 +169,12 @@ docker compose up -d</code></pre>
   <div class="step" id="step-4">
     <span class="step-number">STEP 4</span>
     <div class="step-title">Import the Delta Green Rules</div>
-    <p>CozyVTT uses JSON game system packages. We've built one for Delta Green.</p>
+    <p>CozyVTT uses JSON game system packages. We've built one for Delta Green, and it lives in this project's repo. Clone the repo if you have not yet:</p>
+    <pre><code>git clone https://github.com/luckrucksack/ttrpg-gm.git</code></pre>
     <ul class="checklist" id="checklist-4">
       <li>In CozyVTT, go to Admin → Game Systems</li>
       <li>Click "Import Game System"</li>
-      <li>Upload <code>templates/cozyvtt/game-systems/delta-green.json</code> from this repo</li>
+      <li>Upload <code>templates/cozyvtt/game-systems/delta-green.json</code> from the repo you cloned</li>
       <li>Wait for import to complete</li>
     </ul>
     <button class="verify-btn" onclick="markStepDone(4)">Game System Imported</button>
@@ -200,8 +201,8 @@ docker compose up -d</code></pre>
     <pre><code># Create profile
 hermes profile create bugbear-rodeo
 
-# Set your Gemini API key
-hermes -p bugbear-rodeo config set env.GEMINI_API_KEY "YOUR_GEMINI_API_KEY_HERE"
+# Set your OpenRouter key
+hermes -p bugbear-rodeo config set env.OPENROUTER_API_KEY "YOUR_OPENROUTER_KEY"
 
 # Set CozyVTT connection (replace with your campaign UUID)
 hermes -p bugbear-rodeo config set mcp_servers.cozyvtt.env.COZYVTT_URL "http://localhost:8080"
@@ -397,7 +398,7 @@ cd ~/ttrpg-gm && ./scripts/sync-skills.sh --profile bugbear-rodeo
       btn.classList.add('running');
 
       const checks = [
-        'hermes -p bugbear-rodeo config get env.GEMINI_API_KEY',
+        'hermes -p bugbear-rodeo config get env.OPENROUTER_API_KEY',
         'hermes -p bugbear-rodeo config get mcp_servers.cozyvtt.env.COZYVTT_CAMPAIGN_ID'
       ];
       let allPass = true;

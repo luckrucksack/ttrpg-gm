@@ -1,143 +1,84 @@
-# Architecture Overview
+# How it works
 
-The AI Game Master system has six core pieces. Each is independently verifiable.
+Six pieces, each one you can check on its own.
 
----
+- **Hermes Agent** — the AI runtime. Holds the conversation, calls the model,
+  runs tools.
+- **The table** — Foundry VTT or CozyVTT. Maps, tokens, character sheets, and the
+  adventure text in its journals.
+- **The bridge** — a small server that lets Hermes read and change the table.
+- **Worldengine** — the offscreen clock. Tracks fictional time, fires scheduled
+  events, advances what the people you cannot see are doing.
+- **Memory** — what each character and each place remembers.
+- **Doctrine skills** — the game master's rules for writing, voicing and running
+  a table.
 
-## The Six Pieces
+## A turn at the table
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        YOU (the player)                         │
-└────────────────────────────┬────────────────────────────────────┘
-                             │ natural language
-                             ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  HERMES AGENT                                                 │
-│  • Conversation management                                    │
-│  • Model calls (DeepSeek via OpenRouter)                      │
-│  • Tool execution (MCP, worldengine, skills)                  │
-│  • Session persistence                                        │
-└────────────────────────────┬────────────────────────────────────┘
-                             │ MCP protocol
-              ┌──────────────┴──────────────┐
-              ▼                             ▼
-┌─────────────────────────┐   ┌─────────────────────────────────┐
-│   VTT (Foundry/Cozy)    │   │       WORLDENGINE               │
-│  • Maps, tokens, sheets │   │  • Clock & calendar             │
-│  • Adventure module     │   │  • Event table (scheduled/flag) │
-│  • Dice, HP, conditions │   │  • Convergence (owed to table)  │
-│  • Journals, handouts   │   │  • Actors (state, location)     │
-└─────────────────────────┘   └────────────────────────────┬──────┘
-                                                          │
-                              ┌─────────────────────────────┴────────────┐
-                              ▼                                          ▼
-                    ┌───────────────────┐                    ┌───────────────────┐
-                    │   MEMORY SYSTEM   │                    │  DOCTRINE SKILLS  │
-                    │ • Experience store│                    │ • Prose style     │
-                    │   (per-NPC)       │                    │ • Voice directives│
-                    │ • Location cards  │                    │ • Prohibitions    │
-                    │   (per-place)     │                    │ • Campaign tools  │
-                    │ • Offscreen ledger│                    │ • NPC dossiers    │
-                    │ • NPC profiles    │                    │ • Pre-game prep   │
-                    │   (beliefs,       │                    │ • Foundry bridge  │
-                    │    relationships) │                    │                   │
-                    └───────────────────┘                    └───────────────────┘
-```
+1. You say what your character does.
+2. Hermes sends it to the model along with the scene, what the present characters
+   remember, and what is known about this place.
+3. The model decides on an action and calls a tool on the table or the clock.
+4. The tool answers: the item was there, or was not, or something else happened.
+5. The model narrates the result.
+6. You answer. It repeats.
 
----
+## Between scenes
 
-## Data Flow
-
-### Player Turn
-1. You type: *"I search the desk for clues."*
-2. Hermes sends to model with context (scene, NPC memories, location card)
-3. Model decides: search action → calls `mcp_foundry_search` or `worldengine` tool
-4. Tool executes → returns result (found item, nothing, complication)
-5. Model narrates result in prose
-6. You respond → loop continues
-
-### Between Scenes (GM Turn)
 ```bash
-# You run this between sessions
 python3 -m worldengine tick my-campaign --by 4h --label "Day 1, evening" --append-ledger
 ```
-1. Worldengine advances clock
-2. Fires any scheduled events due now
-3. Evaluates flag triggers (NPC reactions)
-4. Records experiences for NPCs who witnessed events
-5. Updates location cards
-6. Appends narrative to offscreen ledger
-7. You read the ledger to see what happened offscreen
 
----
+The clock moves forward, anything due now happens, the people who were not in the
+scene act on what they know, and the ledger records what changed. You read the
+ledger to see what happened while you were away.
 
-## Key Design Decisions
+## Four decisions worth knowing
 
-### Advance-on-Read
-The worldengine only advances when you ask. No background threads. The clock is fictional time, not wall-clock time.
+**Time only moves when you ask.** There are no background threads. The clock is
+the story's clock, not your computer's.
 
-### GM Authors Events
-The model *writes* events (via tool calls). The engine only *fires* them on schedule or trigger. No autonomous simulation.
+**The model writes events; the engine only fires them.** Nothing simulates on its
+own. A scheduled event goes off when its time comes; a reaction goes off when its
+trigger is met. Both were written down in advance.
 
-### Location Cards = Self-Correcting Memory
-Every event the GM authors records an experience at the actor's `where`. When the party returns to a location, the GM reads the card. No "remember to remember" — the world holds the memory.
+**Places remember.** Every event is recorded at the place it happened. When you
+return somewhere, the game master reads what that place holds. Nobody has to
+remember to remember.
 
-### Offscreen Ledger = GM's Private Log
-The ledger is narrative, written by the GM bot at every tick. It tracks NPCs out of sight of characters and players. You read it to know what the world did while you weren't looking.
+**State is not hidden.** Every roll is printed, every action is logged with a
+reason, and the health check is the same one you can run before any session.
 
-### No Hidden State
-- Every dice roll printed (server-authoritative via MCP)
-- Every tool call logged
-- Every experience recorded with timestamp, type, consequence
-- Every location card entry traceable to an event
+## Profiles and campaigns
 
----
+- A **profile** is one isolated AI: its own settings, rules and memory. This repo
+  uses `ttrpg` for Foundry and `bugbear-rodeo` for CozyVTT.
+- A **campaign** is a folder under `campaigns/` holding one adventure's state.
+- A **game system** is the rule set: Delta Green, Call of Cthulhu, D&D. It comes
+  as a Foundry module or a CozyVTT JSON file.
 
-## Profiles & Campaigns
+Both profiles share the same rules, synced from this repo, and the same campaign
+format.
 
-| Concept | What It Is |
-|---------|------------|
-| **Hermes Profile** | Isolated AI instance — own config, skills, memory, Conduit notifications |
-| **Campaign** | Directory under `campaigns/` with engine.json, experiences, ledger, etc. |
-| **Game System** | Ruleset (Delta Green, CoC, D&D) — Foundry module or CozyVTT JSON package |
-
-**Two profiles in this repo:**
-- `ttrpg` — Foundry VTT path (your main profile)
-- `bugbear-rodeo` — CozyVTT path (free VTT)
-
-Both share the same repo skills (synced via `sync-skills.sh`) and same campaign data format.
-
----
-
-## Verification Points
-
-Every component has a doctor check:
+## Checking it
 
 ```bash
-# Foundry path
 ./scripts/doctor.sh --campaign my-campaign --profile ttrpg
-
-# CozyVTT path
 ./scripts/doctor-cozyvtt.sh my-campaign bugbear-rodeo
 ```
 
-Checks include: Hermes installed, profile exists, model configured, MCP bridge reachable, Foundry/CozyVTT responding, campaign scaffold present, worldengine runs, skills synced.
+These check that Hermes is installed, the profile exists, the model is set, the
+bridge answers, the table responds, the campaign folder is present, the clock
+runs, and the rules are synced.
 
----
+## Adding things
 
-## Extending
+**A game system for CozyVTT:** add a JSON file under
+`templates/cozyvtt/game-systems/`, import it in the CozyVTT admin, and make a
+campaign with it. The game master needs no changes.
 
-### New Game System (CozyVTT)
-1. Create `templates/cozyvtt/game-systems/<name>.json` (see Delta Green as template)
-2. Import in CozyVTT Admin → Game Systems
-3. Create campaign with that system
-4. Done — GM doctrine is system-agnostic
+**A game system for Foundry:** install the system's Foundry module and check the
+bridge can read its actors, items and journals.
 
-### New Game System (Foundry)
-1. Install Foundry module for the system
-2. Ensure MCP bridge can read its actors/items/journals
-3. GM skills handle the rest (doctrine is system-agnostic)
-
-### New VTT
-Implement an MCP bridge that exposes: actors, items, journals, scenes, dice, chat. The GM engine uses the same tool interface.
+**A new table:** write a bridge that exposes actors, items, journals, scenes,
+dice and chat. The game master uses the same tool names for any table.

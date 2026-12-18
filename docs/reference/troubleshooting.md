@@ -41,10 +41,10 @@ cd ~/ttrpg_gm/bridge
 | Symptom | Fix |
 |---------|-----|
 | `docker compose up -d` hangs | Check Docker Desktop running, `docker compose logs -f` |
-| CozyVTT not at `http://localhost` | Check `CORS_ORIGIN=http://localhost` in `.env`, restart containers |
+| CozyVTT not at `http://localhost:8080` | Check `CORS_ORIGIN=http://localhost:8080` in `.env`, restart containers |
 | "Game system not found" | Admin → Game Systems → Import `delta-green.json` |
 | "Campaign UUID invalid" | Copy full UUID from URL: `/campaign/<UUID>/table` |
-| MCP bridge fails | Check `COZYVTT_URL=http://localhost:8899` (port 8899, not 80) |
+| MCP bridge fails | Check `COZYVTT_URL=http://localhost:8080` (CozyVTT's web port, not 80) |
 | Bridge venv missing | `cd ~/ttrpg_gm/bridge/cozyvtt && python3 -m venv .venv && .venv/bin/pip install -e .` |
 
 ### CozyVTT Logs

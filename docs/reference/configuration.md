@@ -66,7 +66,7 @@ mcp_servers:
     command: python3
     args: ["/Users/chriscoon/ttrpg_gm/bridge/cozyvtt/launch_cozyvtt_mcp.py"]
     env:
-      COZYVTT_URL: "http://localhost:8899"
+      COZYVTT_URL: "http://localhost:8080"
       COZYVTT_EMAIL: "admin@email.com"
       COZYVTT_PASSWORD: "password"
       COZYVTT_CAMPAIGN_ID: "uuid"
@@ -115,17 +115,14 @@ _config_version: 59
 `~/.hermes/profiles/PROFILE/.env`
 
 ```bash
-# Model APIs
+# Model (OpenRouter)
 OPENROUTER_API_KEY=sk-...
-GEMINI_API_KEY=AIza...
-NVIDIA_API_KEY=...
-GROQ_API_KEY=...
 
 # Foundry
 MCP_FOUNDRY_PASSWORD=...
 
 # CozyVTT
-COZYVTT_URL=http://localhost:8899
+COZYVTT_URL=http://localhost:8080
 COZYVTT_EMAIL=admin@email.com
 COZYVTT_PASSWORD=...
 COZYVTT_CAMPAIGN_ID=...

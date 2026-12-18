@@ -45,32 +45,29 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Quick Start:
-      - Foundry VTT Path: quickstart-foundry.md
-      - CozyVTT Path (Free): quickstart-cozyvtt.md
-      - Interactive Wizard: setup-wizard.md
-  - Architecture:
+  - Setup: quickstart.md
+  - Setup wizard: setup-wizard.md
+  - How it works:
       - Overview: architecture/overview.md
-      - Worldengine: architecture/worldengine.md
-      - Memory System: architecture/memory.md
-      - MCP Bridges: architecture/bridges.md
-  - Game Systems:
+      - The offscreen clock: architecture/worldengine.md
+      - Memory: architecture/memory.md
+      - Bridges: architecture/bridges.md
+  - Running a game:
+      - Campaigns: ops/campaigns.md
+      - Health checks: ops/doctor.md
+      - Syncing skills: ops/sync-skills.md
+      - Profiles: ops/profiles.md
+  - Game systems:
       - Delta Green (Foundry): systems/delta-green-foundry.md
       - Delta Green (CozyVTT): systems/delta-green-cozyvtt.md
-  - Operations:
-      - Campaign Management: ops/campaigns.md
-      - Doctor & Health Checks: ops/doctor.md
-      - Syncing Skills: ops/sync-skills.md
-      - Profiles & Switching: ops/profiles.md
-  - Development:
-      - Repository Layout: dev/layout.md
-      - Adding Game Systems: dev/game-systems.md
-      - Adventure Pipeline: adventure-pipeline.md
-      - Pipeline (PDF → Foundry), retired: dev/pipeline.md
+  - Adding content:
+      - Game systems: dev/game-systems.md
+      - Adventure pipeline: adventure-pipeline.md
+      - Repository layout: dev/layout.md
       - Testing: dev/testing.md
   - Reference:
       - Worldengine CLI: reference/worldengine-cli.md
-      - Hermes Commands: reference/hermes-commands.md
+      - Hermes commands: reference/hermes-commands.md
       - Configuration: reference/configuration.md
       - Troubleshooting: reference/troubleshooting.md
   - Philosophy: philosophy.md

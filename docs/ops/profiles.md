@@ -104,7 +104,7 @@ hermes -p PROFILE config get model.default
 
 # Set a value
 hermes -p PROFILE config set model.default deepseek/deepseek-v4.1-flash
-hermes -p PROFILE config set mcp_servers.cozyvtt.env.COZYVTT_URL "http://localhost:8899"
+hermes -p PROFILE config set mcp_servers.cozyvtt.env.COZYVTT_URL "http://localhost:8080"
 
 # Set secret (stored in .env)
 hermes -p PROFILE config set env.OPENROUTER_API_KEY "sk-..."
@@ -121,9 +121,11 @@ hermes -p PROFILE config get
 
 ```bash
 # ~/.hermes/profiles/ttrpg/.env
+# Model
 OPENROUTER_API_KEY=sk-...
+# Virtual tabletop
 MCP_FOUNDRY_PASSWORD=supersecret
-GEMINI_API_KEY=AIza...
+COZYVTT_PASSWORD=...
 ```
 
 The `config.yaml` references them:

@@ -74,7 +74,7 @@ hermes -p PROFILE config get
 | `mcp_servers.foundry.env.FOUNDRY_PASSWORD` | `${env:MCP_FOUNDRY_PASSWORD}` |
 | `mcp_servers.cozyvtt.command` | `python3` |
 | `mcp_servers.cozyvtt.args` | `["/path/to/launch_cozyvtt_mcp.py"]` |
-| `mcp_servers.cozyvtt.env.COZYVTT_URL` | `http://localhost:8899` |
+| `mcp_servers.cozyvtt.env.COZYVTT_URL` | `http://localhost:8080` |
 | `mcp_servers.cozyvtt.env.COZYVTT_EMAIL` | `admin@email.com` |
 | `mcp_servers.cozyvtt.env.COZYVTT_PASSWORD` | `password` |
 | `mcp_servers.cozyvtt.env.COZYVTT_CAMPAIGN_ID` | `uuid` |
@@ -185,17 +185,14 @@ hermes update
 ```bash
 # ~/.hermes/profiles/PROFILE/.env
 
-# Model APIs
+# Model (OpenRouter)
 OPENROUTER_API_KEY=sk-...
-GEMINI_API_KEY=AIza...
-NVIDIA_API_KEY=...
-GROQ_API_KEY=...
 
 # Foundry
 MCP_FOUNDRY_PASSWORD=...
 
 # CozyVTT
-COZYVTT_URL=http://localhost:8899
+COZYVTT_URL=http://localhost:8080
 COZYVTT_EMAIL=admin@email.com
 COZYVTT_PASSWORD=...
 COZYVTT_CAMPAIGN_ID=...
