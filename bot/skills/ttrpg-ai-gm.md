@@ -314,3 +314,75 @@ de-absolutized); style-dial idea pinned (docs/backlog.md).
   defaulted off for everything and waited for the table to enable it per scene,
   which is a layer that never runs. It is the first rule of the set in
   `references/table-mechanics.md`.
+
+Backfill 2026-12-18: the ledger carried no line after 2026-12-15, so owner
+items filed between 2026-10-25 and 2026-12-18 went into the doctrine without
+one: prohibitions 16 through 21, the Warmth correction, and the Big Five voice
+cards. Each is logged below with its filing date, appended rather than
+inserted in place. Item 11 (2026-09-29) is not among them: it falls under the
+pre-core convention above, which dates those directives in place in the files
+instead of here.
+
+- 2026-10-25 — Item 16, self-referential confidence admissions (owner-added,
+  verbatim intent): "never say, in any way whatsoever, a variation of 'I said X
+  with too much confidence' or any LLM-flavored confession about one's own
+  prior phrasing or certainty. Do not narrate or hedge your own confidence
+  level at all." Filed: `ttrpg-prohibitions.md` (item 16).
+
+- 2026-11-09 — Item 17, "should not exist" and its cousins (owner-added,
+  verbatim): "Describing a thing as something that 'should not exist' bugs me.
+  It's one of those AI clichés I've picked up on. Just use a more creative way
+  to describe something strange in the future." The replacement is to describe
+  what the thing is doing, what it has displaced, or what it resembles that it
+  has no business resembling. Filed: `ttrpg-prohibitions.md` (item 17).
+
+- 2026-12-16 — Item 18, the appended aside (owner-added, verbatim examples):
+  the owner pulled six sentences of one shape out of a single chapter, each a
+  finished sentence with a subordinate clause bolted on whose job is to comment
+  on the sentence rather than add an event, with a small irony or a withheld
+  fact as the payload ("A well in Nebraska that was closed for a week and then
+  was not"; "which is an hour they gained and did not use"). Filed:
+  `ttrpg-prohibitions.md` (item 18, all six specimens) and
+  `ttrpg-voice-directive.md` (The appended aside).
+
+- 2026-12-16 — Warmth (owner correction): the two leads of this campaign are
+  artists who like each other and are, on the whole, all right, and their
+  marriage is not the problem in the story. The failure the rule stops is
+  writing every exchange as managed, withheld and tense, so affection can only
+  appear as restraint; let them be pleased with each other on the page. Filed:
+  `ttrpg-voice-directive.md` (Warmth).
+
+- 2026-12-17 — Item 19, the typological simile (owner-added, verbatim
+  specimen): a simile whose second half names a category instead of showing an
+  event, so the reader is handed a label where an observation was owed. The
+  owner's specimen: "He looked at the two of them the way men in that building
+  looked at anybody new." Filed: `ttrpg-prohibitions.md` (item 19) and
+  `ttrpg-dialogue-craft.md` (A trait shows through a choice, a line, or an
+  action).
+
+- 2026-12-17 — Item 20, telling someone who they are (owner-added, verbatim
+  specimen): "We're consultants on the Jacob matter. You're Janet." The
+  addressee already knows her own name, so the line conveys nothing and its
+  effect is to signal authority at the reader. It is also the safest available
+  line, and the matter-of-fact genre default behind it is what makes a cast
+  read as one person wearing different jobs. Filed: `ttrpg-prohibitions.md`
+  (item 20).
+
+- 2026-12-17 — Voice cards on the Big Five (owner directive, same sitting):
+  "let's use 'the big 5' personality axis." Score every named NPC from one to
+  five on each of the five traits, "based on who the character is in the
+  adventure," and use the card when the NPC is written into Foundry. It exists
+  so the cast stops defaulting to the genre's safe middle and the same two
+  traits stop being reached for every time. Filed:
+  `references/big-five-voice-cards.md`, with the card itself in
+  `ttrpg-dialogue-craft.md` (Per-character voice cards); the adventure ingest
+  generates one per named NPC.
+
+- 2026-12-18 — Item 21, avoid formulaic prose (owner-added, verbatim): the
+  general standard that items 18 through 20 are instances of. "Avoid defaulting
+  to familiar literary constructions, stock comparisons, generic character
+  archetypes, and predictable narrative rhythms. Do not mistake
+  evocative-sounding language for meaningful observation." Write from the
+  particulars of the scene, character and situation, let actions and details
+  carry their own meaning, and remove language that merely sounds literary.
+  Filed: `ttrpg-prohibitions.md` (item 21, the full five paragraphs verbatim).
