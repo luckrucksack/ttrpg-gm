@@ -400,8 +400,10 @@ instead of here.
   again by the owner the same day. The text in force adds "Avoid using
   sequences of glances, pauses, gestures, and isolated sentences as
   automatic dramatic punctuation; give them a purpose within the scene."
-  and drops the two closing lines ("Show, don’t tell." and "Don’t
-  emulate good writing; put in the hard work to write well."). Full text
+  and the two closing lines ("Show, don’t tell." and "Don’t emulate
+  good writing; put in the hard work to write well.") were dropped from
+  the text as sent, then restored at the owner’s request the same day.
+  Full text
   in force, verbatim: "Write with originality and specificity. Avoid
   stock literary expressions, generic character archetypes, predictable
   comparisons, and familiar narrative templates. Don’t manufacture
@@ -414,6 +416,8 @@ instead of here.
   purpose within the scene. Write what actually happens, choosing
   details that belong to this particular scene and these particular
   characters. Let the reader interpret the evidence. Prioritize
-  substance over the appearance of literary sophistication." Filed:
+  substance over the appearance of literary sophistication." The two closing lines stand: "Show,
+  don’t tell." and "Don’t emulate good writing; put in the hard work
+  to write well." Filed:
   `ttrpg-prohibitions.md` item 21 and the fleet copy
   (`ai-writing-tells/SKILL.md`); pushed to origin/main.
