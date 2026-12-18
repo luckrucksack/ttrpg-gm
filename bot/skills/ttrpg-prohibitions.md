@@ -203,3 +203,18 @@ It is also the safest available line, which is the second problem. A character w
 ### The rule underneath 19 and 20
 
 A trait shows through a choice, a line of speech, or an action. It never shows through the narrator's summary of it. Item 19 files a person into a category; item 20 has a speaker announce an authority he could simply use. Both put a label in the reader's hands where the scene owed them a fact.
+
+### 21. Avoid Formulaic Prose (owner-added 2026-12-18, verbatim)
+
+> Avoid defaulting to familiar literary constructions, stock comparisons, generic character archetypes, and predictable narrative rhythms. Do not mistake evocative-sounding language for meaningful observation.
+>
+> Write from the particulars of the scene, character, and situation. Favor original observations and contextually meaningful details over generalized descriptions and familiar literary shortcuts.
+>
+> Avoid redundant interpretation, explanatory trailing clauses, artificial profundity, and sentences that create an impression of depth through cadence or abstraction without contributing substantive information.
+>
+> Allow actions, dialogue, and details to carry their own meaning. Make deliberate creative choices rather than reaching for the statistically familiar expression. Vary sentence structures and narrative rhythms organically.
+>
+> Treat every sentence as an opportunity to communicate something specific. Remove language that merely sounds literary.
+
+Items 18 through 20 are instances of this standard. This is the general rule they were collected under, and it governs the draft before any single sentence in it can be defended.
+
