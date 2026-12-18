@@ -28,6 +28,11 @@ bridge/vendor/foundryvtt-mcp/
 # Pipeline output — extracted adventure data
 pipeline/output/
 
+# Module packs — printed licensed module text assembled by scripts/module-pack.py.
+# Always derived from paid content, so never tracked. A pack lives in a campaign's
+# prep/ (already ignored under campaigns/*); this blocks an ad-hoc --out at the root.
+prep/
+
 # adventurekit build artifacts — a build is regenerable from its source file
 build/
 
