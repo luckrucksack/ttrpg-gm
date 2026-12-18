@@ -213,3 +213,7 @@ A trait shows through a choice, a line of speech, or an action. It never shows t
 > Don’t emulate good writing; put in the hard work to write well.
 
 Items 18 through 20 are instances of this standard. This is the general rule they were collected under, and it governs the draft before any single sentence in it can be defended.
+
+### 22. Settling at the End (owner-directed 2026-12-18)
+
+Avoid ending beats and scenes on a settled image as automatic closure: the look in the rearview mirror, the door shutting, the radio staying off, the drive home, the long exhale. Cut the settling beat, or end in motion, on the detail that still points somewhere, with the next move visible. Not every beat needs an ending at all.

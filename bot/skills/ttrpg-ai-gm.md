@@ -421,3 +421,13 @@ instead of here.
   to write well." Filed:
   `ttrpg-prohibitions.md` item 21 and the fleet copy
   (`ai-writing-tells/SKILL.md`); pushed to origin/main.
+
+- 2026-12-18 — Item 22 added at the owner’s direction: "Settling
+  at the End." His words: "Add something about not “settling at the
+  end”. That is important." Wording drafted in the house register from
+  that directive: avoid ending beats and scenes on a settled image as
+  automatic closure (the rearview mirror, the door shutting, the radio
+  staying off, the drive home, the long exhale); cut the settling beat,
+  or end in motion, on the detail that still points somewhere, with the
+  next move visible. Filed: `ttrpg-prohibitions.md` item 22 and the
+  fleet copy (`ai-writing-tells/SKILL.md`); pushed to origin/main.
