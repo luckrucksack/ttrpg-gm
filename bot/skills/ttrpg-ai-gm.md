@@ -378,11 +378,21 @@ instead of here.
   `ttrpg-dialogue-craft.md` (Per-character voice cards); the adventure ingest
   generates one per named NPC.
 
-- 2026-12-18 — Item 21, avoid formulaic prose (owner-added, verbatim): the
-  general standard that items 18 through 20 are instances of. "Avoid defaulting
-  to familiar literary constructions, stock comparisons, generic character
-  archetypes, and predictable narrative rhythms. Do not mistake
-  evocative-sounding language for meaningful observation." Write from the
-  particulars of the scene, character and situation, let actions and details
-  carry their own meaning, and remove language that merely sounds literary.
-  Filed: `ttrpg-prohibitions.md` (item 21, the full five paragraphs verbatim).
+- 2026-12-18 — Item 21, avoid formulaic prose (owner-added, verbatim;
+  the owner replaced the wording the same day, and the revised text is
+  the one in force): the general standard that items 18 through 20 are
+  instances of. "Write with originality and specificity. Avoid stock literary
+  expressions, generic character archetypes, predictable comparisons,
+  and familiar narrative templates. Don’t manufacture profundity or
+  dramatic significance through elaborate phrasing, trailing clauses, or
+  redundant interpretations. Don’t explain what an action or dialogue
+  already communicates. Resist making every observation evocative or
+  meaningful. Vary sentence structure and rhythm naturally. Write what
+  actually happens, choosing details that belong to this particular
+  scene and these particular characters. Let the reader interpret the
+  evidence. Prioritize substance over the appearance of literary
+  sophistication." The next two lines stand alone: "Show, don’t tell."
+  and "Don’t emulate good writing; put in the hard work to write well."
+  Filed: `ttrpg-prohibitions.md` (item 21, the full revised text
+  verbatim).
+
