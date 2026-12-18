@@ -694,33 +694,71 @@ class FoundryBackend:
         )
 
         packer = Path(__file__).with_name("pack-leveldb.mjs")
-        proc = subprocess.run(
-            ["node", str(packer), str(pack_dir), str(documents_path), "--force"],
-            capture_output=True,
-            text=True,
-            timeout=300,
-        )
         warnings = list(built.warnings)
-        if proc.returncode != 0:
-            raise RuntimeError(
-                "could not write the compendium pack: "
-                + (proc.stderr.strip() or proc.stdout.strip() or f"node exited {proc.returncode}")
-            )
-        verified = proc.stdout.strip()
-
         gaps = list(adventure.gaps) + built.gaps
+        verified = "not written"
+        complete = True
+        reason = ""
+        proc = None
+        try:
+            proc = subprocess.run(
+                ["node", str(packer), str(pack_dir), str(documents_path), "--force"],
+                capture_output=True,
+                text=True,
+                timeout=300,
+            )
+        except OSError as err:
+            reason = f"node could not be run ({err.strerror or err})"
+
+        if proc is not None and proc.returncode == 0:
+            verified = proc.stdout.strip()
+        else:
+            if proc is not None:
+                reason = (
+                    proc.stderr.strip() or proc.stdout.strip() or f"node exited {proc.returncode}"
+                )
+            # A missing Foundry library is not a broken adventure, and it is not
+            # nothing either. The documents are rendered and kept in
+            # pack-documents.json; the pack is not written, so `module.json` must
+            # not declare one (a declared pack with no directory behind it shows
+            # up in Foundry's own pack list as a broken pack), and the failure is
+            # named in the gap manifest and the warnings a person reads.
+            complete = False
+            documents = sum(len(v) for v in built.document.values() if isinstance(v, list))
+            manifest.pop("packs", None)
+            (out_dir / "module.json").write_text(
+                json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+            gaps.append(
+                ir.Gap(
+                    what=f"the compendium pack ({documents} documents, unbuilt)",
+                    where=f"packs/{module_id}",
+                    reason=(
+                        f"{reason}. The documents are in pack-documents.json; re-render once "
+                        "Foundry's classic-level is reachable, or point FOUNDRY_CLASSIC_LEVEL at it"
+                    ),
+                    severity="manual",
+                )
+            )
+            warnings.append(f"compendium pack not written: {reason}")
+
         self._write_manifest_md(out_dir, adventure, enrichment, built, manifest, gaps, warnings, verified)
 
-        files = ["module.json", "MANIFEST.md", "pack-documents.json", f"packs/{module_id}"]
+        files = ["module.json", "MANIFEST.md", "pack-documents.json"]
+        if complete:
+            files.append(f"packs/{module_id}")
         return RenderResult(
             backend=self.name,
             path=out_dir,
             files=files,
             gaps=gaps,
             warnings=warnings,
+            complete=complete,
             next_step=(
                 f"copy {out_dir} into Foundry's Data/modules/{module_id}, restart the world, "
                 "then Modules > Install/Import Adventure > this module's pack"
+                if complete else
+                f"this module has no pack: {reason}. Fix that and re-render before installing it"
             ),
         )
 

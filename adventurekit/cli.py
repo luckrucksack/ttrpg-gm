@@ -82,6 +82,19 @@ def cmd_convert(args) -> int:
         print(f"gap manifest: {gaps}")
     for res in result["results"]:
         print(f"next: {res.next_step}")
+    if not result["ok"]:
+        # The conversion produced something, and it is not the whole thing. Say so
+        # and fail: a caller that treats this as success is how a hole becomes a
+        # module nobody knows is short.
+        print("")
+        print(
+            f"INCOMPLETE: {', '.join(result['incomplete'])} did less than the whole job",
+            file=sys.stderr,
+        )
+        for notice in result["notices"]:
+            print(f"  {notice}", file=sys.stderr)
+        print(f"  see {gaps}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -94,7 +107,9 @@ def cmd_status(args) -> int:
     print(f"build {state['dir']}")
     for row in state["stages"]:
         print(f"  {row['stage']:8} {row['status']:8} {row['artifact'] or ''}")
-    return 0
+    for notice in state["notices"]:
+        print(f"  notice: {notice}")
+    return 0 if state["ok"] else 1
 
 
 def cmd_backends(_args) -> int:

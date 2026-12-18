@@ -50,6 +50,9 @@ class Runner:
         self.progress = progress or (lambda _msg: None)
         self.slug = slug or self.dir.name
         self.state: dict[str, Any] = {"slug": self.slug, "stages": {}}
+        #: Things that went wrong without stopping the run. They go into run.json
+        #: and out to whoever asked, because a notice nobody reads is a swallow.
+        self.notices: list[str] = []
         self._load()
 
     # --- state -----------------------------------------------------------
@@ -62,7 +65,18 @@ class Runner:
         if self.state_path.exists():
             try:
                 self.state = json.loads(self.state_path.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as err:
+                # A run record that cannot be read is not the same as no run record:
+                # the difference is whether anyone is told. Keep the evidence, say
+                # so, and carry on, because every artifact on disk is still reused
+                # by its own source hash and nothing is lost by continuing.
+                corrupt = self.state_path.with_name(
+                    f"{self.state_path.name}.corrupt-{time.strftime('%Y%m%dT%H%M%S')}"
+                )
+                self.state_path.rename(corrupt)
+                self.notices.append(
+                    f"{self.state_path.name} was unreadable ({err}); kept as {corrupt.name}"
+                )
                 self.state = {"slug": self.slug, "stages": {}}
         self.state.setdefault("slug", self.slug)
         self.state.setdefault("stages", {})
@@ -124,12 +138,19 @@ class Runner:
         ir_path = out / "ir.json"
         if ir_path.exists() and not force:
             stored = json.loads((out / "chunks.json").read_text(encoding="utf-8"))
-            if stored.get("source_sha256") == doc.sha256:
+            holes = (self.state["stages"].get("extract") or {}).get("detail", {}).get("failed") or []
+            if stored.get("source_sha256") == doc.sha256 and not holes:
                 adventure = ir.load(ir_path)
                 self.progress(f"extract: reusing {ir_path.name} ({len(stored['labels'])} chunks)")
                 self.record("extract", "reused", ir_path, chunks=stored["count"],
                             counts=adventure.counts())
                 return adventure
+            if holes:
+                # An extraction with holes in it is not a finished extraction, and
+                # reusing it would make the holes permanent.
+                self.progress(
+                    f"extract: {len(holes)} chunk(s) produced nothing last time; extracting again"
+                )
         self.progress(f"extract: {doc.char_count} characters in chunks")
         report = extract_stage.run(
             doc.pages,
@@ -147,13 +168,19 @@ class Runner:
         ir.save(adventure, ir_path)
         self.record(
             "extract",
-            "done",
+            "partial" if report.failed else "done",
             ir_path,
             chunks=report.chunks,
             reused=report.reused,
+            failed=report.failed,
             problems=report.problems,
             counts=adventure.counts(),
         )
+        if report.failed:
+            self.notices.append(
+                f"extract: {len(report.failed)} of {report.chunks} chunk(s) produced nothing: "
+                + ", ".join(report.failed)
+            )
         return adventure
 
     # --- stage 2 ---------------------------------------------------------
@@ -169,26 +196,39 @@ class Runner:
         out = self.dir / "enrich"
         artifact = out / "enrich.json"
         if artifact.exists() and not force:
-            self.progress("enrich: reusing enrich.json")
             enrichment = enrich_stage.Enrichment.from_dict(
                 json.loads(artifact.read_text(encoding="utf-8"))
             )
-            if cards_path is not None and enrichment.cards:
-                enrich_stage.merge_card_file(cards_path, enrichment.cards, adventure.title)
-            self.record("enrich", "reused", artifact, cards=len(enrichment.cards),
-                        problems=enrichment.problems)
-            return enrichment
+            if enrichment.failed_cards:
+                # The same rule as the extraction: a stage that knows it is short
+                # is not reusable as though it were whole.
+                self.progress(
+                    f"enrich: {len(enrichment.failed_cards)} card(s) failed last time; scoring again"
+                )
+            else:
+                self.progress("enrich: reusing enrich.json")
+                if cards_path is not None and enrichment.cards:
+                    enrich_stage.merge_card_file(cards_path, enrichment.cards, adventure.title)
+                self.record("enrich", "reused", artifact, cards=len(enrichment.cards),
+                            problems=enrichment.problems)
+                return enrichment
         self.progress(f"enrich: {len(adventure.npcs)} named NPC(s)")
         enrichment = enrich_stage.run(
             adventure, out, completer or llm.openrouter,
             cards_path=cards_path, progress=self.progress,
         )
         self.record(
-            "enrich", "done", artifact,
+            "enrich", "partial" if enrichment.failed_cards else "done", artifact,
             cards=len(enrichment.cards), problems=enrichment.problems,
+            failed_cards=enrichment.failed_cards,
             cards_written=(json.loads((out / "cards-merge.json").read_text(encoding="utf-8"))["written"]
                            if (out / "cards-merge.json").exists() else []),
         )
+        if enrichment.failed_cards:
+            self.notices.append(
+                f"enrich: {len(enrichment.failed_cards)} card(s) refused or never returned: "
+                + ", ".join(enrichment.failed_cards)
+            )
         return enrichment
 
     # --- stage 3 ---------------------------------------------------------
@@ -206,9 +246,14 @@ class Runner:
         self.progress(f"render: {backend}")
         result = renderer.render(adventure, enrichment, out, options=options)
         self.record(
-            "render", "done", out, backend=backend,
+            "render", "partial" if not result.complete else "done", out, backend=backend,
             files=result.files, gaps=len(result.gaps), warnings=result.warnings,
+            complete=result.complete,
         )
+        if not result.complete:
+            self.notices.append(
+                f"render/{backend}: incomplete — " + "; ".join(result.warnings)
+            )
         self.write_gap_manifest(adventure, enrichment, [result])
         return result
 
@@ -303,13 +348,24 @@ class Runner:
             for backend in backends:
                 results.append(self.render(adventure, enrichment, backend, options=options))
 
+        incomplete = sorted(
+            stage for stage in STAGES if self.stage_state(stage) == "partial"
+        )
         self.state["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        self.state["notices"] = self.notices
         self._save()
         return {
             "adventure": adventure,
             "enrichment": enrichment,
             "results": results,
             "build": self.dir,
+            #: False when a stage did less than the whole job. Every caller that
+            #: can fail has to look at this: an adventure with a hole in it is not
+            #: a finished conversion, and saying so is the entire point of the
+            #: field.
+            "ok": not incomplete,
+            "incomplete": incomplete,
+            "notices": self.notices,
         }
 
     def status(self) -> dict[str, Any]:
@@ -323,4 +379,6 @@ class Runner:
                 "artifact": (record or {}).get("artifact"),
             })
         return {"slug": self.state.get("slug"), "dir": str(self.dir), "stages": rows,
-                "finished": self.state.get("finished")}
+                "finished": self.state.get("finished"),
+                "notices": self.state.get("notices") or [],
+                "ok": not any(row["status"] == "partial" for row in rows)}

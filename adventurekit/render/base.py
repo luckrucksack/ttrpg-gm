@@ -30,6 +30,11 @@ class RenderResult:
     warnings: list[str] = field(default_factory=list)
     #: What a person does next with this artifact, in one line.
     next_step: str = ""
+    #: False when the backend could not produce something it was supposed to and
+    #: recorded why in `gaps` and `warnings`. A caller must not have to infer this
+    #: from a missing file: an artifact that is quietly short of a piece is the
+    #: failure this field exists to make sayable.
+    complete: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -39,6 +44,7 @@ class RenderResult:
             "gaps": [g.to_dict() for g in self.gaps],
             "warnings": self.warnings,
             "next_step": self.next_step,
+            "complete": self.complete,
         }
 
 

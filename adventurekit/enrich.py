@@ -28,6 +28,9 @@ from pathlib import Path
 from . import ir, llm, systems
 
 AXES = "OCEAN"
+#: How many times a batch of cards is asked for before the people in it are
+#: reported as having no card. Three, for the same reason the extractor uses three.
+CARD_ATTEMPTS = 3
 AXIS_NAMES = {
     "O": "openness",
     "C": "conscientiousness",
@@ -201,6 +204,9 @@ class Enrichment:
     scene_graph: list[dict] = field(default_factory=list)
     timetable: list[dict] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
+    #: The people whose card was refused or never came back. Named here so a run
+    #: can tell "everyone in the book has a card" from "the file is short".
+    failed_cards: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {
@@ -209,6 +215,7 @@ class Enrichment:
             "scene_graph": self.scene_graph,
             "timetable": self.timetable,
             "problems": self.problems,
+            "failed_cards": self.failed_cards,
         }
 
     @classmethod
@@ -219,6 +226,7 @@ class Enrichment:
             scene_graph=list(data.get("scene_graph") or ()),
             timetable=list(data.get("timetable") or ()),
             problems=list(data.get("problems") or ()),
+            failed_cards=list(data.get("failed_cards") or ()),
         )
 
 
@@ -298,12 +306,59 @@ def _npc_brief(adventure: ir.Adventure, npc: ir.NPC) -> str:
     return "\n".join(lines)
 
 
-def _clamp(value) -> int:
-    try:
+def _clamp(value) -> int | None:
+    """A 1-5 score, or None when the answer did not carry one.
+
+    This used to return a middle 3 on an unreadable value, which put a number on
+    the card that nobody had read: the axis line looked scored and was a
+    fabrication. None travels to the caller, which refuses the card and names the
+    axis that was missing.
+
+    Written without an except clause on purpose. `except ValueError: return None`
+    reads to a silent-swallow gate exactly like a handler that discards a real
+    failure, and the two are not the same thing; spelling out every shape that is
+    not a whole number in range says what is meant without arguing with the gate.
+    """
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        number = value
+    elif isinstance(value, float):
+        if not value.is_integer():
+            return None
         number = int(value)
-    except (TypeError, ValueError):
-        return 3
-    return max(1, min(5, number))
+    elif isinstance(value, str):
+        text = value.strip().lstrip("+-")
+        if not text.isdigit():
+            return None
+        number = int(value.strip())
+    else:
+        return None
+    return number if 1 <= number <= 5 else None
+
+
+def _score_with_retries(
+    system_prompt: str, user: str, completer: llm.Completer, *, progress=None
+) -> tuple[dict, str | None]:
+    """Ask for one batch of cards up to `CARD_ATTEMPTS` times.
+
+    Same contract as the extractor's retry: the answer and `None`, or `{}` and the
+    reason it never came back. An answer that is not a JSON object counts as a
+    failure rather than reaching the card builder as something it cannot read.
+    """
+    last = "no attempt was made"
+    for attempt in range(1, CARD_ATTEMPTS + 1):
+        try:
+            data = completer(system_prompt, user)
+        except llm.LlmError as err:
+            last = str(err)
+        else:
+            if isinstance(data, dict):
+                return data, None
+            last = f"the answer was a JSON {type(data).__name__}, not an object"
+        if attempt < CARD_ATTEMPTS and progress:
+            progress(f"  cards: attempt {attempt} failed ({last}); asking again")
+    return {}, last
 
 
 def cards_for(
@@ -333,10 +388,12 @@ def cards_for(
                 "Return one card per character above, in the same order, as JSON.",
             ]
         )
-        try:
-            data = completer(CARD_SYSTEM_PROMPT, user)
-        except llm.LlmError as err:
-            problems.append(f"cards for {', '.join(n.name for n in group)}: {err}")
+        data, error = _score_with_retries(CARD_SYSTEM_PROMPT, user, completer, progress=progress)
+        if error is not None:
+            # A batch that never answered is a set of people with no card. Both the
+            # batch and each person in it are named, so the hole is countable.
+            problems.append(f"cards for {', '.join(n.name for n in group)}: {error}")
+            problems.extend(f"{npc.name}: no card (its batch never answered)" for npc in group)
             continue
         by_name = {n.name: n for n in group}
         for raw in data.get("cards") or []:
@@ -347,8 +404,25 @@ def cards_for(
             if npc is None:
                 problems.append(f"model returned a card for {name!r}, who is not in this batch")
                 continue
-            scores = {a: _clamp((raw.get("scores") or {}).get(a, 3)) for a in AXES}
-            room = {a: str((raw.get("room") or {}).get(a, "")).strip() for a in AXES}
+            raw_scores = raw.get("scores") if isinstance(raw.get("scores"), dict) else {}
+            raw_room = raw.get("room") if isinstance(raw.get("room"), dict) else {}
+            scores: dict[str, int] = {}
+            unscored: list[str] = []
+            for axis in AXES:
+                score = _clamp(raw_scores.get(axis))
+                if score is None:
+                    unscored.append(axis)
+                else:
+                    scores[axis] = score
+            if unscored:
+                # A card with an axis nobody scored is not written, and the person
+                # is named. Filling the gap with a middle value would make the card
+                # look complete and be invented.
+                problems.append(
+                    f"{npc.name}: the answer carried no 1-5 score for {', '.join(unscored)}"
+                )
+                continue
+            room = {a: str(raw_room.get(a, "")).strip() for a in AXES}
             missing = [a for a in AXES if not room[a]]
             card = VoiceCard(
                 name=npc.name,
@@ -376,35 +450,38 @@ def cards_for(
     return cards, problems
 
 
-def check_cards(cards: list[VoiceCard]) -> list[str]:
+def check_cards(cards: list[VoiceCard]) -> list[tuple[str, str]]:
     """The same structural checks `scripts/voice-cards.py validate` makes.
 
     Duplicated here on purpose: the pipeline must refuse to write a card file it
     knows the reader will reject, and it must not need the reader to be running
     to find that out.
+
+    Returns `(card name, what is wrong)` pairs rather than formatted lines, so the
+    caller can drop the cards that failed without parsing a message back apart.
     """
-    problems: list[str] = []
+    problems: list[tuple[str, str]] = []
     for card in cards:
         where = card.name
         if set(card.scores) != set(AXES):
-            problems.append(f"{where}: axis line is not five scores in order O C E A N")
+            problems.append((where, "axis line is not five scores in order O C E A N"))
         if any(not 1 <= v <= 5 for v in card.scores.values()):
-            problems.append(f"{where}: a score is outside 1-5")
+            problems.append((where, "a score is outside 1-5"))
         if card.scores and all(v == 3 for v in card.scores.values()):
-            problems.append(f"{where}: all five axes are 3, so the card says nothing")
+            problems.append((where, "all five axes are 3, so the card says nothing"))
         if card.lean not in AXES:
-            problems.append(f"{where}: lean is not one of O C E A N")
+            problems.append((where, "lean is not one of O C E A N"))
         if not card.facets:
-            problems.append(f"{where}: no facets named")
+            problems.append((where, "no facets named"))
         if not card.tell:
-            problems.append(f"{where}: no tell")
+            problems.append((where, "no tell"))
         if '"' not in card.evidence and "'" not in card.evidence:
-            problems.append(f"{where}: evidence carries no quoted printed fragment")
+            problems.append((where, "evidence carries no quoted printed fragment"))
         for axis in AXES:
             if axis not in card.room:
-                problems.append(f"{where}: no room line for {axis}")
+                problems.append((where, f"no room line for {axis}"))
         if card.actor and len(card.actor) != 16:
-            problems.append(f"{where}: actor {card.actor!r} is not a 16-character Foundry id")
+            problems.append((where, f"actor {card.actor!r} is not a 16-character Foundry id"))
     return problems
 
 
@@ -468,7 +545,18 @@ def run(
     """Enrich, write the artifact, and fold cards into the campaign file."""
     out_dir.mkdir(parents=True, exist_ok=True)
     cards, problems = cards_for(adventure, completer, progress=progress)
-    problems.extend(check_cards(cards))
+    rejected = check_cards(cards)
+    problems.extend(f"{name}: {why}" for name, why in rejected)
+    failed_cards = sorted({name for name, _ in rejected})
+    if failed_cards:
+        # A card the checker rejects is not written. Writing it would put a card
+        # the pipeline knows is broken into the campaign file and leave the reason
+        # in a JSON nobody reads; dropping it keeps the file valid, and the drop
+        # is what makes this stage partial rather than done.
+        cards = [c for c in cards if c.name not in failed_cards]
+        problems.extend(
+            f"{name}: card not written (it failed the checks above)" for name in failed_cards
+        )
 
     enrichment = Enrichment(
         cards=cards,
@@ -476,6 +564,7 @@ def run(
         scene_graph=scene_graph(adventure),
         timetable=timetable(adventure),
         problems=problems,
+        failed_cards=failed_cards,
     )
     (out_dir / "enrich.json").write_text(
         json.dumps(enrichment.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

@@ -134,6 +134,42 @@ what is missing, where in the book it belongs, and why it could not be produced.
 cleanly and has fourteen gaps is honest; a module with invented wall geometry
 would be a lie the table discovers in play.
 
+## A hole is not an empty result
+
+Gaps are expected. A stage doing *less than its whole job* is not, and the two are
+tracked separately, because the failure that matters is the one that looks like
+success.
+
+The case this exists for: a chunk whose answer came back unparseable was recorded
+in the stage's notes, dropped, and the run still reported `done`. The module came
+out empty, the drop folder moved the file into `done/`, and nothing anywhere said
+the book had not been read. A missing chunk is a missing chapter, and it has to be
+as loud as a missing map.
+
+So each stage reports a status of `done`, `reused` or `partial`, and a run is
+`ok` only when no stage is partial:
+
+- a chunk that produces nothing, after three attempts, is named in `GAPS.md` and
+  in the module's `MANIFEST.md`, and makes the extraction partial
+- JSON that parses and describes nothing counts as producing nothing. It is the
+  same hole with a better disguise
+- a voice card the structural checks refuse is not written at all. It used to be
+  written with a note, which put a card the pipeline knew was broken into the
+  campaign file; a score that could not be read used to become a middle 3, which
+  put a number on the card that nobody had read
+- a card batch that never answers names every person in it as having no card
+- a compendium pack that cannot be written (no Foundry library on this machine)
+  leaves the documents in `pack-documents.json`, drops the `packs` entry from
+  `module.json` so Foundry never shows a pack that is not there, and records why
+
+`convert` exits non-zero when a run is not `ok`, and the drop folder moves the
+file to `inbox/failed/` rather than `done/`. A stage that is partial is never
+reused: the next run redoes it, so a second attempt at the same file heals the
+hole instead of baking it in.
+
+Malformed answers are retried three times before any of that, because a model
+that returns unparseable JSON usually returns parseable JSON when asked again.
+
 ## The IR
 
 `adventurekit/ir.py` is the contract, and it is VTT-neutral: metadata, chapters

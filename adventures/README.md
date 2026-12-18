@@ -6,7 +6,12 @@ as something the table can import. Nobody has to remember a command.
 - `inbox/` — where a file goes. PDF, markdown, text or HTML.
 - `done/` — what has been converted, kept as the record.
 - `inbox/failed/` — a file that could not be converted, with the reason in
-  `inbox.log`. Never deleted, never skipped quietly.
+  `inbox.log`. Never deleted, never skipped quietly. Two kinds of file land here:
+  one that threw, and one that converted with a stage doing less than its whole
+  job (a chunk that produced nothing, a voice card that was refused, a pack that
+  could not be written). The second kind is deliberate, because a module with a
+  hole in it is not a finished conversion; the log line says which stage was
+  short, and dropping the file in again redoes that stage.
 - `inbox.log` — one line per file: what it became, and what was missing.
 
 ## What happens

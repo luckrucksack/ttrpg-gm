@@ -18,10 +18,19 @@ Two properties matter as much as the extraction itself:
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import ir, llm, systems
+
+#: How many times one chunk is asked for before it counts as a hole. A model that
+#: returns unparseable JSON usually returns parseable JSON on the second ask, and
+#: the third catches the rest. Past that, the chunk is reported, never dropped.
+CHUNK_ATTEMPTS = 3
+#: A chunk this long that yields no records at all is a failed extraction, not an
+#: empty section of the book. Short chunks (a title page, a full-page plate) are
+#: allowed to carry nothing.
+SUBSTANTIAL_CHARS = 200
 
 #: Target characters per chunk. Small enough that a chunk plus its prompt fits a
 #: long-context model with room to answer; large enough that a chapter is not
@@ -363,12 +372,50 @@ def extract_chunk(
     return to_adventure(data, chunk, systems.resolve(system).id)
 
 
+def _extract_with_retries(
+    chunk: Chunk,
+    system: str,
+    completer: llm.Completer,
+    *,
+    title_hint: str | None = None,
+    progress=None,
+) -> tuple[dict, str | None]:
+    """Ask for one chunk up to `CHUNK_ATTEMPTS` times.
+
+    Returns the parsed answer and `None`, or `{}` and the reason every attempt
+    failed. The caller decides what a hole means; this function never decides
+    that a failure is nothing worth mentioning, and it never returns an empty
+    answer as though the model had said the chunk was empty.
+    """
+    last = "no attempt was made"
+    for attempt in range(1, CHUNK_ATTEMPTS + 1):
+        try:
+            data = completer(_system_prompt(system), _user_prompt(chunk, system, title_hint))
+        except llm.LlmError as err:
+            last = str(err)
+        else:
+            if isinstance(data, dict):
+                return data, None
+            last = f"the answer was a JSON {type(data).__name__}, not an object"
+        if attempt < CHUNK_ATTEMPTS and progress:
+            progress(f"  {chunk.label}: attempt {attempt} failed ({last}); asking again")
+    return {}, last
+
+
 @dataclass
 class ExtractReport:
     adventure: ir.Adventure
     chunks: int
     reused: int
     problems: list[str]
+    #: The chunks that produced nothing, named. A run with any of these is not a
+    #: finished extraction however clean the artifact looks, and every caller that
+    #: can fail has to be able to see that from this object alone.
+    failed: list[str] = field(default_factory=list)
+
+    @property
+    def ok(self) -> bool:
+        return not self.failed
 
 
 def run(
@@ -407,9 +454,12 @@ def run(
     adventure = ir.Adventure(title=title_hint or "Untitled adventure", system=systems.resolve(system).id)
     reused = 0
     problems: list[str] = []
+    failed: list[str] = []
 
     for chunk in chunks:
         artifact = out_dir / f"chunk-{chunk.index:03d}.json"
+        data = None
+        from_artifact = False
         if artifact.exists() and not force:
             try:
                 data = json.loads(artifact.read_text(encoding="utf-8"))
@@ -419,31 +469,68 @@ def run(
             if data is not None and data.get("source_sha256") not in (None, source_sha):
                 problems.append(f"{artifact.name}: extracted from a different source; re-extracting")
                 data = None
-            if data is not None:
-                reused += 1
-                partial = to_adventure(data, chunk, adventure.system)
-                partial.gaps.extend(ir.Gap.from_dict(g) for g in data.get("gaps_from_merge") or [])
-                adventure = ir.merge(adventure, partial)
-                if progress:
-                    progress(f"  {chunk.label}: reused")
-                continue
+            from_artifact = data is not None
 
-        if progress:
-            progress(f"  {chunk.label}: extracting")
-        try:
-            data = completer(_system_prompt(system), _user_prompt(chunk, system, title_hint))
-        except llm.LlmError as err:
-            problems.append(f"{chunk.label}: {err}")
-            continue
-        data["source_sha256"] = source_sha
-        artifact.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        adventure = ir.merge(adventure, to_adventure(data, chunk, adventure.system))
+        if data is None:
+            if progress:
+                progress(f"  {chunk.label}: extracting")
+            data, error = _extract_with_retries(
+                chunk, system, completer, title_hint=title_hint, progress=progress
+            )
+            if error is not None:
+                failed.append(chunk.label)
+                problems.append(f"{chunk.label}: {error}")
+                adventure.gaps.append(
+                    ir.Gap(
+                        what=f"everything printed on {chunk.label}",
+                        where=chunk.label,
+                        reason=f"no usable extraction after {CHUNK_ATTEMPTS} attempts: {error}",
+                        severity="manual",
+                    )
+                )
+                continue
+            data["source_sha256"] = source_sha
+            artifact.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        elif progress:
+            progress(f"  {chunk.label}: reused")
+
+        partial = to_adventure(data, chunk, adventure.system)
+        partial.gaps.extend(ir.Gap.from_dict(g) for g in data.get("gaps_from_merge") or [])
+        if not any(partial.counts().values()):
+            if len(chunk.text.strip()) >= SUBSTANTIAL_CHARS:
+                # JSON that parses and describes nothing is the failure that hides:
+                # the module comes out empty and every stage still reports success.
+                failed.append(chunk.label)
+                problems.append(
+                    f"{chunk.label}: no records at all from {len(chunk.text)} characters"
+                )
+                adventure.gaps.append(
+                    ir.Gap(
+                        what=f"everything printed on {chunk.label}",
+                        where=chunk.label,
+                        reason=(
+                            "the model returned JSON with no chapters, scenes, people, items or "
+                            "tables in it"
+                        ),
+                        severity="manual",
+                    )
+                )
+                continue
+        adventure = ir.merge(adventure, partial)
+        if from_artifact:
+            reused += 1
 
     if adventure.title in ("", "Untitled adventure") and title_hint:
         adventure.title = title_hint
 
     problems.extend(adventure.validate())
-    return ExtractReport(adventure=adventure, chunks=len(chunks), reused=reused, problems=problems)
+    return ExtractReport(
+        adventure=adventure,
+        chunks=len(chunks),
+        reused=reused,
+        problems=problems,
+        failed=failed,
+    )
 
 
 def _system_prompt(system: str) -> str:

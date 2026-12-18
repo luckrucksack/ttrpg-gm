@@ -12,8 +12,10 @@ does not, is the point of the test.
 """
 from __future__ import annotations
 
+import copy
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -25,7 +27,7 @@ REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO))
 
 from adventurekit import enrich as enrich_stage  # noqa: E402
-from adventurekit import ir, render, runner, systems  # noqa: E402
+from adventurekit import ir, llm, render, runner, systems  # noqa: E402
 
 FIXTURE = REPO / "adventurekit" / "fixtures" / "lantern-keepers.md"
 CLASSIC_LEVEL = Path(
@@ -214,6 +216,7 @@ class TestPipeline(unittest.TestCase):
             completer=stub_completer("deltagreen", ""),
         )
         cls.pipeline = run
+        cls.foundry = next(r for r in cls.result["results"] if r.backend == "foundry")
 
     @classmethod
     def tearDownClass(cls):
@@ -301,9 +304,22 @@ class TestPipeline(unittest.TestCase):
         manifest = json.loads(
             (self.build / "render" / "foundry" / "module.json").read_text(encoding="utf-8")
         )
+        self.assertEqual(manifest["relationships"]["systems"][0]["id"], "deltagreen")
+        if not self.foundry.complete:
+            # No Foundry library on this machine, so no pack. The manifest must not
+            # claim one (a declared pack with no directory behind it is a broken
+            # pack in Foundry's own list) and the reason has to be recorded rather
+            # than inferred from a missing file.
+            self.assertNotIn("packs", manifest)
+            self.assertTrue(
+                any("classic-level" in w for w in self.foundry.warnings), self.foundry.warnings
+            )
+            self.assertTrue(
+                any("compendium pack" in g.what for g in self.foundry.gaps), self.foundry.gaps
+            )
+            return
         self.assertEqual(manifest["packs"][0]["type"], "Adventure")
         self.assertEqual(manifest["packs"][0]["path"], f"packs/{manifest['id']}")
-        self.assertEqual(manifest["relationships"]["systems"][0]["id"], "deltagreen")
 
     def test_adventure_document_has_the_collections_foundry_reads(self):
         document = self._pack_document()
@@ -361,6 +377,8 @@ class TestPipeline(unittest.TestCase):
         manifest = json.loads(
             (self.build / "render" / "foundry" / "module.json").read_text(encoding="utf-8")
         )
+        if not self.foundry.complete:
+            self.skipTest(f"no pack was written: {self.foundry.warnings}")
         pack = self.build / "render" / "foundry" / manifest["packs"][0]["path"]
         self.assertTrue(pack.exists(), f"the renderer named {pack} but never wrote it")
         probe = REPO / "adventurekit" / "tests" / "read-pack.mjs"
@@ -409,6 +427,169 @@ class TestPipeline(unittest.TestCase):
     def test_backend_registry_lists_both(self):
         names = {item["name"] for item in render.listing()}
         self.assertEqual(names, {"foundry", "cozyvtt"})
+
+
+EMPTY_EXTRACTION = {
+    "title": "",
+    "chapters": [],
+    "scenes": [],
+    "npcs": [],
+    "journals": [],
+    "items": [],
+    "tables": [],
+    "handouts": [],
+    "gaps": [],
+}
+
+
+class TestFailuresAreReported(unittest.TestCase):
+    """What happens when a stage does less than the whole job.
+
+    The bug these exist for: a chunk whose answer came back unparseable was
+    recorded in `problems`, dropped, and the run still reported `done` — an empty
+    adventure that the drop folder moved into `done/` as though it were finished.
+    Every test here asserts the opposite: the hole is named, the stage is not
+    `done`, and the caller is told it may not treat the result as success.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="adventurekit-fail-")
+        self.build = Path(self.tmp) / "build" / "lantern-keepers"
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _convert(self, completer, backends=("cozyvtt",)):
+        run = runner.Runner(self.build)
+        result = run.convert(
+            FIXTURE, system="deltagreen", backends=backends, completer=completer
+        )
+        return run, result
+
+    def test_a_chunk_that_never_answers_is_a_hole_not_an_empty_adventure(self):
+        calls = []
+
+        def always_fails(_system_prompt, _user, **_kwargs):
+            calls.append(1)
+            raise llm.LlmError("the model returned something that is not JSON at all")
+
+        run, result = self._convert(always_fails)
+        self.assertFalse(result["ok"], "a run with no extraction reported success")
+        self.assertIn("extract", result["incomplete"])
+        self.assertEqual(run.stage_state("extract"), "partial")
+        failed = run.state["stages"]["extract"]["detail"]["failed"]
+        self.assertEqual(len(failed), 1, f"the failed chunk was not named: {failed}")
+        self.assertEqual(len(calls), 3, "the chunk was not retried before being called a hole")
+
+    def test_a_failed_chunk_is_named_in_the_gap_manifest(self):
+        def always_fails(_system_prompt, _user, **_kwargs):
+            raise llm.LlmError("boom")
+
+        run, _result = self._convert(always_fails)
+        gaps = json.loads((self.build / "gaps.json").read_text(encoding="utf-8"))
+        self.assertTrue(
+            any("everything printed on" in g["what"] for g in gaps),
+            f"the hole never reached the gap manifest: {gaps}",
+        )
+        self.assertIn("everything printed on", (self.build / "GAPS.md").read_text(encoding="utf-8"))
+
+    def test_json_that_describes_nothing_is_a_hole_too(self):
+        def says_nothing(_system_prompt, _user, **_kwargs):
+            return dict(EMPTY_EXTRACTION)
+
+        run, result = self._convert(says_nothing)
+        self.assertFalse(result["ok"], "an empty extraction reported success")
+        self.assertEqual(run.stage_state("extract"), "partial")
+        self.assertTrue(
+            any("no records at all" in p for p in run.state["stages"]["extract"]["detail"]["problems"]),
+            run.state["stages"]["extract"]["detail"],
+        )
+
+    def test_a_retry_that_succeeds_leaves_no_hole(self):
+        attempts = {"n": 0}
+
+        def flaky(system_prompt, user, **kwargs):
+            # Only the extraction calls are counted; the card calls go straight
+            # through, so the count is extraction attempts and not model calls.
+            if "voice cards" not in system_prompt.lower() and "THE FIVE AXES" not in system_prompt:
+                attempts["n"] += 1
+                if attempts["n"] == 1:
+                    raise llm.LlmError("first answer was malformed")
+            return stub_completer(system_prompt, user)(system_prompt, user, **kwargs)
+
+        run, result = self._convert(flaky)
+        self.assertEqual(attempts["n"], 2, "the retry did not happen")
+        self.assertTrue(result["ok"], f"a recovered chunk still counted as a hole: {result['incomplete']}")
+        self.assertEqual(run.state["stages"]["extract"]["detail"]["failed"], [])
+
+    def test_a_card_the_checker_refuses_is_not_written_and_is_named(self):
+        def flat_cards(system_prompt, user, **_kwargs):
+            # deepcopy: the stub's card dicts are shared module state, and this test
+            # is about to change them.
+            data = copy.deepcopy(stub_completer(system_prompt, user)(system_prompt, user))
+            for card in data.get("cards") or []:
+                # Every axis 3: the card says nothing about the person, which is the
+                # one thing check_cards refuses outright.
+                card["scores"] = {axis: 3 for axis in "OCEAN"}
+            return data
+
+        cards_path = Path(self.tmp) / "campaigns" / "probe" / "npc-voices.md"
+        run = runner.Runner(self.build)
+        result = run.convert(
+            FIXTURE,
+            system="deltagreen",
+            backends=("cozyvtt",),
+            cards_path=cards_path,
+            completer=flat_cards,
+        )
+        enrichment = result["enrichment"]
+        self.assertEqual(enrichment.cards, [], "a card the checker refused was kept")
+        self.assertEqual(
+            sorted(enrichment.failed_cards), ["Callum Rennie", "Marguerite Aldous"]
+        )
+        self.assertFalse(result["ok"])
+        self.assertIn("enrich", result["incomplete"])
+        self.assertFalse(cards_path.exists(), "a refused card was written to the campaign file")
+        self.assertTrue(
+            any("all five axes are 3" in p for p in enrichment.problems), enrichment.problems
+        )
+
+    def test_an_unbuildable_pack_is_recorded_not_raised(self):
+        # Point the pack writer at a library that is not there. This is the CI
+        # runner's situation reproduced on a machine that has Foundry installed.
+        missing = Path(self.tmp) / "no-such-classic-level.js"
+        run = runner.Runner(self.build)
+        old = os.environ.get("FOUNDRY_CLASSIC_LEVEL")
+        os.environ["FOUNDRY_CLASSIC_LEVEL"] = str(missing)
+        try:
+            result = run.convert(
+                FIXTURE,
+                system="deltagreen",
+                backends=("foundry",),
+                completer=stub_completer("deltagreen", ""),
+            )
+        finally:
+            if old is None:
+                os.environ.pop("FOUNDRY_CLASSIC_LEVEL", None)
+            else:
+                os.environ["FOUNDRY_CLASSIC_LEVEL"] = old
+
+        rendered = result["results"][0]
+        self.assertFalse(rendered.complete)
+        manifest = json.loads(
+            (self.build / "render" / "foundry" / "module.json").read_text(encoding="utf-8")
+        )
+        self.assertNotIn("packs", manifest, "the manifest claims a pack nobody wrote")
+        self.assertTrue(
+            any("compendium pack" in g.what for g in rendered.gaps), rendered.gaps
+        )
+        self.assertTrue(
+            any("no-such-classic-level" in w for w in rendered.warnings),
+            f"the warning does not name the missing library: {rendered.warnings}",
+        )
+        # The documents survive, so the work is not lost with the pack.
+        self.assertTrue((self.build / "render" / "foundry" / "pack-documents.json").exists())
+        self.assertIn("render", result["incomplete"])
 
 
 if __name__ == "__main__":

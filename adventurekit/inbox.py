@@ -124,14 +124,34 @@ def run(
 
         adventure = result["adventure"]
         cards = len(result["enrichment"].cards) if result["enrichment"] else 0
-        _log(
-            inbox,
-            f"done {path.name}: {adventure.title}, {adventure.counts()}, {cards} voice card(s)",
-        )
         for res in result["results"]:
             _log(inbox, f"  {res.backend}: {res.path}")
             if res.gaps:
                 _log(inbox, f"  {res.backend}: {len(res.gaps)} gap(s) in {(run_.dir / 'GAPS.md')}")
+        if not result["ok"]:
+            # A stage did less than the whole job: a chunk that produced nothing, a
+            # card that was refused or never came back, a pack that could not be
+            # written. That is not a finished conversion, so the file goes to
+            # `failed/` where it will be picked up again, and the reason is in the
+            # log rather than in a JSON nobody opens.
+            failures += 1
+            failed_dir = inbox / "failed"
+            failed_dir.mkdir(parents=True, exist_ok=True)
+            target = failed_dir / path.name
+            shutil.move(str(path), str(target))
+            _log(
+                inbox,
+                f"INCOMPLETE {path.name}: {adventure.title}, {adventure.counts()}, "
+                f"{cards} voice card(s); {', '.join(result['incomplete'])} did less than the "
+                f"whole job; left at {target}",
+            )
+            for notice in result["notices"]:
+                _log(inbox, f"  {notice}")
+            continue
+        _log(
+            inbox,
+            f"done {path.name}: {adventure.title}, {adventure.counts()}, {cards} voice card(s)",
+        )
         shutil.move(str(path), str(done / path.name))
 
     return 1 if failures else 0
