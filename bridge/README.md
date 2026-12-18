@@ -22,6 +22,16 @@ Foundry VTT (:30000)
 
 ## Setup
 
+### 0. Where the world runs
+
+Foundry VTT runs on **this Mac**, not on a separate box. `bridge/foundry-host-shim.mjs`
+serves the world headlessly on port 30000 (launchd job `com.hermes.foundryvtt`), the
+world is `deltagreen`, and four bridge processes connect to it. A reading of the
+Bmax mini PC in old notes is a migration *plan* (docs/migration-mini-pc-2026-11-18.md),
+never the live setup. So "port 30000 does not answer" means the shim is restarting,
+never that the host lives elsewhere: check `pgrep -fl foundry-host-shim` before
+concluding anything about where Foundry is.
+
 ### 1. Create a Foundry user for the MCP server
 
 In Foundry VTT, with the world running:
