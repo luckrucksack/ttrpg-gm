@@ -37,6 +37,12 @@ or none do.
 
 - Tools missing from your toolset ⇒ Foundry or the bridge is down. Say so
   plainly and run narrative-only. **Never invent Foundry state.**
+- **Where the world runs.** Foundry serves from this Mac, not a separate box:
+  `bridge/foundry-host-shim.mjs` on port 30000 under launchd job
+  `com.hermes.foundryvtt`, world `deltagreen`. A port that does not answer means
+  the shim is restarting, never that the host lives on another machine. Confirm
+  with `pgrep -fl foundry-host-shim` before concluding anything about where
+  Foundry is; a note about a mini PC is a migration plan, not the live setup.
 - After a Foundry restart, call `mcp_foundry_refresh_world_data()` before
   trusting cached reads.
 

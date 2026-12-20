@@ -299,6 +299,19 @@ read and follow them; do not restate them here.
   in the same pass (grep the old count phrasing, e.g. "four skills", to
   catch every list) or stale rosters linger; land the pass as a
   `docs+doctrine:` commit and push.
+- **Foundry runs on this host; a dead port is not evidence it lives somewhere
+  else.** `:30000` not answering means the host shim is restarting and nothing
+  more. Check `pgrep -fl foundry-host-shim` and the `com.hermes.foundryvtt`
+  launchd job before saying anything about where Foundry is. Never restate a
+  failed probe as "the host is another machine", even when older notes name
+  one: a migration plan is not the live setup, and a wrong location reads to
+  the user exactly like a real outage.
+- **Printed module text never enters the public repo.** A pack assembled from a
+  purchased adventure is the publisher's paid text. Packs live in a campaign's
+  `prep/` (gitignored), and the repo-root `prep/` is gated the same way so an
+  ad-hoc `--out` cannot land one there. Before committing anything derived from
+  a module, prove where it will go with `git check-ignore -v <path>`; the leak
+  shape is an ordinary-looking markdown blob under a scratch path.
 
 ## References
 
