@@ -17,9 +17,9 @@ interpreter it used.
 This replaces `pipeline/ingest.py`, `pipeline/import_foundry.py`,
 `pipeline/ingest_cozyvtt.py`, `pipeline/import_cozyvtt.py` and
 `scripts/pdf-to-cozyvtt.sh`. Those were two parallel pipelines with separate
-readers, prompts, model ids and truncation bugs. The modules are still on disk as
-shims that print the new command, so an old habit fails with a signpost instead
-of a traceback.
+readers, prompts, model ids and truncation bugs. The retired modules were kept
+for a while as shims that printed the new command; they are gone now, and git
+holds the story.
 
 ## The shape
 

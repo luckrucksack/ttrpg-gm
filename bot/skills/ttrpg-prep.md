@@ -138,7 +138,7 @@ Before the first roll, state the working rules for this campaign, every time a n
 - Confirm the journal structure: GM-only prep, the adventure outline if one exists, and the NPC dossiers.
 - Confirm the player's display: is the map in front of them or is this theater of the mind. Record it.
 - Waste nothing. The module's maps, handouts, and tokens are free content. Even in theater of the mind, read the scene and token data so distances, doors, and layouts stay consistent.
-- **A module pack is licensed text; the public repo never tracks one.** Assembling an act's printed pages into one file to read once per scene (`scripts/module-pack.py`) derives from paid content, so its output directory is gitignored (`prep/`, `pipeline/output/`, and `campaigns/*`). Stage explicit paths and never `git add -A`: a sweep is how printed module text reaches a public tree.
+- **A module pack is licensed text; the public repo never tracks one.** Assembling an act's printed pages into one file to read once per scene (`scripts/module-pack.py`) derives from paid content, so its output directory is gitignored (`prep/` and `campaigns/*`). Stage explicit paths and never `git add -A`: a sweep is how printed module text reaches a public tree.
 
 ## 7. Open the first scene properly
 

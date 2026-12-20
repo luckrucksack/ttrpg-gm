@@ -17,8 +17,7 @@ History is in `CHANGELOG.md`.
 - **Adventure intake.** `adventurekit/` turns a bought PDF into an installable
   module, with a voice card for every named person. Drop a file in
   `adventures/inbox/` and the watcher (`scripts/install-adventure-watch.sh`)
-  converts it. It replaced the old `pipeline/` modules, which remain only as
-  signposts.
+  converts it. It replaced the old `pipeline/` modules, which are gone.
 - **Doctrine.** `bot/skills/` holds the GM's rules: core identity, prep, voice
   directive, dialogue craft, narrator, prohibitions, campaign tools, the Foundry
   bridge, and the CozyVTT bridge. They are shared into every GM profile and read

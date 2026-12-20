@@ -55,11 +55,10 @@ Three fallbacks, in order:
 
 1. **Buy the Foundry module** if one exists. It is the cheapest route to
    readable text and the only one that keeps the maps and handouts intact.
-2. **Ingest the PDF.** Requires MarkItDown (`pip install markitdown`), which the
-   installer does not add. `python -m pipeline.ingest path/to/adventure.pdf` turns a
-   text-layer PDF into structured JSON, and
-   `python -m pipeline.import_foundry plan pipeline/output/<name>/` produces an
-   import plan the GM executes. Quality depends on the PDF having a text layer.
+2. **Ingest the PDF.** Requires the PDF to have a text layer.
+   `python3 -m adventurekit convert path/to/adventure.pdf --system deltagreen
+   --backend foundry` reads it page by page and renders an installable module.
+   Quality depends on that text layer.
 3. **Type the prep.** For a short adventure, reading the PDF once and writing
    the scenario file by hand is faster and more accurate than any pipeline.
 

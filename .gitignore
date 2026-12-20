@@ -25,8 +25,6 @@ bridge/vendor/foundryvtt-mcp/
 *.db
 *.db-shm
 *.db-wal
-# Pipeline output — extracted adventure data
-pipeline/output/
 
 # Module packs — printed licensed module text assembled by scripts/module-pack.py.
 # Always derived from paid content, so never tracked. A pack lives in a campaign's
