@@ -36,7 +36,7 @@ practice.
 | `bridge/cozyvtt/` | source | the CozyVTT MCP bridge, with its own AGENTS.md and pyproject | `scripts/doctor-cozyvtt.sh` | yes, except its venv |
 | `bridge/vendor/` | generated | the patched Foundry MCP build | `bash bridge/vendor/setup.sh` | no |
 | `scripts/` | source | installers, health checks, the skill sync, the inbox watcher | each script is its own entrance | yes |
-| `deploy/` | source | the tracked copy of the launchd jobs | `launchctl bootstrap` | yes |
+| `deploy/` | source | the tracked copy of the launchd jobs | `scripts/install-*.sh` (or `launchctl bootstrap`) | yes |
 | `templates/` | source | campaign and CozyVTT scaffolds | copied by the `new-campaign` scripts | yes |
 | `tests/` | source | the suite: pytest plus the `.mjs` table tests | `pytest`, `node tests/*.mjs` | yes |
 | `docs/` | docs | the story, served by mkdocs | `mkdocs serve` | yes |

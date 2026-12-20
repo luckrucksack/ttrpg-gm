@@ -7,18 +7,21 @@ History is in `CHANGELOG.md`.
 
 - **Foundry VTT runs on this Mac** and is where the game happens. World
   `deltagreen` on port 30000 under the launchd job `com.hermes.foundryvtt`, which
-  starts Foundry's own application. The Bmax mini PC is a migration idea, not the
-  live setup.
-- **Foundry cannot open a world at the moment.** The Mac's hostname is
-  `MacBookAir`; the license is signed for `chriss-air.lan`. Verification failed
-  at the last start (2026-12-19 19:12:43), `/` redirects to `/license`, and
-  `/api/status` reports no active world, so `bash bridge/check.sh` fails at
-  authentication with "getJoinData returned no users" — the gate is red for this
-  reason and no other. The fix is already in the repo:
-  `bridge/foundry/foundry-host-shim.mjs` overrides the hostname inside the
-  Foundry process only, and the launchd job simply needs to start it instead of
-  `main.js`. Not done here because relaunching a world is the owner's call
-  (AGENTS.md).
+  starts `bridge/foundry/foundry-host-shim.mjs` rather than the app's `main.js`
+  directly. The Bmax mini PC is a migration idea, not the live setup.
+- **The license trap, and how it is held closed.** This Mac's hostname is
+  `MacBookAir`; the license is signed for `chriss-air.lan`, and Foundry refuses to
+  open a world while they differ — it did exactly that on 2026-12-19, which is why
+  `/` redirected to `/license` and `bridge/check.sh` failed at authentication. The
+  shim reads the licensed host out of `license.json` and overrides `os.hostname()`
+  inside the Foundry process only, so no sudo and nothing outside that process is
+  needed, and the job now starts it. Verified 2026-12-20: `/` answers 302 to
+  `/join`, `/api/status` reports `deltagreen` active, and `bridge/check.sh` is
+  green end to end. `scripts/install-foundry-host.sh` installs the job and proves
+  it (`--check` checks without changing anything); `bridge/check.sh` runs that
+  check itself when authentication fails, so the symptom names its own cause. When
+  a world will not open, read the `[host-shim]` line in
+  `~/.hermes/logs/foundry.error.log` first.
 - **CozyVTT runs on this Mac too**, on port 8080, as the free-tabletop edition.
   `scripts/doctor-cozyvtt.sh` is its gate.
 - **Campaigns.** `delta-green-convergence` is finished. `extremophilia2` is

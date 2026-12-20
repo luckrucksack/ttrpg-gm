@@ -25,16 +25,25 @@ Foundry VTT (:30000)
 ### 0. Where the world runs
 
 Foundry VTT runs on **this Mac**, not on a separate box. The launchd job
-`com.hermes.foundryvtt` starts Foundry's own application
-(`/Applications/FoundryVTT.app/Contents/Resources/app/main.js`) with
-`--world=deltagreen --port=30000`, and four bridge processes connect to it. So
-"port 30000 does not answer" means that job is down, never that the host lives
-elsewhere: check `pgrep -fl 'app/main.js'` and
+`com.hermes.foundryvtt` starts Foundry through
+`bridge/foundry/foundry-host-shim.mjs` with `--world=deltagreen --port=30000`, and
+four bridge processes connect to it. So "port 30000 does not answer" means that
+job is down, never that the host lives elsewhere: check
+`pgrep -fl 'foundry-host-shim'` and
 `launchctl print gui/$(id -u)/com.hermes.foundryvtt` before concluding anything
 about where Foundry is. A reading of the Bmax mini PC in old notes is a migration
 *plan* (docs/archive/migration-mini-pc-2026-11-18.md), never the live setup.
-`bridge/foundry/foundry-host-shim.mjs` is an older headless launcher kept as a
-fallback; nothing runs it today.
+
+The shim is there for one reason: Foundry refuses to open a world when the
+machine's hostname is not the one the license was signed for, and this Mac has
+been renamed (`MacBookAir`, against a license signed for `chriss-air.lan`). The
+shim reads that host out of `license.json`, overrides `os.hostname()` inside its
+own process, and imports the app's `main.js`, so nothing outside the process
+changes. Install or repair the job with `scripts/install-foundry-host.sh`: it
+refuses to install a plist that does not name the shim, then proves the licence is
+accepted. `--check` answers the same question without touching anything. Starting
+`/Applications/FoundryVTT.app` by hand bypasses the shim and fails the licence
+check, so the way in is the job, or the Dock launcher, which kickstarts it.
 
 ### 1. Create a Foundry user for the MCP server
 

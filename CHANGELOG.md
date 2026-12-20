@@ -3,6 +3,31 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-20 (Foundry host) — the licence trap closed, and the job that holds it shut.**
+Foundry had been unable to open a world since 2026-12-19. This Mac is named
+`MacBookAir` and the licence is signed for `chriss-air.lan`, so verification
+failed at start, `/` redirected to `/license`, and `bridge/check.sh` failed at
+authentication with "getJoinData returned no users" — a symptom that names
+nothing. The fix was already in the repo: `bridge/foundry/foundry-host-shim.mjs`
+reads the licensed host out of `license.json` and overrides `os.hostname()`
+inside its own process, changing nothing else on the machine. But
+`com.hermes.foundryvtt` had been pointed at the app's `main.js`, so nothing ran
+it.
+
+The job now starts the shim, and the wiring is built so it cannot quietly come
+undone. `deploy/com.hermes.foundryvtt.plist` is the tracked copy;
+`scripts/install-foundry-host.sh` installs it, refuses a copy whose program is
+not the shim, waits for the server rather than for launchd's "running", and then
+proves the licence is accepted, with `--check` asking the same question without
+changing anything. `bridge/check.sh` runs that check automatically when
+authentication fails, so the next occurrence reports its own cause instead of
+"no users". `tests/test_foundry_launcher.py` pins the launcher and the
+`RunAtLoad`/`KeepAlive` keys that carry it across a reboot.
+
+Verified live: `/` answers 302 to `/join`, `/api/status` reports `deltagreen`
+active, a kickstart brings the world back in 6 seconds, and `bridge/check.sh` is
+green with 32 tools registered.
+
 **2026-12-20 (layout, bridge) — one home per kind of thing.**
 The repo was tangled in three ways. Two trees were dead: `pipeline/` was five
 shims that printed the command that replaced them, and `bot/skills/packages/`

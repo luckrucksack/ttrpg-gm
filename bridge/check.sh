@@ -175,6 +175,14 @@ if not init or "result" not in init:
     print("  FAIL MCP server did not complete the initialize handshake")
     print("       it exits immediately when Foundry is unreachable, the")
     print("       credentials are wrong, or its cwd holds a bad .env")
+    launcher = os.path.join(bridge_cwd, "..", "scripts", "install-foundry-host.sh")
+    try:
+        d = subprocess.run(["bash", launcher, "--check"], capture_output=True,
+                           text=True, timeout=60)
+        print("  ---- Foundry host job ----")
+        print(d.stdout.rstrip())
+    except Exception as exc:
+        print(f"       could not check the Foundry host job: {exc}")
     proc.kill()
     dump_stderr()
     sys.exit(1)
