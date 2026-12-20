@@ -116,7 +116,7 @@ else
 fi
 
 # --- World reader -------------------------------------------------------------
-if node "$REPO/bridge/read-world.cjs" list journals >/dev/null 2>&1; then
+if node "$REPO/bridge/foundry/read-world.cjs" list journals >/dev/null 2>&1; then
   pass "world reader works (journals readable from the world data)"
 else
   fail "world reader cannot list journals"

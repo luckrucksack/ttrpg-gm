@@ -6,8 +6,10 @@ Why: the bridge's get_journal HTML-strips each page and cuts it to its first
 untruncated text lives in the world's LevelDB; this reads it from a COPY (safe
 while Foundry runs) so you can verify, display, or rebuild journal content.
 
+This is the only copy. The GM's skill points here; do not vendor a second one.
+
 Usage:
-  python3 read-journals.py [world_id] [--out DIR]
+  python3 bridge/foundry/read-journals.py [world_id] [--out DIR]
 
 Foundry 14 storage facts (verified against the live world):
   - A journal ENTRY is a document under key ``!journal!<journalId>``; its
@@ -33,10 +35,13 @@ import os
 import re
 import shutil
 import struct
+import sys
 import tempfile
 
 DEFAULT_DATA = os.path.expanduser("~/Library/Application Support/FoundryVTT/Data")
-DEFAULT_OUT = os.path.join(tempfile.gettempdir(), "journal-dump")
+DEFAULT_OUT = os.path.expanduser(
+    "~/.hermes/profiles/%s/cache/scratch/journal-dump" % os.environ.get("HERMES_PROFILE", "ttrpg")
+)
 BLOCK = 32768
 
 
@@ -125,6 +130,7 @@ def main():
     shutil.copytree(src, copy)  # copy first: safe while Foundry is running
 
     latest = {}  # raw key -> parsed doc, or None for a tombstone; last write wins
+    undecodable = 0
     for path in sorted(glob.glob(os.path.join(copy, "*.log"))):
         for key, val, deleted in logical_records(path):
             if deleted:
@@ -133,7 +139,11 @@ def main():
             try:
                 latest[key] = json.loads(val.decode("utf-8"))
             except (json.JSONDecodeError, UnicodeDecodeError):
+                undecodable += 1
                 continue
+    if undecodable:
+        print("read-journals: %d record(s) could not be decoded and are not in the dump"
+              % undecodable, file=sys.stderr)
 
     entries, pages = {}, {}
     for key, obj in latest.items():

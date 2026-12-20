@@ -9,14 +9,14 @@
  * Safe while Foundry runs: each collection is copied to a temp dir first.
  *
  * Usage:
- *   node bridge/read-world.cjs list actors|items|journals|scenes|messages|combats
- *   node bridge/read-world.cjs actor <id|name>
- *   node bridge/read-world.cjs item <id|name>
- *   node bridge/read-world.cjs journal <id|name>
- *   node bridge/read-world.cjs scene <id|name>
- *   node bridge/read-world.cjs messages [--limit N]
- *   node bridge/read-world.cjs combat
- *   node bridge/read-world.cjs dump <collection>   # raw documents, for the resolver
+ *   node bridge/foundry/read-world.cjs list actors|items|journals|scenes|messages|combats
+ *   node bridge/foundry/read-world.cjs actor <id|name>
+ *   node bridge/foundry/read-world.cjs item <id|name>
+ *   node bridge/foundry/read-world.cjs journal <id|name>
+ *   node bridge/foundry/read-world.cjs scene <id|name>
+ *   node bridge/foundry/read-world.cjs messages [--limit N]
+ *   node bridge/foundry/read-world.cjs combat
+ *   node bridge/foundry/read-world.cjs dump <collection>   # raw documents, for the resolver
  * Add --json for machine output.
  *
  * Actor vitals are resolved by meaning (bridge/systems/resolver.mjs), not by
@@ -230,7 +230,7 @@ function printActor(s) {
 }
 
 async function main() {
-  ({ resolveActorVitals, formatVitals } = await import(path.join(__dirname, "systems", "resolver.mjs")));
+  ({ resolveActorVitals, formatVitals } = await import(path.join(__dirname, "..", "systems", "resolver.mjs")));
   const cmd = argv[0];
   if (!cmd) {
     console.error("usage: read-world.cjs <list|actor|item|journal|scene|messages|combat|dump> ...");

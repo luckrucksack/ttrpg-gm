@@ -24,10 +24,10 @@ first; come here when a bridge, a world, or a write misbehaves.
 ## Helpers
 
 - `bridge/check.sh`: the health check.
-- `bridge/foundry-call.py`: call one bridge tool from a shell, no toolseat
+- `bridge/foundry/foundry-call.py`: call one bridge tool from a shell, no toolseat
   needed.
-- `bridge/read-journals.py`: dump full journal text from a world's LevelDB.
-- `bridge/read-leveldb.mjs`: read a LevelDB pack with Foundry's bundled
+- `bridge/foundry/read-journals.py`: dump full journal text from a world's LevelDB.
+- `bridge/foundry/read-leveldb.mjs`: read a LevelDB pack with Foundry's bundled
   `classic-level`.
 
 ## The rule

@@ -16,9 +16,9 @@ and what is queued to happen. It never holds actor stats. The campaign folder
 GM notes, NPC voices.
 
 **Hermes reads live state through the bridge and writes only through it.** The
-`mcp_foundry_*` tools, or `bridge/foundry-call.py`, which speaks the same
+`mcp_foundry_*` tools, or `bridge/foundry/foundry-call.py`, which speaks the same
 JSON-RPC to the same server, go over Foundry's own socket and update documents
-as Foundry documents. For verification, `bridge/read-world.cjs` opens a copy of
+as Foundry documents. For verification, `bridge/foundry/read-world.cjs` opens a copy of
 the LevelDB and reports what Foundry actually persisted.
 
 ## Why a mirror is a desync trap

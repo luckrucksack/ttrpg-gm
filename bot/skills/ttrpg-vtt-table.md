@@ -24,7 +24,7 @@ vocabulary. Do those things, in that order, and the table feels attended to.
 Skip them and the game becomes a chat log with a link.
 
 This skill is system-agnostic in its doctrine and Foundry-specific in its tool.
-The tool is `bridge/vtt.py`; the doctrine applies to any VTT.
+The tool is `bridge/foundry/vtt.py`; the doctrine applies to any VTT.
 
 ## What a human GM actually does
 
@@ -86,7 +86,7 @@ result. Nothing is written to world files behind Foundry's back: Foundry is the
 only writer, and its permission model applies.
 
 ```bash
-V=~/ttrpg_gm/bridge/vtt.py
+V=~/ttrpg_gm/bridge/foundry/vtt.py
 
 python3 $V status                       # receiver health, is a client listening
 

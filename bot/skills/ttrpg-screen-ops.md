@@ -44,7 +44,7 @@ pixels when no channel reaches it. In order:
 
 1. **World documents and world state.** The Foundry API: MCP tools for actors,
    items, journals, scenes. No screen, no browser, no clicking.
-2. **The canvas: active scene, tokens, drawings, pings, chat.** `bridge/vtt.py`
+2. **The canvas: active scene, tokens, drawings, pings, chat.** `bridge/foundry/vtt.py`
    through the exec queue. This needs exactly one GM client alive in the world,
    and that client can be invisible (section 3).
 3. **A web page that is not Foundry.** The agent's own hidden browser session
@@ -68,8 +68,8 @@ start clicking.
 One command, and it is idempotent:
 
 ```bash
-node ~/ttrpg_gm/bridge/gm-client.mjs ensure    # ok, Gamemaster, isGM true, ready true
-python3 ~/ttrpg_gm/bridge/vtt.py status        # then: "foundry_client": true
+node ~/ttrpg_gm/bridge/foundry/gm-client.mjs ensure    # ok, Gamemaster, isGM true, ready true
+python3 ~/ttrpg_gm/bridge/foundry/vtt.py status        # then: "foundry_client": true
 ```
 
 `gm-client.mjs` starts a headless Chromium with its own profile

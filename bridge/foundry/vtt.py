@@ -5,16 +5,16 @@ Every operation here is queued for the live Foundry client, which executes it
 with Foundry's own API and permission model. Nothing is written to world files
 behind Foundry's back, so there is exactly one writer: Foundry itself.
 
-    python3 bridge/vtt.py status
-    python3 bridge/vtt.py scene create --name "LEC" --image assets/maps/lec.png --zoom 16 --lat 46.5865
-    python3 bridge/vtt.py scene activate --name "LEC"
-    python3 bridge/vtt.py token add --scene "LEC" --actor "Musky Jouse" --x 0.5 --y 0.6
-    python3 bridge/vtt.py draw circle --scene "LEC" --x 0.5 --y 0.4 --r 0.08
-    python3 bridge/vtt.py draw arrow  --scene "LEC" --from 0.2,0.7 --to 0.6,0.4
-    python3 bridge/vtt.py draw text   --scene "LEC" --x 0.05 --y 0.05 --text "Briefing room"
-    python3 bridge/vtt.py ping --x 0.5 --y 0.5
-    python3 bridge/vtt.py chat --content "The gate opens."
-    python3 bridge/vtt.py burn          # build a scene for every map in coords.json
+    python3 bridge/foundry/vtt.py status
+    python3 bridge/foundry/vtt.py scene create --name "LEC" --image assets/maps/lec.png --zoom 16 --lat 46.5865
+    python3 bridge/foundry/vtt.py scene activate --name "LEC"
+    python3 bridge/foundry/vtt.py token add --scene "LEC" --actor "Musky Jouse" --x 0.5 --y 0.6
+    python3 bridge/foundry/vtt.py draw circle --scene "LEC" --x 0.5 --y 0.4 --r 0.08
+    python3 bridge/foundry/vtt.py draw arrow  --scene "LEC" --from 0.2,0.7 --to 0.6,0.4
+    python3 bridge/foundry/vtt.py draw text   --scene "LEC" --x 0.05 --y 0.05 --text "Briefing room"
+    python3 bridge/foundry/vtt.py ping --x 0.5 --y 0.5
+    python3 bridge/foundry/vtt.py chat --content "The gate opens."
+    python3 bridge/foundry/vtt.py burn          # build a scene for every map in coords.json
 
 Coordinates given to this CLI are NORMALISED, 0 to 1, across the scene image, so
 the GM can point at a feature the way a person points at a screen. The CLI turns
@@ -44,7 +44,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 COORDS = REPO / "campaigns" / "extremophilia" / "maps" / "coords.json"
 ENV_FILE = Path.home() / ".hermes" / "profiles" / "ttrpg" / ".env"
 TOKEN_KEY = "TTRPG_EVENTS_TOKEN"

@@ -13,7 +13,7 @@ just literature.
    `--user-data-dir=~/Library/Application Support/FoundryClient --app=http://localhost:30000`,
    and a normal Chrome window with the same world plus two Delta Green tabs.
    Users online: `mcp-api` (Assistant GM, via the MCP socket) and `Chris` (Player).
-2. **The canvas road was closed.** `bridge/vtt.py status` read
+2. **The canvas road was closed.** `bridge/foundry/vtt.py status` read
    `"foundry_client": false` with the world plainly visible on screen, because
    the bridge module only polls its queue when `game.user.isGM` is true and no
    GM-role browser client was connected. Every canvas command in that state
@@ -24,7 +24,7 @@ just literature.
    true`; `vtt.py status` read `"foundry_client": true` within seconds. That route
    dies with the session: Hermes reaps an idle browser after about two minutes,
    and `foundry_client` read false again shortly after. The durable route is
-   `bridge/gm-client.mjs ensure`, which launches its own detached headless
+   `bridge/foundry/gm-client.mjs ensure`, which launches its own detached headless
    Chromium (profile `~/.ttrpg_gm/gm-client-profile`, debugging port 9222), joins
    the same seat, and stays up across turns. Verified: `ensure` returned
    `{ok, ready, user: Gamemaster, isGM: true, scene: Malmstrom AFB}`, `vtt.py

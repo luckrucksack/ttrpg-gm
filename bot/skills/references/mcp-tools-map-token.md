@@ -148,7 +148,7 @@ Reads the template and copies only name/image into a token: does not create a sh
 
 All token/map coordinates are in **map units** (grid squares × grid_size). A 40×30 map with grid_size=50 has coordinate range x: 0..2000, y: 0..1500.
 
-The CLI (`bridge/vtt.py`) accepts fractions (0.0–1.0) and converts to map units. The MCP tools require map units directly.
+The CLI (`bridge/foundry/vtt.py`) accepts fractions (0.0–1.0) and converts to map units. The MCP tools require map units directly.
 
 ---
 

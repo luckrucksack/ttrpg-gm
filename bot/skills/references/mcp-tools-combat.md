@@ -23,5 +23,5 @@ field with `update_actor_attributes` (read the exact path from
 
 ## Reading combat state directly
 
-`node bridge/read-world.cjs combat` returns round, turn, initiative order,
+`node bridge/foundry/read-world.cjs combat` returns round, turn, initiative order,
 defeated and hidden flags — the ground truth when the cache is suspect.

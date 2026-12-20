@@ -32,7 +32,7 @@ not before every call.
   returned an ID, `get_journal` on that ID said "not found," and three deletes
   returned success while the entries still read back intact. Every one was the
   stale cache; the writes had all applied. Ground truth comes from a fresh
-  server spawn: `python3 bridge/foundry-call.py <tool> '<json>'` (or
+  server spawn: `python3 bridge/foundry/foundry-call.py <tool> '<json>'` (or
   `--file calls.json`). Re-read through that script before reporting any write
   as failed or any delete as a no-op. `refresh_world_data` timing out proves
   nothing.
@@ -41,7 +41,7 @@ not before every call.
   page cap. The vendored build returns pages in full; the env var is only an
   optional operator cap. On a stock server, long pages truncate mid-sentence;
   author under ~450 chars per page, or read full text from a copy of the world
-  data with `bridge/read-journals.py`.
+  data with `bridge/foundry/read-journals.py`.
 - **The printed module is the only authority for module canon; secondary
   sources garble names.** Actual-play episodes, recaps and reviews mishear
   proper nouns constantly. Derive cast, dating and structure from the pack

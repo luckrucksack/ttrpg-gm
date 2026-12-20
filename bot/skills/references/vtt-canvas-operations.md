@@ -11,14 +11,14 @@ The MCP server has no scene, token, drawing, ping or chat operations, and it
 must not write world files behind a running Foundry. The working pattern is a
 command queue beside the existing roll queue:
 
-- `bridge/events.py` keeps an exec queue with the same shape as its roll queue:
+- `bridge/foundry/events.py` keeps an exec queue with the same shape as its roll queue:
   `POST /exec/request` parks an operation and blocks, `GET /exec/queue` hands
   uncollected operations to a client that identifies itself with
   `x-foundry-client: 1`, `POST /exec/result` resolves it.
 - The Foundry module (`bridge/ttrpg-gm-bridge/scripts/module.js`) polls that
   queue about once a second on a GM client and runs each operation with
   Foundry's own API, then reports the outcome.
-- `bridge/vtt.py` is the command surface a session actually types.
+- `bridge/foundry/vtt.py` is the command surface a session actually types.
 
 Consequences worth knowing: no connected GM client means every operation
 returns 503 with a plain message, which is correct (a faked scene is worse than
@@ -60,7 +60,7 @@ Scene classes that behave differently:
 ## The operation surface
 
 ```bash
-V=~/ttrpg_gm/bridge/vtt.py
+V=~/ttrpg_gm/bridge/foundry/vtt.py
 python3 $V status                          # receiver health, is a client listening
 python3 $V scene list                      # ids, grids, active marked *
 python3 $V scene create --name X --image map.png --zoom 16 --lat 46.58 \

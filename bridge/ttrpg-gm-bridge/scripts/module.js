@@ -3,7 +3,7 @@
  *
  * Authority: Foundry owns game state. This module never writes anything, never
  * mirrors state, and never becomes a second source of truth. It sends a stream
- * of "this happened" hints to bridge/events.py, which appends them to
+ * of "this happened" hints to bridge/foundry/events.py, which appends them to
  * campaigns/active/events.jsonl. The GM must re-read authoritative state
  * through the MCP bridge before acting on any of them.
  *

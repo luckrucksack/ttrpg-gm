@@ -134,7 +134,7 @@ class LiveDeltaGreen(unittest.TestCase):
 
     def _actor(self, name):
         proc = subprocess.run(
-            ["node", str(REPO / "bridge/read-world.cjs"), "actor", name, "--json"],
+            ["node", str(REPO / "bridge/foundry/read-world.cjs"), "actor", name, "--json"],
             capture_output=True,
             text=True,
             timeout=180,
@@ -162,7 +162,7 @@ class LiveDeltaGreen(unittest.TestCase):
 
     def test_every_actor_resolves_health(self):
         proc = subprocess.run(
-            ["node", str(REPO / "bridge/read-world.cjs"), "dump", "actors"],
+            ["node", str(REPO / "bridge/foundry/read-world.cjs"), "dump", "actors"],
             capture_output=True,
             text=True,
             timeout=180,

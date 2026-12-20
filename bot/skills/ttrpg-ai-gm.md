@@ -74,11 +74,11 @@ machinery lives. It exists so no context has to be rebuilt from conversation.
   GM does with a canvas (change the scene when the place changes, calibrate the
   grid once, token only what is positioned, point with drawings, clear the marks),
   the map-scale arithmetic that keeps token sizes honest, and the operation
-  surface behind it (`bridge/vtt.py`).
+  surface behind it (`bridge/foundry/vtt.py`).
 - `ttrpg-screen-ops.md`: using the Mac's screen without taking it. Route by
   which process owns the state (API, then canvas queue, then a hidden browser,
   then shell, and pixels last); keep a GM client that is never on screen so
-  `bridge/vtt.py` always has a consumer; capture to observe, never click to
+  `bridge/foundry/vtt.py` always has a consumer; capture to observe, never click to
   discover; a receipt is not an outcome. Research and local measurements in
   `references/desktop-input-and-foundry-clients.md`.
 - `ttrpg-prep.md`: the Pre-Game Protocol. Read the adventure and write the
@@ -268,7 +268,7 @@ de-absolutized); style-dial idea pinned (notes/backlog.md).
 
 - 2026-12-03 — Transfer pass (owner directive): all non-adventure doctrine from the Extremophilia profile moved into the tracked AI GM repo; Delta Green specifics remain as the current system's implementation, and adventure material stays in `campaigns/extremophilia`. The dialogue kit stays a distinct skill (`ttrpg-dialogue-craft.md`), not folded into the general voice directive. Filed: `ttrpg-dialogue-craft.md`, `ttrpg-voice-directive.md`, `ttrpg-narrator.md`, `ttrpg-campaign-tools.md`, `ttrpg-prohibitions.md`, `ttrpg-foundry-bridge.md`.
 
-- 2026-12-11 — Screen thrash (owner correction, plus field diagnosis): "figure out the Foundry thing on the computer screen first; you seem to be switching around screens willy nilly." Cause found by measurement, not guess: the world was open in two visible Chrome windows while `bridge/vtt.py status` read `foundry_client: false`, so the canvas command road was closed and the only remaining road was the visible UI. Fix is structural: a headless GM client in a `browser_exec` session that joins the `Gamemaster` seat, which turns `foundry_client` true and makes every canvas call an API call with no window and no focus change. Doctrine: the screen is the owner's, screen input is the last road, capture to observe, announce every scene activation, a receipt is not an outcome. Filed as new skill: `ttrpg-screen-ops.md`; research and local measurements in `references/desktop-input-and-foundry-clients.md`.
+- 2026-12-11 — Screen thrash (owner correction, plus field diagnosis): "figure out the Foundry thing on the computer screen first; you seem to be switching around screens willy nilly." Cause found by measurement, not guess: the world was open in two visible Chrome windows while `bridge/foundry/vtt.py status` read `foundry_client: false`, so the canvas command road was closed and the only remaining road was the visible UI. Fix is structural: a headless GM client in a `browser_exec` session that joins the `Gamemaster` seat, which turns `foundry_client` true and makes every canvas call an API call with no window and no focus change. Doctrine: the screen is the owner's, screen input is the last road, capture to observe, announce every scene activation, a receipt is not an outcome. Filed as new skill: `ttrpg-screen-ops.md`; research and local measurements in `references/desktop-input-and-foundry-clients.md`.
 
 - 2026-12-14 — Memory must be self-correcting, not a warning (owner directive, any system). A reminder the GM can ignore is not a safeguard; the GM cannot stop the game to run a checklist. The record has to be written by the act that creates it and read back by the act that needs it. Applied to offscreen memory: authoring an event *is* what saves the NPC's experience and the location's card, and returning to a place (or meeting an NPC again) *is* the retrieval trigger, so neither can be skipped without skipping the event that put anything there. The same shape generalizes: bind the write to the causal act and the read to the natural trigger, never to a separate discipline step. Filed: `ttrpg-world-engine.md` (standing rules 7-8, authored-memory layer) and `ttrpg-campaign-tools.md` (location memory).
 

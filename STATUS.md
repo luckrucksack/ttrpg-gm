@@ -6,8 +6,8 @@ History is in `CHANGELOG.md`.
 ## Live
 
 - **Foundry VTT runs on this Mac** and is where the game happens. World
-  `deltagreen` on port 30000 under the launchd job `com.hermes.foundryvtt`,
-  served by `bridge/foundry-host-shim.mjs`. The GM is bridged to it; `bash
+  `deltagreen` on port 30000 under the launchd job `com.hermes.foundryvtt`, which
+  starts Foundry's own application. The GM is bridged to it; `bash
   bridge/check.sh` is the gate (32 tools). The Bmax mini PC is a migration idea,
   not the live setup.
 - **CozyVTT runs on this Mac too**, on port 8080, as the free-tabletop edition.
@@ -50,7 +50,7 @@ History is in `CHANGELOG.md`.
 
 - Install and verify: `scripts/install.sh`, `scripts/doctor.sh`; guide in
   `docs/quickstart.md`.
-- Real state: `bridge/read-world.cjs` (every collection), `playkit`
+- Real state: `bridge/foundry/read-world.cjs` (every collection), `playkit`
   `play-state.json`, `worldengine` `engine.json`. Who owns which copy is
   `docs/foundry-operations/state-authority.md`.
 - Internal working notes: `notes/`.

@@ -35,5 +35,5 @@ or the world keeps two copies.
 
 ## Reading a journal's full text
 
-`node bridge/read-world.cjs journal <id|name>` returns every page, full text —
+`node bridge/foundry/read-world.cjs journal <id|name>` returns every page, full text —
 use it when the bridge cache is suspect (see `verification-and-readers.md`).

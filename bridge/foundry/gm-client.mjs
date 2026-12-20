@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * gm-client.mjs — keep an invisible GM client in the world so `bridge/vtt.py`
+ * gm-client.mjs — keep an invisible GM client in the world so `bridge/foundry/vtt.py`
  * always has somebody to hand a canvas command to.
  *
  * The bridge is a queue, not a socket: `vtt.py` parks an operation and a client
@@ -11,9 +11,9 @@
  * the world's GM seat through Foundry's own join form, and leaves it running.
  * Nothing appears on the desktop. Nothing takes focus.
  *
- *   node bridge/gm-client.mjs            # ensure a client is up (idempotent)
- *   node bridge/gm-client.mjs status     # what is up, what world, who am I
- *   node bridge/gm-client.mjs stop       # close the client
+ *   node bridge/foundry/gm-client.mjs            # ensure a client is up (idempotent)
+ *   node bridge/foundry/gm-client.mjs status     # what is up, what world, who am I
+ *   node bridge/foundry/gm-client.mjs stop       # close the client
  *
  * Exit codes: 0 up, 1 could not get it up, 2 usage/bad state.
  *
@@ -38,7 +38,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 let WebSocket;
 try {
-  WebSocket = require('./vendor/foundryvtt-mcp/node_modules/ws');
+  WebSocket = require('../vendor/foundryvtt-mcp/node_modules/ws');
 } catch {
   WebSocket = require('ws');
 }

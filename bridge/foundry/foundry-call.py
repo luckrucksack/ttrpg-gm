@@ -6,15 +6,18 @@ the bridge is healthy - the serving backend kept a stale MCP registration. This
 script speaks the same JSON-RPC to the same server the GM uses, so reads and
 writes work from a plain shell.
 
-Usage:
-  python3 foundry-call.py list
-  python3 foundry-call.py search_journals '{"query": "Billy Ray"}'
-  python3 foundry-call.py --file calls.json      # [{"tool": ..., "args": {...}}, ...]
+This is the only copy. The GM's skill points here; do not vendor a second one.
 
-Env overrides: HERMES_PROFILE_ENV (profile .env holding MCP_FOUNDRY_PASSWORD),
-MCP_CMD (full server command, shlex-split), MCP_PACKAGE (npm fallback),
-FOUNDRY_URL, FOUNDRY_USERNAME, BRIDGE_CWD (default ~/ttrpg_gm/bridge),
-FOUNDRY_JOURNAL_TEXT_LIMIT (page text budget; default 20000).
+Usage:
+  python3 bridge/foundry/foundry-call.py list
+  python3 bridge/foundry/foundry-call.py search_journals '{"query": "Billy Ray"}'
+  python3 bridge/foundry/foundry-call.py --file calls.json   # [{"tool": ..., "args": {...}}, ...]
+
+Env overrides: HERMES_PROFILE (which profile .env to read; default ttrpg),
+HERMES_PROFILE_ENV (the .env itself), MCP_CMD (full server command,
+shlex-split), MCP_PACKAGE (npm fallback), FOUNDRY_URL, FOUNDRY_USERNAME,
+BRIDGE_CWD (default ~/ttrpg_gm/bridge), FOUNDRY_JOURNAL_TEXT_LIMIT (optional
+page text cap; unset means no cap).
 
 By default it runs the VENDORED PATCHED build at
 ~/ttrpg_gm/bridge/vendor/foundryvtt-mcp (built by bridge/vendor/setup.sh) when
@@ -51,7 +54,7 @@ elif os.path.exists(VENDORED):
 else:
     CMD = ["npx", "-y", os.environ.get("MCP_PACKAGE", "foundryvtt-mcp@1.5.2")]
 # full page text by default (the patch reads this; stock builds ignore it)
-JOURNAL_LIMIT = os.environ.get("FOUNDRY_JOURNAL_TEXT_LIMIT", "20000")
+JOURNAL_LIMIT = os.environ.get("FOUNDRY_JOURNAL_TEXT_LIMIT", "")
 
 
 def password() -> str:
@@ -70,7 +73,7 @@ class Bridge:
             "FOUNDRY_USERNAME": os.environ.get("FOUNDRY_USERNAME", "mcp-api"),
             "FOUNDRY_PASSWORD": password(),
             "FOUNDRY_WRITE_ENABLED": "true",
-            "FOUNDRY_JOURNAL_TEXT_LIMIT": JOURNAL_LIMIT,
+            **({"FOUNDRY_JOURNAL_TEXT_LIMIT": JOURNAL_LIMIT} if JOURNAL_LIMIT else {}),
         })
         self.errlog = tempfile.NamedTemporaryFile("w+", prefix="foundry-call-", suffix=".log", delete=False)
         self.p = subprocess.Popen(CMD, stdin=subprocess.PIPE,
@@ -87,25 +90,33 @@ class Bridge:
 
     def read_until(self, pred, timeout=300):
         deadline = time.time() + timeout
+        noise = 0
+        found = None
         while time.time() < deadline:
             r, _, _ = select.select([self.p.stdout], [], [], 1.0)
             if not r:
                 if self.p.poll() is not None:
-                    return None
+                    break
                 continue
             line = self.p.stdout.readline()
             if not line:
-                return None
+                break
             line = line.strip()
             if not line:
                 continue
             try:
                 msg = json.loads(line)
             except json.JSONDecodeError:
+                noise += 1
                 continue
             if pred(msg):
-                return msg
-        return None
+                found = msg
+                break
+        if noise:
+            print("foundry-call: %d line(s) from the bridge were not JSON — stdout is the "
+                  "protocol channel, so the bridge is writing somewhere it should not"
+                  % noise, file=sys.stderr)
+        return found
 
     def _call(self, method: str, params: dict, raw: bool = False):
         i = self.next_id

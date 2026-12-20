@@ -7,7 +7,7 @@
  *   node bridge/systems/cli.mjs show --system deltagreen
  *   node bridge/systems/cli.mjs resolve --actor Ghent
  *
- * `discover` reads the world through bridge/read-world.cjs (the LevelDB
+ * `discover` reads the world through bridge/foundry/read-world.cjs (the LevelDB
  * reader), samples every actor, and writes systems/<id>.json with provenance.
  * The model is consulted at most once, only for roles the heuristics could not
  * settle, and only when --model is passed. Everything after that is a file
@@ -21,7 +21,7 @@ import { homedir } from "node:os";
 import { buildProfile, inventory, applyProfile, formatVitals, defaultProfilesDir, tokens, applyModelProposal, loadProfile } from "./resolver.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const READER = join(HERE, "..", "read-world.cjs");
+const READER = join(HERE, "..", "foundry", "read-world.cjs");
 const argv = process.argv.slice(2);
 const cmd = argv[0];
 
@@ -113,7 +113,7 @@ async function discover() {
   const actors = JSON.parse(reader(["dump", "actors"]));
   const profile = buildProfile(actors, { systemId, title: manifest.title, version: manifest.version });
   profile.provenance.world = manifest.worldId;
-  profile.provenance.source = "bridge/read-world.cjs dump actors";
+  profile.provenance.source = "bridge/foundry/read-world.cjs dump actors";
 
   // A roll spec is authored from the system's own entry points; the heuristics
   // cannot discover one, because "which exported function rolls a check" is not

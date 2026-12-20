@@ -28,9 +28,9 @@ Start of session, from the repo root:
 ```
 python3 -m playkit brief campaigns/<campaign>/scenario.yaml
 python3 -m worldengine status <campaign>
-node bridge/read-world.cjs actor <id|name>    # the player's real sheet
-node bridge/read-world.cjs scene <id|name>    # tokens, positions, hidden state
-node bridge/read-world.cjs messages --limit 10 # the dice log
+node bridge/foundry/read-world.cjs actor <id|name>    # the player's real sheet
+node bridge/foundry/read-world.cjs scene <id|name>    # tokens, positions, hidden state
+node bridge/foundry/read-world.cjs messages --limit 10 # the dice log
 ```
 
 Scene break, after the ledger entry:

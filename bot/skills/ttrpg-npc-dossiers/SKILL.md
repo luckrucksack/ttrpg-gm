@@ -98,8 +98,8 @@ a world id or a campaign name into this skill.
   content — never use it for campaign NPCs.
 - Verify by reading back (`search_journals` / `get_journal`) — a create call
   echoing success is not proof the page content landed.
-- **No toolseat in this session?** Use `foundry-call.py` from
-  `foundry-vtt-gm-operations` (`skills/…/scripts/foundry-call.py`): same stdio
+- **No toolseat in this session?** Use `bridge/foundry/foundry-call.py` in the
+  repo (the `foundry-vtt-gm-operations` skill names it too): same stdio
   bridge, callable from a plain shell, and it prefers the vendored patched
   build automatically (full pages — the stock server truncates at 500 chars).
 - **Backups:** Foundry keeps no automatic world backups here —

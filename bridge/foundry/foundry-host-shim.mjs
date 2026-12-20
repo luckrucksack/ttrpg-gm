@@ -14,12 +14,16 @@
  * app bundle are untouched.
  *
  *   FOUNDRY_LICENSED_HOST=chriss-air.lan \
- *     node bridge/foundry-host-shim.mjs --dataPath=... --port=30000 --world=...
+ *     node bridge/foundry/foundry-host-shim.mjs --dataPath=... --port=30000 --world=...
  *
  * It reads the licensed host out of license.json when the env var is absent, so
  * a re-signed license needs no edit here. The durable fixes are to set the
  * machine's HostName back to the licensed value, or to re-sign the license from
  * the Foundry website; this is the one that needs no sudo and no credentials.
+ *
+ * Not wired into launchd today: `com.hermes.foundryvtt` starts Foundry's own
+ * main.js, so the check above is unpatched and a hostname mismatch stops any
+ * world from launching. Point the job's second argument here to use it.
  */
 import os from "node:os";
 import fs from "node:fs";

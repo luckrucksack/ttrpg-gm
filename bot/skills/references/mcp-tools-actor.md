@@ -28,7 +28,7 @@ The patched `get_actor_details` reports HP, WP and SAN. Breaking point, skills
 and embedded items still need the world reader:
 
 ```
-node bridge/read-world.cjs actor <id|name>   # HP, WP, SAN, breaking point, every skill proficiency, embedded items
+node bridge/foundry/read-world.cjs actor <id|name>   # HP, WP, SAN, breaking point, every skill proficiency, embedded items
 ```
 
 `read-actor.cjs` remains as an alias for the actor command.

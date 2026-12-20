@@ -24,13 +24,17 @@ Foundry VTT (:30000)
 
 ### 0. Where the world runs
 
-Foundry VTT runs on **this Mac**, not on a separate box. `bridge/foundry-host-shim.mjs`
-serves the world headlessly on port 30000 (launchd job `com.hermes.foundryvtt`), the
-world is `deltagreen`, and four bridge processes connect to it. A reading of the
-Bmax mini PC in old notes is a migration *plan* (docs/archive/migration-mini-pc-2026-11-18.md),
-never the live setup. So "port 30000 does not answer" means the shim is restarting,
-never that the host lives elsewhere: check `pgrep -fl foundry-host-shim` before
-concluding anything about where Foundry is.
+Foundry VTT runs on **this Mac**, not on a separate box. The launchd job
+`com.hermes.foundryvtt` starts Foundry's own application
+(`/Applications/FoundryVTT.app/Contents/Resources/app/main.js`) with
+`--world=deltagreen --port=30000`, and four bridge processes connect to it. So
+"port 30000 does not answer" means that job is down, never that the host lives
+elsewhere: check `pgrep -fl 'app/main.js'` and
+`launchctl print gui/$(id -u)/com.hermes.foundryvtt` before concluding anything
+about where Foundry is. A reading of the Bmax mini PC in old notes is a migration
+*plan* (docs/archive/migration-mini-pc-2026-11-18.md), never the live setup.
+`bridge/foundry/foundry-host-shim.mjs` is an older headless launcher kept as a
+fallback; nothing runs it today.
 
 ### 1. Create a Foundry user for the MCP server
 
@@ -109,16 +113,16 @@ bash bridge/check.sh
 
 ## The hidden GM client (canvas road)
 
-`bridge/vtt.py` parks canvas operations on a queue and waits for a client in a GM
+`bridge/foundry/vtt.py` parks canvas operations on a queue and waits for a client in a GM
 seat to run them. With no such client every canvas command answers 503, which is
 correct and also the exact condition that tempts a bot to start clicking through
 the visible UI. So there is a second client that never appears on the desktop:
 
 ```bash
-node bridge/gm-client.mjs ensure     # start or reuse a headless Gamemaster client
-node bridge/gm-client.mjs status     # who is up, which world, which scene
-node bridge/gm-client.mjs eval "game.scenes.active.name"   # read world state
-node bridge/gm-client.mjs stop
+node bridge/foundry/gm-client.mjs ensure     # start or reuse a headless Gamemaster client
+node bridge/foundry/gm-client.mjs status     # who is up, which world, which scene
+node bridge/foundry/gm-client.mjs eval "game.scenes.active.name"   # read world state
+node bridge/foundry/gm-client.mjs stop
 ```
 
 It runs its own headless Chromium (profile `~/.ttrpg_gm/gm-client-profile`,

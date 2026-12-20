@@ -222,7 +222,7 @@ read and follow them; do not restate them here.
   (unset or invalid means uncapped). Do not author around a limit or set one
   "for safety" — a number becomes the permanent ceiling for every future read.
   On a stock server, long pages still truncate mid-sentence; read full text
-  from a copy of the world data with `scripts/read-journals.py`.
+  from a copy of the world data with `bridge/foundry/read-journals.py`.
 - **A hard limit or a missing tool in the bridge is patchable — patch the tool,
   don't reshape the content around it.** The profile runs a vendored build
   (`bridge/vendor/setup.sh` regenerates it from the pinned npm package and
@@ -300,8 +300,8 @@ read and follow them; do not restate them here.
   catch every list) or stale rosters linger; land the pass as a
   `docs+doctrine:` commit and push.
 - **Foundry runs on this host; a dead port is not evidence it lives somewhere
-  else.** `:30000` not answering means the host shim is restarting and nothing
-  more. Check `pgrep -fl foundry-host-shim` and the `com.hermes.foundryvtt`
+  else.** `:30000` not answering means the Foundry host job is restarting and
+  nothing more. Check `pgrep -fl 'app/main.js'` and the `com.hermes.foundryvtt`
   launchd job before saying anything about where Foundry is. Never restate a
   failed probe as "the host is another machine", even when older notes name
   one: a migration plan is not the live setup, and a wrong location reads to
@@ -338,7 +338,7 @@ read and follow them; do not restate them here.
   board, reactions, armor math, acid-weapon house numbers), creature
   description on first sight, the stall-and-notes protocol, weapon-model
   pinning to sheet stats, NPC confessions under pressure.
-- `scripts/foundry-call.py` — call any bridge tool from a plain shell (same
+- `bridge/foundry/foundry-call.py` — call any bridge tool from a plain shell (same
   stdio server the GM uses) when the session's toolset lacks `mcp_foundry_*`.
-- `scripts/read-journals.py` — dump the FULL text of every journal from a copy
+- `bridge/foundry/read-journals.py` — dump the FULL text of every journal from a copy
   of the world's data; bypasses the 500-char page cap (see Pitfalls).

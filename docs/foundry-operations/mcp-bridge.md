@@ -69,7 +69,7 @@ it distinguishes a *configured* bridge from an *authenticated* one.
   narrative-only; for the session-level play-anyway branch see
   `bot/skills/ttrpg-foundry-bridge.md` → GM operations, rule 2.
 - **No toolseat? Drive the bridge from a shell anyway.** The repo ships
-  `bridge/foundry-call.py`: it reads `MCP_FOUNDRY_PASSWORD` from the profile
+  `bridge/foundry/foundry-call.py`: it reads `MCP_FOUNDRY_PASSWORD` from the profile
   `.env`, pins the server cwd to the repo's `bridge/`, and speaks the same stdio
   JSON-RPC the Hermes client would — `list`, a single `tool '{json}'` call, or a
   `--file calls.json` batch. This is the proven path for creating journals and
@@ -110,10 +110,10 @@ patch), `start_combat`, `next_turn`,
 - **Journals: no update path — an edit is delete + recreate.** The vendored
   build has `create_journal_entry` and `delete_journal_entry`; nothing edits a
   page in place. Read first (`get_journal`), then delete, then recreate with the
-  same name and pages — `bridge/foundry-call.py --file calls.json` runs the
+  same name and pages — `bridge/foundry/foundry-call.py --file calls.json` runs the
   whole sequence in one session. A stock (unpatched) server instead has no
   journal delete and caps every page at 500 chars: there, edits are UI work and
-  `bridge/read-journals.py` recovers full text from a copy of the world data.
+  `bridge/foundry/read-journals.py` recovers full text from a copy of the world data.
 - **Authoring a journal with long or markup-heavy pages — assemble the call in a scratch script; never inline it in a shell argument.** Em dashes, quotes, and list markup mangle through shell quoting. The script builds the `[{"tool": "create_journal_entry", "args": {...}}]` payload (`json.dump(..., ensure_ascii=False)`; set `visibility` explicitly — `gm-only` for GM reference material), then `foundry-call.py --file calls.json` runs it; the create output returns the new id. **Verify by reading the target back**: `get_journal` on that id — every page present, bullets and em dashes round-trip through the patched build — and `get_world_summary`: the journal count must advance by exactly the number of entries created (the cheap parity check that the write landed).
 - **Stubs — never use:** `lookup_rule` and `diagnose_errors` return templated
   placeholders and consult no real source.
@@ -147,7 +147,7 @@ these as "not provisioned yet", not "broken".
   (`journal/`, `actors/`, `scenes/`, ...). Copy a collection, then read the
   copy; safe while Foundry runs. In the journal DB an entry is
   `!journal!<id>` and every PAGE is a separate `!journal.pages!<journalId>.<pageId>`
-  record holding the page HTML — `bridge/read-journals.py` turns them back
+  record holding the page HTML — `bridge/foundry/read-journals.py` turns them back
   into text.
 - `Data/Modules/`, `Data/Systems/` — installed modules and game systems.
 - `Config/` — server config (admin key, `options.json`, upnp). Reading `Data/`

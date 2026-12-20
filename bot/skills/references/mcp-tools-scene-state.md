@@ -30,6 +30,6 @@ timing out proves nothing — verify against the world (see
 
 ## Reading a scene directly
 
-`node bridge/read-world.cjs scene <id|name>` returns size, active flag, and
+`node bridge/foundry/read-world.cjs scene <id|name>` returns size, active flag, and
 every token with x, y, hidden, and actor id. Convert pixel coordinates to grid
 squares before describing positions.

@@ -6,7 +6,7 @@ never mirrors state and never updates the campaign record: Foundry stays the onl
 authority.
 
 ```
-player client (Foundry)          bridge/events.py            GM (agent)
+player client (Foundry)          bridge/foundry/events.py            GM (agent)
   module.js  ──POST /events──►  campaigns/active/events.jsonl  ──read──►
 ```
 
@@ -103,7 +103,7 @@ queue survives a page reload.
    The token is `TTRPG_EVENTS_TOKEN` in `~/.hermes/profiles/ttrpg/.env`; it is
    never printed, because a terminal transcript is the wrong place for a secret.
 
-Read the feed with `python3 bridge/events.py read --limit 20` (or `stats`).
+Read the feed with `python3 bridge/foundry/events.py read --limit 20` (or `stats`).
 
 ## Rolls
 

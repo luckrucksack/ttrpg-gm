@@ -18,7 +18,7 @@ Use for Foundry VTT MCP calls: actors, journals, combat.
 
 > Operating the canvas itself (scenes, tokens, drawings, pings, chat) is its own
 > skill: `ttrpg-vtt-table.md`. The MCP server has no scene or drawing tools, so
-> the canvas runs through `bridge/vtt.py` and the ttrpg-gm-bridge module. Read
+> the canvas runs through `bridge/foundry/vtt.py` and the ttrpg-gm-bridge module. Read
 > that skill before putting anything on the screen.
 
 The GM Bot talks to Foundry VTT through Hermes' native MCP client, which
@@ -38,11 +38,12 @@ or none do.
 - Tools missing from your toolset ⇒ Foundry or the bridge is down. Say so
   plainly and run narrative-only. **Never invent Foundry state.**
 - **Where the world runs.** Foundry serves from this Mac, not a separate box:
-  `bridge/foundry-host-shim.mjs` on port 30000 under launchd job
-  `com.hermes.foundryvtt`, world `deltagreen`. A port that does not answer means
-  the shim is restarting, never that the host lives on another machine. Confirm
-  with `pgrep -fl foundry-host-shim` before concluding anything about where
-  Foundry is; a note about a mini PC is a migration plan, not the live setup.
+  port 30000 under launchd job `com.hermes.foundryvtt`, which starts Foundry's
+  own application, world `deltagreen`. A port that does not answer means that job
+  is restarting, never that the host lives on another machine. Confirm with
+  `pgrep -fl 'app/main.js'` and `launchctl print gui/$(id -u)/com.hermes.foundryvtt`
+  before concluding anything about where Foundry is; a note about a mini PC is a
+  migration plan, not the live setup.
 - After a Foundry restart, call `mcp_foundry_refresh_world_data()` before
   trusting cached reads.
 

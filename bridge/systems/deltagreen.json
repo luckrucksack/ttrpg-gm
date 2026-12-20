@@ -131,6 +131,6 @@
     "actors_sampled": 11,
     "resolved_at": "2026-12-08",
     "world": "deltagreen",
-    "source": "bridge/read-world.cjs dump actors"
+    "source": "bridge/foundry/read-world.cjs dump actors"
   }
 }

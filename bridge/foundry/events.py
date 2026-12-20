@@ -5,9 +5,9 @@ The Foundry module (bridge/ttrpg-gm-bridge) posts what players did; this writes
 it down. It is a log, not a state store: Foundry owns state, and every event is
 a hint the GM must confirm against the authoritative read before acting on it.
 
-    python3 bridge/events.py serve            # listen on 127.0.0.1:8765
-    python3 bridge/events.py read --limit 20  # what players just did
-    python3 bridge/events.py stats
+    python3 bridge/foundry/events.py serve            # listen on 127.0.0.1:8765
+    python3 bridge/foundry/events.py read --limit 20  # what players just did
+    python3 bridge/foundry/events.py stats
 
 Auth: the module sends `Authorization: Bearer <token>`; the token is
 TTRPG_EVENTS_TOKEN from the ttrpg profile .env. Requests without it are refused,
@@ -34,7 +34,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 EVENTS_DIR = REPO / "campaigns" / "active"
 EVENTS_FILE = EVENTS_DIR / "events.jsonl"
 ENV_FILE = Path.home() / ".hermes" / "profiles" / "ttrpg" / ".env"
@@ -59,7 +59,7 @@ ROLL_WAIT = 25.0       # seconds to wait for the client to answer
 ROLL_KEEP = 300.0      # forget finished requests after this long
 # The one instruction that gets a caller back on the API road instead of the
 # visible UI. Reused so every failure message says the same thing.
-GM_HINT = ("run `node ~/ttrpg_gm/bridge/gm-client.mjs ensure` (headless GM client, "
+GM_HINT = ("run `node ~/ttrpg_gm/bridge/foundry/gm-client.mjs ensure` (headless GM client, "
            "no window, no focus change), then retry")
 
 
