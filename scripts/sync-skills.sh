@@ -95,13 +95,12 @@ for profile in "${PROFILES[@]}"; do
     [ -n "$name" ] || name="$(basename "$f" .md)"
     sync_one "$profile" "$f" "$root/$name" "$name"
   done
-  # Directory skills live at bot/skills/<name>/. `packages/` is the legacy
-  # layout and `references/` is handled on its own below; both are skipped here
-  # so neither can be installed twice.
+  # Directory skills live at bot/skills/<name>/; `references/` is handled on its
+  # own below so it cannot be installed twice.
   for d in "$REPO"/bot/skills/*/; do
     [ -d "$d" ] || continue
     name="$(basename "$d")"
-    case "$name" in packages|references) continue ;; esac
+    case "$name" in references) continue ;; esac
     sync_one "$profile" "$d" "$root/$name" "$name"
   done
 

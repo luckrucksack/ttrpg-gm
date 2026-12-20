@@ -1,5 +1,9 @@
 # Repository Layout
 
+What each directory is *for* — its kind, its entrance, and where a new file
+belongs — is `docs/architecture/containers.md`. This page is the file-level
+tree.
+
 ```
 ttrpg-gm/
 ├── .github/workflows/       # CI/CD pipelines
@@ -19,12 +23,14 @@ ttrpg-gm/
 │   ├── ttrpg-npc-dossiers/  # NPC dossier workflow
 │   └── ttrpg-world-engine/  # Worldengine reference
 ├── bridge/
-│   ├── vendor/              # Patched Foundry MCP bridge
+│   ├── foundry/             # Everything that speaks to Foundry
+│   ├── systems/             # Dice, roll requests, system rules
+│   ├── ttrpg-gm-bridge/     # The module that runs inside Foundry
+│   ├── vendor/              # Patched Foundry MCP bridge (generated)
 │   │   ├── foundryvtt-mcp/
-│   │   └── setup.sh         # Regenerates patched build
-│   └── cozyvtt/             # CozyVTT MCP bridge
-│       ├── launch_cozyvtt_mcp.py
-│       └── (cloned cozyvtt-mcp)
+│   │   └── setup.sh         # Regenerates the patched build
+│   └── cozyvtt/             # CozyVTT MCP bridge (own pyproject, own venv)
+│       └── launch_cozyvtt_mcp.py
 ├── worldengine/             # Offscreen timeline engine
 │   ├── __main__.py          # CLI entry
 │   ├── cli.py               # All commands
@@ -152,10 +158,13 @@ Pure Python, no external deps except stdlib. Deterministic.
 
 ### `bridge/` — VTT Connectors
 
-| Bridge | VTT | Language |
-|--------|-----|----------|
-| `vendor/foundryvtt-mcp/` | Foundry VTT | Node.js (MCP over stdio) |
-| `cozyvtt/` | CozyVTT | Python (MCP over stdio) |
+Five jobs live here, one per subdirectory: `foundry/` holds the readers and
+clients that speak to Foundry (a shell entrance, not a package), `systems/` the
+dice and roll rules for the table, `ttrpg-gm-bridge/` the module that runs
+inside Foundry, `vendor/` the generated patched MCP build, and `cozyvtt/` the
+whole CozyVTT bridge as its own subproject. `bash bridge/check.sh` proves the
+Foundry half end to end. `docs/architecture/containers.md` says which container
+a new file belongs in.
 
 ### `campaigns/` — Private Data
 
@@ -190,10 +199,11 @@ Campaign (campaigns/NAME/) ← Worldengine tick ← Events/Flags ← Model autho
 
 ## Adding a New Skill
 
-1. Create `bot/skills/ttrpg-new-skill/SKILL.md`
-2. Add to `scripts/sync-skills.sh` skill list
-3. Run `./scripts/sync-skills.sh --profile PROFILE`
-5. Doctor will verify it's installed
+1. Create `bot/skills/<name>/SKILL.md` (a directory) or `bot/skills/<name>.md`.
+2. Run `./scripts/sync-skills.sh` — it globs the directory, so there is no list
+   to edit. `--check` reports drift without changing anything.
+3. The profile installs it as a link to the repo copy, so the repo is the only
+   place the text lives.
 
 ---
 

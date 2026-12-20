@@ -1,15 +1,24 @@
 # Status
 
-**Current as of 2026-12-18.** What is live, what is next, and where things are.
+**Current as of 2026-12-20.** What is live, what is next, and where things are.
 History is in `CHANGELOG.md`.
 
 ## Live
 
 - **Foundry VTT runs on this Mac** and is where the game happens. World
   `deltagreen` on port 30000 under the launchd job `com.hermes.foundryvtt`, which
-  starts Foundry's own application. The GM is bridged to it; `bash
-  bridge/check.sh` is the gate (32 tools). The Bmax mini PC is a migration idea,
-  not the live setup.
+  starts Foundry's own application. The Bmax mini PC is a migration idea, not the
+  live setup.
+- **Foundry cannot open a world at the moment.** The Mac's hostname is
+  `MacBookAir`; the license is signed for `chriss-air.lan`. Verification failed
+  at the last start (2026-12-19 19:12:43), `/` redirects to `/license`, and
+  `/api/status` reports no active world, so `bash bridge/check.sh` fails at
+  authentication with "getJoinData returned no users" — the gate is red for this
+  reason and no other. The fix is already in the repo:
+  `bridge/foundry/foundry-host-shim.mjs` overrides the hostname inside the
+  Foundry process only, and the launchd job simply needs to start it instead of
+  `main.js`. Not done here because relaunching a world is the owner's call
+  (AGENTS.md).
 - **CozyVTT runs on this Mac too**, on port 8080, as the free-tabletop edition.
   `scripts/doctor-cozyvtt.sh` is its gate.
 - **Campaigns.** `delta-green-convergence` is finished. `extremophilia2` is
@@ -20,8 +29,9 @@ History is in `CHANGELOG.md`.
   converts it. It replaced the old `pipeline/` modules, which are gone.
 - **Doctrine.** `bot/skills/` holds the GM's rules: core identity, prep, voice
   directive, dialogue craft, narrator, prohibitions, campaign tools, the Foundry
-  bridge, and the CozyVTT bridge. They are shared into every GM profile and read
-  before narrating.
+  bridge, and the CozyVTT bridge. They are read before narrating. This repo copy
+  is the only copy: the profiles link to it, and `scripts/sync-skills.sh --check`
+  reports drift.
 - **Offscreen engine.** `worldengine/` is the clock and event table: in-game
   time, scheduled and flag triggers, the convergence queue, the freeze audit, the
   wrap-up pass. Advanced by hand at each scene break.
@@ -50,6 +60,8 @@ History is in `CHANGELOG.md`.
 
 - Install and verify: `scripts/install.sh`, `scripts/doctor.sh`; guide in
   `docs/quickstart.md`.
+- What each directory is for, and where a new file goes:
+  `docs/architecture/containers.md`.
 - Real state: `bridge/foundry/read-world.cjs` (every collection), `playkit`
   `play-state.json`, `worldengine` `engine.json`. Who owns which copy is
   `docs/foundry-operations/state-authority.md`.

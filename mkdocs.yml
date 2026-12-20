@@ -54,6 +54,7 @@ nav:
   - Setup wizard: setup-wizard.md
   - How it works:
       - Overview: architecture/overview.md
+      - Containers: architecture/containers.md
       - The offscreen clock: architecture/worldengine.md
       - Memory: architecture/memory.md
       - Bridges: architecture/bridges.md

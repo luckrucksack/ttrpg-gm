@@ -28,8 +28,8 @@ A license key pasted into chat is exposed — flag it and do not echo it back.
 
 Use the repo pipeline:
 ```
-python -m pipeline.ingest <adventure.pdf>          # MarkItDown -> LLM -> JSON
-python -m pipeline.import_foundry plan <output/>   # manifest generator, NOT a direct importer
+python3 -m adventurekit convert <adventure.pdf> --system deltagreen --backend foundry
+python3 -m adventurekit install <build>/modules/<name>   # copies it into Foundry's Data/modules
 ```
 Foundry writes happen through the MCP client. Actors and roll tables import
 manually because the bridge has no `create_actor` tool.

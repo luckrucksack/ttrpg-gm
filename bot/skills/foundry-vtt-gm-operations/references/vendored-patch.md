@@ -37,6 +37,11 @@ Upstream hard-codes things a live GM workflow needs to vary (a 500-char cap on
   create handler is the write-tool template, and the client's
   `modifyDocument(type, action, operation)` is the socket primitive (a delete
   is `('JournalEntry', 'delete', {ids: [id]})`, the same protocol as create).
+- A **mapping patch** (no new tool) needs no registration — one file, one swap.
+  The Delta Green vitals delta lives in `dist/foundry/client.js`
+  (`worldActorToFoundry`: `system.health` as the HP fallback, `system.wp`,
+  `system.sanity`) plus one card line in `tools/handlers/actors.js`. Prove it
+  with a real `get_actor_details` call; `check.sh`'s tool count does not change.
 - **`npm install --omit=dev` still runs lifecycle scripts.** A dev-only
   `prepare` hook (`husky`) fails the install with `command not found` — always
   add `--ignore-scripts` when vendoring for runtime. And the extracted tarball

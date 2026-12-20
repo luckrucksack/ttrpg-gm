@@ -3,6 +3,37 @@
 Chronological project history, newest first. Formerly STATUS.md. For the
 current state, see STATUS.md.
 
+**2026-12-20 (layout, bridge) — one home per kind of thing.**
+The repo was tangled in three ways. Two trees were dead: `pipeline/` was five
+shims that printed the command that replaced them, and `bot/skills/packages/`
+was a stale second copy of three skills that the live profiles link straight
+into the repo, so it could only drift. Both are gone, and the docs that pointed
+at them were corrected in the same pass.
+
+`bridge/` mixed five jobs in one directory, so the nine files that speak to
+Foundry now live in `bridge/foundry/` beside the CozyVTT subproject, the
+vendored build, the dice systems and the in-Foundry module. Three paths were
+relative to the old location and moved with them; two of them were silent
+(`events.py` and `vtt.py` had started resolving the repo root one level short,
+so the events daemon would have written `campaigns/active/events.jsonl` under
+`bridge/`). `tests/test_bridge_paths.py` now pins the root each tool derives, so
+the next move of this kind fails loudly instead of quietly.
+
+The repo copy of every GM skill is now the only copy: `bot/skills/foundry-vtt-gm-operations/scripts/`
+was deleted, the skill names `bridge/foundry/foundry-call.py` and
+`bridge/foundry/read-journals.py` instead, and `scripts/sync-skills.sh` no
+longer carries the legacy `packages/` layout.
+
+`docs/architecture/containers.md` is the map this was for: each top-level
+directory's kind (source, live state, generated, archive, docs), its one
+entrance, which containers deserve a tool surface and which do not, and where a
+new file goes.
+
+Foundry itself is broken and was not touched: the Mac's hostname no longer
+matches the licensed host, so no world can open and the bridge gate fails at
+authentication. `bridge/foundry/foundry-host-shim.mjs` is the existing fix and
+is not wired into launchd; that is the owner's call.
+
 **2026-12-07 (playkit, doctrine) — the adventure runtime, and the owner's rules written down.**
 `playkit/` added: a scenario is declared as data (nodes, clues, conclusions, clock,
 cast), fidelity is checked rather than hoped for, and improvisation is admitted
