@@ -53,7 +53,7 @@ globalThis.fetch = async (url, opts) => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fire = async (name, ...args) => { for (const fn of liveQ[name] || []) await fn(...args); };
 
-await import("/Users/chriscoon/ttrpg_gm/bridge/ttrpg-gm-bridge/scripts/module.js");
+await import(new URL("../bridge/ttrpg-gm-bridge/scripts/module.js", import.meta.url).href);
 for (const fn of onceQ.init || []) await fn();
 for (const fn of onceQ.ready || []) await fn();
 const api = game.modules.get("ttrpg-gm-bridge").api;
