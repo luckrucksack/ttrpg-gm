@@ -119,6 +119,11 @@ class ModelProposal(unittest.TestCase):
         self.assertIn("sanity", out["unresolved"])
 
 
+# This class is about one named world, so it says so rather than taking
+# whichever world Foundry happens to have active.
+DELTA_GREEN_WORLD = "deltagreen"
+
+
 class LiveDeltaGreen(unittest.TestCase):
     """The real world, read through the real reader."""
 
@@ -139,6 +144,7 @@ class LiveDeltaGreen(unittest.TestCase):
             text=True,
             timeout=180,
             cwd=REPO,
+            env={**os.environ, "FOUNDRY_WORLD": DELTA_GREEN_WORLD},
         )
         if proc.returncode != 0:
             raise AssertionError(proc.stderr[-2000:])
@@ -167,6 +173,7 @@ class LiveDeltaGreen(unittest.TestCase):
             text=True,
             timeout=180,
             cwd=REPO,
+            env={**os.environ, "FOUNDRY_WORLD": DELTA_GREEN_WORLD},
         )
         actors = json.loads(proc.stdout)
         self.assertEqual(len(actors), 11)

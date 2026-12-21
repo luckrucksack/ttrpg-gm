@@ -24,7 +24,8 @@
  * an unknown system falls back to a heuristic mapping that reports what it
  * could not resolve instead of guessing.
  *
- * Env: FOUNDRY_WORLD (default deltagreen)
+ * Env: FOUNDRY_WORLD (explicit world; else the only world there is,
+ *      else the one Foundry has active)
  *      CLASSIC_LEVEL (default Foundry's bundled module)
  */
 const fs = require("fs");
@@ -39,8 +40,27 @@ const limit = limitIdx >= 0 ? Number(argv[limitIdx + 1]) || 20 : 20;
 if (limitIdx >= 0) argv.splice(limitIdx, 2);
 
 const WORLDS_ROOT = path.join(os.homedir(), "Library/Application Support/FoundryVTT/Data/worlds");
-// Never assume a world name: honour the env var, else use the only world there
-// is, else say which ones exist.
+const FOUNDRY_CONFIG =
+  process.env.FOUNDRY_CONFIG ||
+  path.join(os.homedir(), "Library/Application Support/FoundryVTT/Config/options.json");
+
+// The world Foundry itself has active, read from Foundry's own config. That is
+// the only authoritative answer to which world is live, and the launchd job
+// sets the same value, so it is the right tie-breaker once several worlds
+// exist on disk.
+function activeWorld() {
+  try {
+    const cfg = JSON.parse(fs.readFileSync(FOUNDRY_CONFIG, "utf8"));
+    return typeof cfg.world === "string" && cfg.world ? cfg.world : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Never infer a world name. Order: an explicit FOUNDRY_WORLD, then the only
+// world there is, then the world Foundry has active; otherwise refuse and name
+// the candidates. A second world must not break every reader, and the wrong
+// world must never be read silently.
 function pickWorld() {
   if (process.env.FOUNDRY_WORLD) return process.env.FOUNDRY_WORLD;
   let dirs = [];
@@ -50,7 +70,11 @@ function pickWorld() {
     throw new Error("no Foundry data directory at " + WORLDS_ROOT);
   }
   if (dirs.length === 1) return dirs[0];
-  throw new Error(`several worlds (${dirs.join(", ")}) — set FOUNDRY_WORLD`);
+  const active = activeWorld();
+  if (active && dirs.includes(active)) return active;
+  throw new Error(
+    `several worlds (${dirs.join(", ")}) and none is named in ${FOUNDRY_CONFIG} — set FOUNDRY_WORLD`
+  );
 }
 const world = pickWorld();
 const dataRoot = path.join(WORLDS_ROOT, world, "data");
