@@ -17,6 +17,7 @@ Two properties matter as much as the extraction itself:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -457,6 +458,13 @@ def run(
     failed: list[str] = []
 
     for chunk in chunks:
+        # Reuse is keyed on the text this chunk actually read, which is what the
+        # artifacts always claimed to record. Keying it on the file instead left two
+        # bad options: redo the whole book after any repair, or reuse an extraction of
+        # text that is no longer there. An OCR pass over a scanned book improves some
+        # pages and leaves the rest exactly as they were, and only the text can tell
+        # those apart.
+        text_sha = hashlib.sha256(chunk.text.encode("utf-8")).hexdigest()
         artifact = out_dir / f"chunk-{chunk.index:03d}.json"
         data = None
         from_artifact = False
@@ -465,6 +473,9 @@ def run(
                 data = json.loads(artifact.read_text(encoding="utf-8"))
             except json.JSONDecodeError as err:
                 problems.append(f"{artifact.name}: unreadable ({err}); re-extracting")
+                data = None
+            if data is not None and data.get("text_sha256") not in (None, text_sha):
+                problems.append(f"{artifact.name}: extracted from different text; re-extracting")
                 data = None
             if data is not None and data.get("source_sha256") not in (None, source_sha):
                 problems.append(f"{artifact.name}: extracted from a different source; re-extracting")
@@ -490,6 +501,7 @@ def run(
                 )
                 continue
             data["source_sha256"] = source_sha
+            data["text_sha256"] = text_sha
             artifact.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         elif progress:
             progress(f"  {chunk.label}: reused")

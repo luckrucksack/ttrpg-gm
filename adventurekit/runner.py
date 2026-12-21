@@ -108,6 +108,9 @@ class Runner:
             existing = json.loads(meta.read_text(encoding="utf-8"))
             if existing.get("sha256") == source_stage.sha256_file(Path(path).expanduser()):
                 self.progress(f"source: reusing {existing['pages']} page(s)")
+                reused_ocr = source_stage.OcrRepair.from_dict(existing.get("ocr"))
+                if reused_ocr is not None:
+                    self.progress(f"  {reused_ocr.summary()}")
                 self.record("source", "reused", out, pages=existing["pages"])
                 return source_stage.Source(
                     path=Path(existing["path"]),
@@ -116,9 +119,12 @@ class Runner:
                     pages=tuple(source_stage.load_pages(out / "pages.json")),
                     markdown=(out / "source.md").read_text(encoding="utf-8"),
                     title=existing.get("title"),
+                    ocr=source_stage.OcrRepair.from_dict(existing.get("ocr")),
                 )
         self.progress(f"source: reading {path}")
         doc = source_stage.read(Path(path))
+        if doc.ocr is not None:
+            self.progress(f"  {doc.ocr.summary()}")
         source_stage.write(doc, out)
         self.record("source", "done", out, pages=len(doc.pages), chars=doc.char_count,
                     sha256=doc.sha256, kind=doc.kind)

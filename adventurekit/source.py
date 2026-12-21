@@ -14,9 +14,11 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os
 import re
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,6 +31,92 @@ HTML_SUFFIXES = {".html", ".htm"}
 
 class SourceError(RuntimeError):
     """The source could not be read at all."""
+
+
+#: A page whose text layer holds fewer characters than this is treated as an image
+#: page and read with OCR when the on-device reader is present. Measured on a
+#: scanned setting book: pages its text layer left completely empty came back as
+#: clean prose under OCR, while a genuinely decorative page came back as the same
+#: noise either way. The comparison in `read_pdf` decides which is which; this
+#: threshold only decides which pages are worth the render.
+OCR_MIN_CHARS = 200
+
+
+@dataclass(frozen=True)
+class OcrRepair:
+    """What the OCR pass did over an image-heavy PDF, or why it could not run.
+
+    An absent field would read as "no image pages here", which is a claim nobody
+    made, so `available` is recorded separately from the counts.
+    """
+
+    available: bool
+    tried: int
+    repaired: tuple[int, ...]
+
+    def to_dict(self) -> dict:
+        return {
+            "available": self.available,
+            "tried": self.tried,
+            "repaired": list(self.repaired),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict | None) -> "OcrRepair | None":
+        if not data:
+            return None
+        return cls(
+            available=bool(data.get("available")),
+            tried=int(data.get("tried") or 0),
+            repaired=tuple(data.get("repaired") or ()),
+        )
+
+    def summary(self) -> str:
+        if not self.available:
+            return (
+                "ocr: no reader on this machine, so pages the text layer left empty "
+                "stay empty (build vision-ocr from ~/.local/share/ocr/vision-ocr.swift)"
+            )
+        if not self.tried:
+            return "ocr: every page had text of its own; nothing to read from an image"
+        return f"ocr: read text from {len(self.repaired)} of {self.tried} image page(s)"
+
+
+def ocr_reader() -> str | None:
+    """The on-device OCR binary, when this machine has it.
+
+    Apple's Vision framework, compiled once to `vision-ocr`: the same engine the
+    `pdf-ocr` tool uses, called a page at a time so that only the pages that need it
+    are rendered. Nothing leaves the machine and there is no per-page cost.
+    """
+    found = shutil.which("vision-ocr")
+    if found:
+        return found
+    local = Path.home() / ".local" / "bin" / "vision-ocr"
+    return str(local) if local.exists() else None
+
+
+def _ocr_page(page, reader: str, dpi: int, timeout: int = 300) -> str | None:
+    """One page's text, read from a rendering of it. None when the reader fails.
+
+    A failure here is not fatal: the page keeps whatever its text layer had, and
+    the caller records that it was tried.
+    """
+    handle, tmp = tempfile.mkstemp(suffix=".png")
+    os.close(handle)
+    try:
+        page.get_pixmap(dpi=dpi).save(tmp)
+        proc = subprocess.run([reader, tmp], capture_output=True, text=True, timeout=timeout)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    finally:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip()
 
 
 @dataclass(frozen=True)
@@ -59,6 +147,9 @@ class Source:
     pages: tuple[Page, ...]
     markdown: str
     title: str | None = None
+    #: What the OCR pass over an image-heavy PDF did, or why it could not run.
+    #: Absent for sources that are not PDFs, where the question does not arise.
+    ocr: OcrRepair | None = None
 
     @property
     def char_count(self) -> int:
@@ -81,12 +172,25 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def read_pdf(path: Path) -> tuple[list[Page], str | None]:
-    """Per-page text with PyMuPDF, which is the only PDF reader installed here.
+def read_pdf(
+    path: Path,
+    *,
+    ocr_images: bool = True,
+    ocr_dpi: int = 300,
+    ocr_min_chars: int = OCR_MIN_CHARS,
+    progress=None,
+) -> tuple[list[Page], str | None, OcrRepair]:
+    """Per-page text with PyMuPDF, plus OCR for the pages that are pictures.
 
-    A page with no extractable text (a scanned page, or a full-page image) comes
+    A page with no extractable text (a scanned page, a full-page image, a map) comes
     back empty and is kept as an empty page rather than dropped, so page numbers
     stay true to the printed book.
+
+    Where a page carries too little text for the layer to be trusted, the page is
+    rendered and read with the on-device OCR reader, and its reading is kept only
+    when it found more than the layer did. That is what makes a scanned book usable
+    instead of a wall of gaps, and the page number still comes from the document
+    rather than from wherever the text was found.
     """
     try:
         import pymupdf  # type: ignore
@@ -95,8 +199,11 @@ def read_pdf(path: Path) -> tuple[list[Page], str | None]:
             "reading a PDF needs PyMuPDF: python3 -m pip install --user pymupdf"
         ) from err
 
+    reader = ocr_reader() if ocr_images else None
     pages: list[Page] = []
     title: str | None = None
+    tried = 0
+    repaired: list[int] = []
     try:
         document = pymupdf.open(path)
     except Exception as err:  # pymupdf raises its own error types
@@ -106,10 +213,29 @@ def read_pdf(path: Path) -> tuple[list[Page], str | None]:
         if meta_title.strip():
             title = meta_title.strip()
         for index, page in enumerate(document, start=1):
-            pages.append(Page(number=index, text=page.get_text("text").strip()))
+            text = page.get_text("text").strip()
+            if reader is not None and len(text) < ocr_min_chars:
+                tried += 1
+                read_back = _ocr_page(page, reader, ocr_dpi)
+                # Keep the reading only when it found more than the text layer did.
+                # A map, an illustration or a decorative page comes back from OCR as
+                # roughly the noise the layer already had, and keeping that would put
+                # junk where the honest answer is "this page is a picture".
+                if read_back and len(read_back) > max(2 * len(text), ocr_min_chars):
+                    text = read_back
+                    repaired.append(index)
+                    if progress:
+                        progress(
+                            f"  page {index}: {len(read_back)} characters read from an image"
+                        )
+            pages.append(Page(number=index, text=text))
     finally:
         document.close()
-    return pages, title
+    return (
+        pages,
+        title,
+        OcrRepair(available=reader is not None, tried=tried, repaired=tuple(repaired)),
+    )
 
 
 def markitdown_text(path: Path) -> str | None:
@@ -144,8 +270,9 @@ def read(path: Path) -> Source:
         raise SourceError(f"no such file: {path}")
 
     suffix = path.suffix.lower()
+    ocr: OcrRepair | None = None
     if suffix in PDF_SUFFIXES:
-        pages, title = read_pdf(path)
+        pages, title, ocr = read_pdf(path)
         markdown = "\n\n".join(
             (f"<!-- page {p.number} -->\n\n{p.text}" if p.number else p.text) for p in pages
         )
@@ -177,10 +304,25 @@ def read(path: Path) -> Source:
         title = _first_heading(rendered)
 
     if not pages or all(not p.text for p in pages):
-        raise SourceError(
-            f"{path} produced no text: it is a scan or an image-only PDF, which this "
-            "pipeline does not read. Run OCR over it first, then ingest the result."
-        )
+        # Two different situations that used to share one message. A machine with no
+        # OCR reader never read these pages, and one that has the reader and got
+        # nothing has read them and found nothing. Saying "run OCR first" to the
+        # first reader is advice they cannot take, because the tool is missing.
+        if ocr is not None and not ocr.available:
+            remedy = (
+                "there is no OCR reader on this machine, so the pages were never read. "
+                "Build vision-ocr from ~/.local/share/ocr/vision-ocr.swift, or run "
+                "`pdf-ocr` over the file and ingest the text it writes"
+            )
+        else:
+            remedy = "every page is a picture and OCR found no text on them either"
+        raise SourceError(f"{path} produced no text: {remedy}")
+
+    if not (title or "").strip():
+        # A source whose metadata and headings leave no title is named after the file
+        # it came from. "Untitled adventure" told a reader nothing about which book a
+        # build had read, and the file name is the one title every source has.
+        title = path.stem
 
     return Source(
         path=path,
@@ -189,6 +331,7 @@ def read(path: Path) -> Source:
         pages=tuple(pages),
         markdown=markdown,
         title=title,
+        ocr=ocr,
     )
 
 
@@ -223,6 +366,7 @@ def write(source: Source, out_dir: Path) -> dict[str, str]:
                 "pages": len(source.pages),
                 "chars": source.char_count,
                 "title": source.title,
+                "ocr": source.ocr.to_dict() if source.ocr else None,
             },
             indent=2,
             ensure_ascii=False,

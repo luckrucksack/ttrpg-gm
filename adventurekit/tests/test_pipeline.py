@@ -27,7 +27,9 @@ REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO))
 
 from adventurekit import enrich as enrich_stage  # noqa: E402
+from adventurekit import extract as extract_stage  # noqa: E402
 from adventurekit import ir, llm, render, runner, systems  # noqa: E402
+from adventurekit import source as source_stage  # noqa: E402
 from adventurekit import cli  # noqa: E402
 from adventurekit.inbox import _lock as inbox_lock, load_config  # noqa: E402
 
@@ -769,6 +771,141 @@ class ModelBudget(unittest.TestCase):
         # Measured on a 23,000-character chunk: 8,000 came back empty, 16,000
         # answered in full. A default at or below 8,000 is the old fault returning.
         self.assertGreater(llm.DEFAULT_MAX_TOKENS, 16_000)
+
+
+
+
+class CountingCompleter:
+    """Counts calls and answers with the least that passes as an extraction."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def __call__(self, system: str, user: str, **kwargs) -> dict:
+        self.calls += 1
+        return {
+            "chapters": [{"name": "One", "summary": "a chapter"}],
+            "scenes": [],
+            "npcs": [],
+            "items": [],
+            "tables": [],
+        }
+
+
+class ChunkReuse(unittest.TestCase):
+    """An artifact is reused for the text it read, not for the file it came from.
+
+    The artifacts have always claimed to record the text behind them. Keying the
+    reuse on the source file instead left two bad roads: re-send the whole book to
+    the model after any repair, or reuse an extraction of text that is no longer
+    there. A repaired page is exactly the case that tells them apart.
+    """
+
+    def test_an_unchanged_chunk_is_not_sent_to_the_model_again(self):
+        pages = [source_stage.Page(number=1, text="A" * 3000)]
+        with tempfile.TemporaryDirectory() as tmp:
+            counter = CountingCompleter()
+            extract_stage.run(pages, Path(tmp), "generic", counter, source_sha="sha-one")
+            self.assertEqual(counter.calls, 1)
+            extract_stage.run(pages, Path(tmp), "generic", counter, source_sha="sha-one")
+            self.assertEqual(counter.calls, 1, "the same text must not be extracted twice")
+
+    def test_a_repaired_chunk_is_extracted_again_from_the_same_file(self):
+        pages = [source_stage.Page(number=1, text="A" * 3000)]
+        with tempfile.TemporaryDirectory() as tmp:
+            counter = CountingCompleter()
+            extract_stage.run(pages, Path(tmp), "generic", counter, source_sha="sha-one")
+            self.assertEqual(counter.calls, 1)
+            # the same file, one page repaired: an image page that OCR could read
+            repaired = [source_stage.Page(number=1, text="B" * 3000)]
+            extract_stage.run(repaired, Path(tmp), "generic", counter, source_sha="sha-one")
+            self.assertEqual(
+                counter.calls, 2, "text that changed has to be read again, whatever the file hash says"
+            )
+
+
+class ImagePages(unittest.TestCase):
+    """A page that is a picture gets read from the picture, or says it could not be.
+
+    The failures this guards against are the quiet ones: a scanned book whose pages
+    are never read at all, and a run that keeps OCR noise as though it were text.
+    """
+
+    class FakePage:
+        def __init__(self, text):
+            self.text = text
+
+        def get_pixmap(self, dpi=300):
+            outer = self
+
+            class Pix:
+                def save(self, path):
+                    Path(path).write_text(outer.text)
+
+            return Pix()
+
+    def test_the_ocr_record_says_which_of_three_cases_it_is_in(self):
+        absent = source_stage.OcrRepair(available=False, tried=0, repaired=()).summary()
+        nothing = source_stage.OcrRepair(available=True, tried=0, repaired=()).summary()
+        some = source_stage.OcrRepair(available=True, tried=9, repaired=(1, 2, 3)).summary()
+        self.assertIn("no reader", absent)
+        self.assertIn("every page had text", nothing)
+        self.assertIn("read text from 3 of 9", some)
+
+    def test_a_page_with_no_text_layer_is_read_from_its_picture(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            reader = Path(tmp) / "reader"
+            reader.write_text("#!/bin/sh\necho 'Gnome Lands: the homeland is Zilargo.'\n")
+            reader.chmod(0o755)
+            text = source_stage._ocr_page(self.FakePage(""), str(reader), 300)
+            self.assertIn("Zilargo", text or "")
+
+    def test_a_failing_reader_leaves_the_page_alone_rather_than_raising(self):
+        self.assertIsNone(source_stage._ocr_page(self.FakePage(""), "/usr/bin/false", 300))
+
+    def test_the_ocr_record_survives_being_written_and_read_back(self):
+        original = source_stage.OcrRepair(available=True, tried=9, repaired=(2, 5, 7))
+        self.assertEqual(source_stage.OcrRepair.from_dict(original.to_dict()), original)
+        self.assertIsNone(source_stage.OcrRepair.from_dict(None))
+
+
+try:  # the PDF reader is optional on the host, so the PDF tests say when they skip
+    import pymupdf  # noqa: F401
+
+    HAVE_PYMUPDF = True
+except ImportError:  # pragma: no cover - depends on the host
+    HAVE_PYMUPDF = False
+
+
+class SourceTitle(unittest.TestCase):
+    """A source with no title of its own is named after the file, not "Untitled".
+
+    The book that produced "Untitled adventure" had no title in its metadata, and the
+    file name was the only name it had. A build that reads a book and calls it
+    Untitled is a build whose output cannot be told from any other book's.
+    """
+
+    def test_a_source_with_no_text_at_all_is_named_after_its_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Eberron Campaign Setting.md"
+            path.write_text("   \n\n")
+            self.assertEqual(source_stage.read(path).title, "Eberron Campaign Setting")
+
+    @unittest.skipUnless(HAVE_PYMUPDF, "pymupdf is not installed on this host")
+    def test_a_pdf_with_no_title_metadata_is_named_after_its_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Eberron Campaign Setting.pdf"
+            document = pymupdf.open()
+            page = document.new_page()
+            page.insert_text((72, 72), "The city of Sharn rises above the Dagger River.")
+            document.set_metadata({})
+            document.save(path)
+            document.close()
+            read = source_stage.read(path)
+            self.assertEqual(read.title, "Eberron Campaign Setting")
+            self.assertTrue(read.pages and read.pages[0].text)
+            self.assertIsNotNone(read.ocr)
+            self.assertTrue(read.ocr.available, "this host has the OCR reader")
 
 
 
