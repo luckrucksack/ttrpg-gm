@@ -824,6 +824,39 @@ class ChunkReuse(unittest.TestCase):
             )
 
 
+class TitleInputs(unittest.TestCase):
+    """The title is an input, so a late one has to reach the artifacts.
+
+    A book read before its file had a name was cached as "Untitled adventure" and
+    stayed that way however it was later named, because the reuse check compared the
+    source hash and nothing else.
+    """
+
+    def test_the_stamp_records_the_title_so_a_renamed_source_is_noticed(self):
+        pages = [source_stage.Page(number=1, text="A" * 3000)]
+        with tempfile.TemporaryDirectory() as tmp:
+            counter = CountingCompleter()
+            extract_stage.run(pages, Path(tmp), "generic", counter, title_hint="Old Name", source_sha="s")
+            stamp = Path(tmp) / "chunks.json"
+            self.assertEqual(json.loads(stamp.read_text())["title_hint"], "Old Name")
+            extract_stage.run(pages, Path(tmp), "generic", counter, title_hint="New Name", source_sha="s")
+            self.assertEqual(json.loads(stamp.read_text())["title_hint"], "New Name")
+            self.assertEqual(counter.calls, 1, "the chunks themselves were still reused")
+
+    def test_a_title_arriving_late_lands_on_the_adventure(self):
+        pages = [source_stage.Page(number=1, text="A" * 3000)]
+        with tempfile.TemporaryDirectory() as tmp:
+            counter = CountingCompleter()
+            first = extract_stage.run(pages, Path(tmp), "generic", counter, source_sha="s")
+            self.assertEqual(first.adventure.title, "Untitled adventure")
+            second = extract_stage.run(
+                pages, Path(tmp), "generic", counter,
+                title_hint="Eberron Campaign Setting", source_sha="s",
+            )
+            self.assertEqual(second.adventure.title, "Eberron Campaign Setting")
+            self.assertEqual(counter.calls, 1, "a title is not a reason to call the model again")
+
+
 class ImagePages(unittest.TestCase):
     """A page that is a picture gets read from the picture, or says it could not be.
 

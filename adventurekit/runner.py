@@ -145,12 +145,22 @@ class Runner:
         if ir_path.exists() and not force:
             stored = json.loads((out / "chunks.json").read_text(encoding="utf-8"))
             holes = (self.state["stages"].get("extract") or {}).get("detail", {}).get("failed") or []
-            if stored.get("source_sha256") == doc.sha256 and not holes:
+            # The title is an input like any other: it comes from the source, and a
+            # cached IR carrying an older one would keep it forever. A run that read a
+            # book as "Untitled adventure" would stay untitled however the book was
+            # later named.
+            title_changed = stored.get("title_hint") != doc.title
+            if stored.get("source_sha256") == doc.sha256 and not title_changed and not holes:
                 adventure = ir.load(ir_path)
                 self.progress(f"extract: reusing {ir_path.name} ({len(stored['labels'])} chunks)")
                 self.record("extract", "reused", ir_path, chunks=stored["count"],
                             counts=adventure.counts())
                 return adventure
+            if title_changed:
+                self.progress(
+                    f"extract: the source's title is now {doc.title!r}; merging again from "
+                    "the chunks already extracted"
+                )
             if holes:
                 # An extraction with holes in it is not a finished extraction, and
                 # reusing it would make the holes permanent.

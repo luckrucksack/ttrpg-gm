@@ -443,6 +443,7 @@ def run(
         json.dumps(
             {
                 "source_sha256": source_sha,
+                "title_hint": title_hint,
                 "count": len(chunks),
                 "labels": [c.label for c in chunks],
             },
