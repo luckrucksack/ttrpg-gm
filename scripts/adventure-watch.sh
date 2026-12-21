@@ -15,15 +15,6 @@ mkdir -p adventures/inbox adventures/done
 # The launchd job has no PATH of its own worth trusting.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
 
-# A python.org framework interpreter on macOS trusts no CA store of its own, so
-# every HTTPS call from a launchd context fails with CERTIFICATE_VERIFY_FAILED
-# while the same code works in a shell. Point it at the bundle the system ships.
-# `adventurekit.llm` also resolves this itself; this line covers anything else
-# the job may run.
-if [ -z "${SSL_CERT_FILE:-}" ] && [ -f /etc/ssl/cert.pem ]; then
-  export SSL_CERT_FILE=/etc/ssl/cert.pem
-fi
-
 # launchd's environment is not the shell's, and `python3` on a stock PATH is not
 # always one that can read a PDF. The resolver tests for the capability and the
 # chosen interpreter goes in the log, so a conversion that could not read the
@@ -33,10 +24,13 @@ fi
 
 PY="$(pick_python || true)"
 if [ -z "$PY" ]; then
-  echo "adventure-watch: no python3 here can import pymupdf, so a PDF cannot be read." >&2
-  echo "adventure-watch: install it into one of these:" >&2
-  pick_python_candidates | sed 's/^/  /' >&2
-  echo "adventure-watch:   <python> -m pip install --user pymupdf" >&2
+  echo "adventure-watch: no python3 here can both read a PDF and verify a certificate." >&2
+  echo "adventure-watch: what each candidate is missing:" >&2
+  while IFS= read -r candidate; do
+    [ -x "$candidate" ] || continue
+    printf '  %-32s %s\n' "$candidate" "$(pick_python_gaps "$candidate")" >&2
+  done < <(pick_python_candidates)
+  echo "adventure-watch:   <python> -m pip install --user pymupdf certifi" >&2
   exit 1
 fi
 

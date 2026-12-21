@@ -693,5 +693,31 @@ class InboxConfig(unittest.TestCase):
 
 
 
+
+class ModelTrust(unittest.TestCase):
+    """A run that cannot verify a certificate still reports success.
+
+    Every chunk fails, the failure is recorded as a gap, and the extraction comes
+    back empty with no error anywhere. The trust store is therefore part of the
+    pipeline's correctness rather than a deployment detail, and these are the cheap
+    half of that check: trust resolves to something, and the module names what it
+    resolved to so the doctor can answer the question the hollow run raises.
+    """
+
+    def test_a_trust_store_is_resolved(self):
+        context = llm._ssl_context()
+        self.assertGreater(
+            context.cert_store_stats().get("x509_ca", 0),
+            0,
+            "no trust store resolved: every model call would fail with "
+            "CERTIFICATE_VERIFY_FAILED and be recorded as an extraction gap",
+        )
+
+    def test_the_doctor_says_which_store_it_resolved(self):
+        self.assertNotEqual(llm.ca_source(), "unknown")
+        self.assertEqual(llm.describe()["ca_source"], llm.ca_source())
+
+
+
 if __name__ == "__main__":
     unittest.main()

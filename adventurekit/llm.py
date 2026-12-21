@@ -24,40 +24,75 @@ DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_TIMEOUT = 300
 
 #: Bundles to fall back on when the interpreter trusts nothing of its own.
-CA_BUNDLES = ("/etc/ssl/cert.pem", "/etc/openssl/cert.pem", "/usr/local/etc/ca-certificates.crt")
+CA_BUNDLES = (
+    "/etc/ssl/cert.pem",
+    "/etc/openssl/cert.pem",
+    "/usr/local/etc/ca-certificates.crt",
+)
 
+_ca_source = "unknown"
 _context_cache: "ssl.SSLContext | None" = None
 
 
 def _ssl_context() -> ssl.SSLContext:
     """An SSL context that actually trusts something.
 
-    A python.org framework interpreter on macOS ships no CA bundle and reads no
-    system trust store, so every HTTPS call from it fails with
-    CERTIFICATE_VERIFY_FAILED unless SSL_CERT_FILE happens to be set. That is
-    exactly the environment a launchd job runs in, so the failure appears only
-    from the watcher and never from a shell, which reads as "the pipeline is
-    broken in a way nobody can reproduce". Prefer the interpreter's own trust,
-    then SSL_CERT_FILE, then the bundle macOS itself ships. A CA file that
-    exists but will not load is skipped rather than fatal: the next candidate is
-    the better answer.
+    A python.org framework interpreter on macOS ships no CA bundle of its own: its
+    default path points at a certifi bundle that exists only once `pip install
+    certifi` has put one there. Until then every HTTPS call from it fails with
+    CERTIFICATE_VERIFY_FAILED, which is what a launchd job sees while the same code
+    works in a shell that happens to export SSL_CERT_FILE. The failure is caught per
+    chunk and recorded as a gap, so the run reports success with an empty
+    extraction instead of saying it could not reach the model.
+
+    Order: whatever the interpreter already trusts, then certifi, then
+    SSL_CERT_FILE, then the bundle the platform ships. A candidate that exists but
+    will not load is skipped rather than fatal, because the next one is the better
+    answer. The one that won is kept for `ca_source()`.
     """
-    global _context_cache
+    global _ca_source, _context_cache
     if _context_cache is not None:
         return _context_cache
+
+    candidates: list[tuple[str, str]] = []
+    try:
+        import certifi  # noqa: PLC0415 - optional, and absent on a bare install
+
+        candidates.append(("certifi", certifi.where()))
+    except ImportError:
+        pass
+    from_env = os.environ.get("SSL_CERT_FILE")
+    if from_env:
+        candidates.append(("SSL_CERT_FILE", from_env))
+    candidates += [(path, path) for path in CA_BUNDLES]
+
+    # The interpreter's own store first: on Linux and Homebrew that is the
+    # operating system's certificate store, and an operator's SSL_CERT_FILE is
+    # already folded into it.
     context = ssl.create_default_context()
     if context.cert_store_stats().get("x509_ca"):
-        _context_cache = context
-        return context
-    for path in (os.environ.get("SSL_CERT_FILE"),) + CA_BUNDLES:
-        if path and os.path.exists(path):
-            try:
-                _context_cache = ssl.create_default_context(cafile=path)
-                return _context_cache
-            except (ssl.SSLError, OSError):
-                continue
-    _context_cache = context
-    return context
+        _context_cache, _ca_source = context, "interpreter default"
+        return _context_cache
+
+    for name, path in candidates:
+        if not os.path.exists(path):
+            continue
+        try:
+            loaded = ssl.create_default_context(cafile=path)
+        except (ssl.SSLError, OSError):
+            continue
+        if loaded.cert_store_stats().get("x509_ca"):
+            _context_cache, _ca_source = loaded, f"{name} ({path})"
+            return _context_cache
+
+    _context_cache, _ca_source = context, "none"
+    return _context_cache
+
+
+def ca_source() -> str:
+    """Which trust store the context resolved to, for the doctor to print."""
+    _ssl_context()
+    return _ca_source
 
 
 class LlmError(RuntimeError):
@@ -232,9 +267,16 @@ def parse_json(text: str) -> dict[str, Any]:
 
 
 def describe() -> dict[str, Any]:
-    """What the doctor prints: which model, and whether a key was found."""
+    """What the doctor prints: which model, whether a key was found, and which
+    certificate store the interpreter resolved.
+
+    The trust store is reported because a run that cannot verify a certificate
+    records every chunk as a gap and then reports success, so "which store is this
+    using" is the first question a hollow extraction raises.
+    """
     return {
         "model": model(),
         "base_url": base_url(),
         "key": "found" if api_key() else "missing",
+        "ca_source": ca_source(),
     }

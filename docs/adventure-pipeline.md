@@ -194,11 +194,29 @@ can. The watcher used to inherit whichever one `PATH` found, so a PDF dropped in
 the folder failed there while the identical command worked by hand, and a
 markdown file hid it because markdown needs no PDF reader. `scripts/pick-python.sh`
 holds one resolver, sourced by the watcher and by `scripts/doctor.sh`: it tests the
-candidates for `import pymupdf`, the chosen one goes in the log, and a machine with
-none of them refuses to run rather than converting without a reader.
+candidates for both capabilities the pipeline needs, the chosen one goes in the log,
+and a machine with none of them refuses to run rather than converting with a reader
+that cannot do the job. `pick_python_gaps` names which capability a candidate is
+missing, so a refusal says the gap instead of the symptom.
 `adventurekit doctor` prints
 `sys.executable` beside the version for the same reason: "3.14.0" alone cannot
 tell you whether the run you are looking at is the run you tested.
+
+**The python that trusts nothing.** The second capability was found the same way,
+by watching a run. A python.org framework interpreter ships no CA bundle of its
+own: its default path points at a certifi bundle that exists only once
+`pip install certifi` has put one there. Until then every model call fails with
+`CERTIFICATE_VERIFY_FAILED`, and because that failure is caught per chunk and
+recorded as a gap, the run finishes reporting success with an empty extraction and
+no error line anywhere. The resolver now tests for a populated trust store as well,
+and it tests it offline, so an offline machine still converts.
+
+`adventurekit.llm` resolves trust for itself as well, in the order the resolver
+prefers: whatever the interpreter already trusts, then certifi, then
+`SSL_CERT_FILE`, then the bundle the platform ships. A candidate that exists but
+will not load is skipped rather than fatal. That covers a caller that never goes
+through the resolver, and `adventurekit doctor` prints the store it resolved under
+`ca_source`.
 
 ## The IR
 
