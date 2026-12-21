@@ -6,11 +6,11 @@ author: Hermes Agent
 license: MIT
 metadata:
   hermes:
-    tags: [ttrpg, ttrpg, campaign, tools]
+    tags: [ttrpg, campaign, tools]
 ---
 <!-- doctrine: repo (this repo copy at ttrpg_gm/bot/skills/ttrpg-campaign-tools.md is canonical) -->
-<!-- CONFLICT: profile distribution mechanism differs between A ("profile copies are synced from it by scripts/sync-skills.sh") and B ("profile copies are symlinks"). Both preserved pending human resolution. -->
-<!-- CONFLICT: frontmatter description differs between A ("Use for session logs, campaign state, and memory upkeep.") and B ("Session log format, memory architecture, between-session routines, session initiation and conclusion for campaign state management."). A's shorter description is active in YAML; B's longer description is preserved here. -->
+<!-- resolved 2026-12-21: distribution is both — profile copies are symlinked into this repo where the path allows it, and scripts/sync-skills.sh covers the rest. -->
+<!-- resolved 2026-12-21: the short description is canonical because a skill index caps descriptions at 60 characters; the longer variant described the pre-split file. -->
 
 # TTRPG Campaign Tools: Session & World Management
 
