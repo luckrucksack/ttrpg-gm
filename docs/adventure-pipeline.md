@@ -58,6 +58,17 @@ and talks to OpenRouter directly, so the pipeline has no dependency on an SDK
 being installed in whatever python runs it. `Completer` is the seam: the tests
 pass a stub and run the whole pipeline with no network.
 
+**The budget holds the thinking and the answer together.** The model is a
+reasoning model, and on this route the tokens it spends thinking are billed
+against `max_tokens`; a cap on that thinking is accepted and then ignored.
+Measured on a 23,000-character chunk of a setting book: at 8,000 the entire budget
+went on reasoning and the answer arrived empty, at 16,000 it answered in full, and
+an unused ceiling costs nothing. The old default of 8,000 therefore turned every
+chunk into a gap, because the retries hit the same wall, and the run finished
+reporting success with an empty extraction. `DEFAULT_MAX_TOKENS` is now well clear
+of the measured need, and `read_completion` reports truncation as the budget it is
+rather than as a model that said nothing.
+
 What the model returns is not trusted. Numbers that come from a printed stat
 block are kept verbatim and separately from the narrative fields, and a fact with
 no page behind it is marked inferred.

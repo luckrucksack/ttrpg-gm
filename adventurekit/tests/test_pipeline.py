@@ -719,5 +719,58 @@ class ModelTrust(unittest.TestCase):
 
 
 
+
+class ModelBudget(unittest.TestCase):
+    """The budget has to hold the thinking and the answer together.
+
+    This model bills its reasoning against `max_tokens` on the route the package
+    uses, and the route ignores a cap on that reasoning. At 8,000 the whole budget
+    went on thought, the answer arrived empty, every retry hit the same wall, and a
+    423-page book extracted as nothing while the run reported success. These are the
+    envelope shapes that produced that, asserted without a network.
+    """
+
+    @staticmethod
+    def envelope(finish, content=None, reasoning=None, reasoning_tokens=None):
+        message = {"role": "assistant"}
+        if content is not None:
+            message["content"] = content
+        if reasoning is not None:
+            message["reasoning"] = reasoning
+        envelope = {"choices": [{"finish_reason": finish, "message": message}]}
+        if reasoning_tokens is not None:
+            envelope["usage"] = {"completion_tokens_details": {"reasoning_tokens": reasoning_tokens}}
+        return envelope
+
+    def test_a_budget_spent_on_reasoning_is_reported_as_the_budget(self):
+        with self.assertRaises(llm.LlmError) as caught:
+            llm.read_completion(self.envelope("length", content="", reasoning="x", reasoning_tokens=8000), 8000)
+        message = str(caught.exception)
+        self.assertIn("max_tokens=8000", message)
+        self.assertIn("reasoning", message)
+
+    def test_an_answer_cut_off_mid_json_is_reported_as_the_budget(self):
+        with self.assertRaises(llm.LlmError) as caught:
+            llm.read_completion(self.envelope("length", content='{"a": "unterminated'), 8000)
+        self.assertIn("max_tokens=8000", str(caught.exception))
+
+    def test_a_complete_answer_at_the_limit_is_still_accepted(self):
+        self.assertEqual(
+            llm.read_completion(self.envelope("length", content='{"ok": true}'), 8000),
+            {"ok": True},
+        )
+
+    def test_an_empty_answer_without_truncation_names_what_it_saw(self):
+        with self.assertRaises(llm.LlmError) as caught:
+            llm.read_completion(self.envelope("stop", content="", reasoning="thought"), 8000)
+        self.assertIn("finish_reason='stop'", str(caught.exception))
+
+    def test_the_default_budget_clears_the_measured_need(self):
+        # Measured on a 23,000-character chunk: 8,000 came back empty, 16,000
+        # answered in full. A default at or below 8,000 is the old fault returning.
+        self.assertGreater(llm.DEFAULT_MAX_TOKENS, 16_000)
+
+
+
 if __name__ == "__main__":
     unittest.main()

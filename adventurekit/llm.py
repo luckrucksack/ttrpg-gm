@@ -23,6 +23,14 @@ DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
 DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_TIMEOUT = 300
 
+#: How much of an answer to allow. A reasoning model bills its thinking against
+#: this budget on the route this package uses, so the number has to hold the
+#: thinking and the answer together. Measured on a 23,000-character chunk of a
+#: setting book: 8,000 came back empty with every token spent on reasoning, 16,000
+#: answered in full, and an unused ceiling costs nothing, so this sits well clear of
+#: the measured need rather than close to it.
+DEFAULT_MAX_TOKENS = 32_000
+
 #: Bundles to fall back on when the interpreter trusts nothing of its own.
 CA_BUNDLES = (
     "/etc/ssl/cert.pem",
@@ -102,7 +110,7 @@ class LlmError(RuntimeError):
 class Completer(Protocol):
     """Anything that turns a system prompt and a user prompt into a JSON object."""
 
-    def __call__(self, system: str, user: str, *, max_tokens: int = 8000) -> dict[str, Any]: ...
+    def __call__(self, system: str, user: str, *, max_tokens: int = DEFAULT_MAX_TOKENS) -> dict[str, Any]: ...
 
 
 def api_key() -> str | None:
@@ -159,7 +167,7 @@ def openrouter(
     system: str,
     user: str,
     *,
-    max_tokens: int = 8000,
+    max_tokens: int = DEFAULT_MAX_TOKENS,
     temperature: float = 0.1,
     attempts: int = 3,
 ) -> dict[str, Any]:
@@ -216,15 +224,60 @@ def openrouter(
 
         if "error" in envelope:
             raise LlmError(f"model error: {str(envelope['error'])[:400]}")
-        choices = envelope.get("choices") or []
-        if not choices:
-            raise LlmError(f"model returned no choices: {raw[:200]}")
-        content = (choices[0].get("message") or {}).get("content")
-        if not content:
-            raise LlmError("model returned an empty message")
-        return parse_json(content)
+        return read_completion(envelope, max_tokens)
 
     raise last or LlmError("completion failed with no error recorded")
+
+
+def read_completion(envelope: dict[str, Any], max_tokens: int) -> dict[str, Any]:
+    """The answer out of a response envelope, or an error that names the fault.
+
+    Kept out of `openrouter` so a synthetic envelope can be tested without a
+    network, because the faults handled here are the ones that reach a run as an
+    empty extraction rather than as a failure.
+
+    A reasoning model bills its thinking against `max_tokens`, and this route does
+    not honour a cap on that thinking, so a budget too small for both is spent
+    entirely on thought: the answer arrives empty, the caller retries into the same
+    wall, and every chunk becomes a gap. Truncation is reported as the budget it is,
+    and only after the answer has been tried, so a complete answer that happens to
+    sit at the limit is still accepted.
+    """
+    choices = envelope.get("choices") or []
+    if not choices:
+        raise LlmError(f"model returned no choices: {str(envelope)[:200]}")
+
+    choice = choices[0]
+    message = choice.get("message") or {}
+    content = message.get("content") or ""
+    finish = choice.get("finish_reason")
+    usage = envelope.get("usage") or {}
+    reason_tokens = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
+    spent_on_thought = (
+        f" ({reason_tokens} of them on reasoning)" if reason_tokens else ""
+    )
+
+    if not content:
+        if finish == "length":
+            raise LlmError(
+                f"the answer was cut off at max_tokens={max_tokens}{spent_on_thought} "
+                f"and arrived empty; raise max_tokens for this call"
+            )
+        raise LlmError(
+            f"model returned an empty message (finish_reason={finish!r}"
+            + (f", {len(message.get('reasoning') or '')} characters of reasoning" if message.get("reasoning") else "")
+            + ")"
+        )
+
+    try:
+        return parse_json(content)
+    except LlmError as err:
+        if finish == "length":
+            raise LlmError(
+                f"the answer was cut off at max_tokens={max_tokens}{spent_on_thought} "
+                f"after {len(content)} characters; raise max_tokens for this call"
+            ) from err
+        raise
 
 
 def parse_json(text: str) -> dict[str, Any]:
