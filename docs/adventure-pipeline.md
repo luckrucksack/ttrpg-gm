@@ -38,13 +38,25 @@ Each stage writes its artifact under `build/<name>/` and records in `run.json`
 which source hash it consumed. A failure at stage three does not throw away
 stages one and two: `--from enrich` picks up where it stopped, and `--only
 extract` runs one stage alone. Nothing is recomputed if its artifact is on disk
-and its input hash is unchanged.
+and its input hash is unchanged. For extraction that input hash is the text of
+the chunk itself, not of the file it came from, so repairing some pages re-reads
+those pages and leaves the rest of the book alone.
 
 ### source — `adventurekit/source.py`
 
 Reads the file page by page. PDF through `pymupdf`, markdown, text and HTML
 directly. The page number travels with the text from here on, because it is the
 only provenance that matters when someone later asks where a fact came from.
+
+**A page that is a picture is read from the picture.** A scanned book has pages
+with no text layer at all, and they used to arrive as empty pages and then as gaps.
+Where a page holds too little text for the layer to be trusted, the page is rendered
+and read with the on-device OCR reader, and the reading is kept only when it found
+more than the layer did: a map or an illustration comes back as the same noise either
+way, and that noise is worse than an empty page. The count of pages read this way is
+reported, and with no reader on the machine the run says so rather than staying
+quiet. A source with no title of its own is named after its file, so a build never
+calls a book Untitled.
 
 ### extract — `adventurekit/extract.py`, `adventurekit/llm.py`
 
