@@ -10,6 +10,14 @@
 #
 # Usage: bash bridge/check.sh [--list]
 #   --list  also print every registered tool name
+#
+# Proving Hermes itself resolves the password (as opposed to the credential being valid):
+#   hermes --profile ttrpg -z "Call the mcp_foundry_get_health_status tool and print its raw output."
+# `hermes --profile ttrpg mcp test foundry` proves only that the server starts and registers its
+# tools (it prints "✓ Connected" and 32 tools), because auth happens per tool call. Only the tool
+# call proves the ${env:MCP_FOUNDRY_PASSWORD} ref resolved from the profile .env; the "not set
+# (check ~/.hermes/.env); keeping the literal placeholder" warning is cosmetic noise from config
+# loads outside a profile secret scope.
 
 set -uo pipefail
 
