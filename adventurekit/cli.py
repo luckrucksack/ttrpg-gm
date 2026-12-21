@@ -253,7 +253,11 @@ def build_parser() -> argparse.ArgumentParser:
     inbox.add_argument("--inbox", help=f"default {DEFAULT_INBOX}")
     inbox.add_argument("--done", help=f"default {DEFAULT_DONE}")
     inbox.add_argument("--build", help=f"build root; default {DEFAULT_BUILD}")
-    inbox.add_argument("--system", default="generic")
+    # No default here on purpose: `load_config` reads adventures/inbox.json then
+    # inbox.local.json, and a value from the command line beats both. An argparse
+    # default of "generic" therefore counted as the operator saying so, and every
+    # unattended run extracted as generic no matter what the config files said.
+    inbox.add_argument("--system", default=None, help="deltagreen, dnd5e or generic; default from inbox.json")
     inbox.add_argument("--backend", action="append", default=None)
     inbox.add_argument("--campaign")
     inbox.add_argument("--force", action="store_true")

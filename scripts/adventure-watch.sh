@@ -15,6 +15,15 @@ mkdir -p adventures/inbox adventures/done
 # The launchd job has no PATH of its own worth trusting.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
 
+# A python.org framework interpreter on macOS trusts no CA store of its own, so
+# every HTTPS call from a launchd context fails with CERTIFICATE_VERIFY_FAILED
+# while the same code works in a shell. Point it at the bundle the system ships.
+# `adventurekit.llm` also resolves this itself; this line covers anything else
+# the job may run.
+if [ -z "${SSL_CERT_FILE:-}" ] && [ -f /etc/ssl/cert.pem ]; then
+  export SSL_CERT_FILE=/etc/ssl/cert.pem
+fi
+
 # launchd's environment is not the shell's, and `python3` on a stock PATH is not
 # always one that can read a PDF. The resolver tests for the capability and the
 # chosen interpreter goes in the log, so a conversion that could not read the

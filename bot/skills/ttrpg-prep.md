@@ -88,6 +88,12 @@ card.
   every named person off that adventure's own printed text
   (`python3 -m adventurekit convert <file> --system <system> --campaign <id>`),
   so a session that never opens the file still has them.
+- Run that through the resolver, never through a bare `python3`. This machine
+  carries more than one, and the one a non-login shell finds first cannot read a
+  PDF, so the ingest files the book under `failed/` and blames a missing PyMuPDF
+  while the same command works from a login shell. `scripts/adventure-watch.sh`
+  is the wrapper that resolves it by capability, and `adventurekit doctor` prints
+  the interpreter it chose.
 - A thin card is still a card. Where the module prints only a role and a stat
   block, the card says so in its note and the score is inferred from the work,
   not from a line about the person. Do not treat an inferred score as a fact

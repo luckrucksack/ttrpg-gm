@@ -28,7 +28,8 @@ sys.path.insert(0, str(REPO))
 
 from adventurekit import enrich as enrich_stage  # noqa: E402
 from adventurekit import ir, llm, render, runner, systems  # noqa: E402
-from adventurekit.inbox import _lock as inbox_lock  # noqa: E402
+from adventurekit import cli  # noqa: E402
+from adventurekit.inbox import _lock as inbox_lock, load_config  # noqa: E402
 
 FIXTURE = REPO / "adventurekit" / "fixtures" / "lantern-keepers.md"
 CLASSIC_LEVEL = Path(
@@ -650,6 +651,46 @@ class TestInboxLock(unittest.TestCase):
         with inbox_lock(inbox):
             self.assertEqual([p.name for p in inbox.iterdir()], [])
         self.assertTrue((tmp / ".inbox.lock").exists())
+
+
+
+class InboxConfig(unittest.TestCase):
+    """The config files lose only to a flag the operator actually typed.
+
+    The inbox subcommand's `--system` carried an argparse default of "generic",
+    and `load_config` lets the command line beat the config files, so every
+    unattended run extracted as generic no matter what `adventures/inbox.json`
+    or `adventures/inbox.local.json` said. The default is None now; this is the
+    check that keeps it that way.
+    """
+
+    def test_the_inbox_system_flag_has_no_default(self):
+        args = cli.build_parser().parse_args(["inbox"])
+        self.assertIsNone(
+            args.system,
+            "a default on inbox --system is read as the operator choosing it, "
+            "which silently overrides both config files",
+        )
+
+    def test_the_local_config_overrides_the_repo_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inbox = Path(tmp) / "adventures" / "inbox"
+            inbox.mkdir(parents=True)
+            (inbox.parent / "inbox.json").write_text(json.dumps({"system": "generic"}))
+            (inbox.parent / "inbox.local.json").write_text(
+                json.dumps({"system": "dnd5e", "campaign": "eberron"})
+            )
+            config = load_config(inbox, {"system": None, "backends": None, "campaign": None})
+            self.assertEqual(config["system"], "dnd5e")
+            self.assertEqual(config["campaign"], "eberron")
+
+    def test_a_flag_the_operator_typed_still_wins(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inbox = Path(tmp) / "adventures" / "inbox"
+            inbox.mkdir(parents=True)
+            (inbox.parent / "inbox.json").write_text(json.dumps({"system": "generic"}))
+            self.assertEqual(load_config(inbox, {"system": "dnd5e"})["system"], "dnd5e")
+
 
 
 if __name__ == "__main__":

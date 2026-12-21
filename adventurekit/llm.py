@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -21,6 +22,42 @@ from typing import Any, Protocol
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
 DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_TIMEOUT = 300
+
+#: Bundles to fall back on when the interpreter trusts nothing of its own.
+CA_BUNDLES = ("/etc/ssl/cert.pem", "/etc/openssl/cert.pem", "/usr/local/etc/ca-certificates.crt")
+
+_context_cache: "ssl.SSLContext | None" = None
+
+
+def _ssl_context() -> ssl.SSLContext:
+    """An SSL context that actually trusts something.
+
+    A python.org framework interpreter on macOS ships no CA bundle and reads no
+    system trust store, so every HTTPS call from it fails with
+    CERTIFICATE_VERIFY_FAILED unless SSL_CERT_FILE happens to be set. That is
+    exactly the environment a launchd job runs in, so the failure appears only
+    from the watcher and never from a shell, which reads as "the pipeline is
+    broken in a way nobody can reproduce". Prefer the interpreter's own trust,
+    then SSL_CERT_FILE, then the bundle macOS itself ships. A CA file that
+    exists but will not load is skipped rather than fatal: the next candidate is
+    the better answer.
+    """
+    global _context_cache
+    if _context_cache is not None:
+        return _context_cache
+    context = ssl.create_default_context()
+    if context.cert_store_stats().get("x509_ca"):
+        _context_cache = context
+        return context
+    for path in (os.environ.get("SSL_CERT_FILE"),) + CA_BUNDLES:
+        if path and os.path.exists(path):
+            try:
+                _context_cache = ssl.create_default_context(cafile=path)
+                return _context_cache
+            except (ssl.SSLError, OSError):
+                continue
+    _context_cache = context
+    return context
 
 
 class LlmError(RuntimeError):
@@ -122,7 +159,8 @@ def openrouter(
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=DEFAULT_TIMEOUT) as response:
+            with urllib.request.urlopen(request, timeout=DEFAULT_TIMEOUT,
+                                        context=_ssl_context()) as response:
                 raw = response.read().decode("utf-8")
         except urllib.error.HTTPError as err:
             detail = err.read().decode("utf-8", "replace")[:400]
