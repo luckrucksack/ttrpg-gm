@@ -22,8 +22,16 @@ History is in `CHANGELOG.md`.
   check itself when authentication fails, so the symptom names its own cause. When
   a world will not open, read the `[host-shim]` line in
   `~/.hermes/logs/foundry.error.log` first.
-- **CozyVTT runs on this Mac too**, on port 8080, as the free-tabletop edition.
-  `scripts/doctor-cozyvtt.sh` is its gate.
+- **CozyVTT is not running.** The source tree is at `~/CozyVTT`, and nothing runs
+  it: no container runtime is installed on this Mac at all. Docker, Podman,
+  Colima, Lima and UTM are all absent, and the Docker app and its state
+  directories are gone, removed during a disk cleanup. Port 8080 here belongs to
+  SearXNG, so the `http://localhost:8080` in the CozyVTT docs is that project's
+  own default rather than a service on this machine; 8443 is free. The
+  `bugbear-rodeo` profile the wizard configures does not exist either, so
+  `scripts/doctor-cozyvtt.sh` has no target to gate. Bringing the edition back
+  means reinstalling Docker and moving CozyVTT off SearXNG's port, which is a
+  decision about disk and ports rather than a repair.
 - **Campaigns.** `delta-green-convergence` is finished. `extremophilia2` is
   running. Campaign folders are untracked and private to this machine.
 - **Adventure intake.** `adventurekit/` turns a bought PDF into an installable
