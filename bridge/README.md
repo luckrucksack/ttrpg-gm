@@ -31,7 +31,7 @@ four bridge processes connect to it. So "port 30000 does not answer" means that
 job is down, never that the host lives elsewhere: check
 `pgrep -fl 'foundry-host-shim'` and
 `launchctl print gui/$(id -u)/com.hermes.foundryvtt` before concluding anything
-about where Foundry is. A reading of the Bmax mini PC in old notes is a migration
+about where Foundry is. A reading of the BOSGAME B100 mini PC in old notes is a migration
 *plan* (docs/archive/migration-mini-pc-2026-11-18.md), never the live setup.
 
 The shim is there for one reason: Foundry refuses to open a world when the

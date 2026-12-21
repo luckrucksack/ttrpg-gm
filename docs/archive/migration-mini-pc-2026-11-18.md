@@ -1,4 +1,20 @@
-# Moving the TTRPG GM stack to the Bmax B1 Pro
+# Moving the TTRPG GM stack to the BOSGAME B100 — SUPERSEDED
+
+> **Superseded 2026-12-21. Two things are wrong with everything below.**
+>
+> **1. The hardware was a guess.** The target machine is a **BOSGAME B100**: Intel Processor
+> N100 (4C/4T, up to 3.4 GHz), 16 GB DDR4 in a replaceable SO-DIMM slot, a 512 GB M.2 drive in
+> a **PCIe/NVMe-capable** 2280 slot plus a 2.5" SATA bay, one **2.5 GbE** port, and an **active
+> fan**. The "Bmax B1 Pro / Celeron N4000 / 8 GB soldered / 128 GB eMMC / SATA-only M.2" this
+> plan was written around came from a 2026-11-19 guess that nobody checked, and Chris corrected
+> it on 2026-12-21. Specs from the BOSGAME product page; see
+> `~/.hermes/runbooks/bosgame-b100-provisioning.md` §1.
+>
+> **2. The direction is inverted.** On 2026-12-21 Chris asked for the opposite split: the TTRPG
+> stack stays on the Mac, everything else moves to the B100. The live plan is
+> `~/.hermes/runbooks/bosgame-b100-provisioning.md`.
+>
+> This file is kept as the record of what was planned and why, not as instructions.
 
 Prepared 2026-11-18. Target: a dedicated, always-on AI Game Master machine.
 Source: this MacBook Air, which keeps working as client and cold backup until
@@ -6,25 +22,33 @@ the mini PC has proven itself.
 
 ## Verdict first
 
-The B1 Pro will run this stack, and it is the floor, not the sweet spot.
+**CORRECTED 2026-12-21 — the bullets below replace the Bmax B1 Pro hardware this section
+originally described. The verdict line and the reasoning that followed from the wrong numbers
+are struck out further down.**
 
-- **CPU:** Celeron N4000, 2 cores and 2 threads. All model inference is remote
-  (OpenRouter), so the CPU only serves Foundry's Node process, the Hermes
-  gateway, and the Python tooling. That is enough for one player. World loads
-  and journal searches will be noticeably slower than on the M1.
-- **RAM:** 8 GB LPDDR4, soldered, not upgradable. Enough for Foundry, the
-  gateway, the bridge, and the memory store if the machine stays headless. Do
-  not also run the browser, SearXNG, or camofox there.
-- **Storage:** this unit has 500 GB, so capacity is settled; the whole stack is
-  about 1.2 GB. The slot is **M.2 2280 SATA3**, not NVMe, so an NVMe drive
-  cannot be used and does not need to be bought. Confirm whether the 500 GB is
-  a SATA SSD or eMMC. Either works; the SSD is faster and wears better.
-- **Network:** Gigabit Ethernet. Use the cable, not Wi-Fi 5.
-- **Power:** 12 V, 24 W supply, fanless in most units. Good always-on box.
+The B100 will run this stack with room to spare, and it is no longer the floor.
 
-If the machine has not been bought yet, an Intel N100 mini PC is roughly four
-times the CPU and supports NVMe for about the same money. Since the B1 Pro is
-already in hand, this plan uses it.
+- **CPU:** Intel Processor N100, 4 cores and 4 threads, up to 3.4 GHz, 6 W TDP. All model
+  inference is remote (OpenRouter), so the CPU only serves Foundry's Node process, the Hermes
+  gateway, and the Python tooling. The N100 is about four times the Celeron N4000 this plan
+  assumed, and roughly 54% of this Mac's M1 in single-core, 36% in multi-core. Measured on this
+  Mac, Foundry's heaviest server-side operation (vending the whole world to a client) has a
+  median of 543 ms across 838 samples in the live log, so on the B100 it is about a second.
+- **RAM:** 16 GB DDR4, single channel, one SO-DIMM slot, replaceable — twice this Mac's 8 GB.
+  Foundry's published dedicated-server recommendation is 4 GB. The old "do not also run the
+  browser, SearXNG, or camofox there" line came from the wrong 8 GB figure and does not hold.
+- **Storage:** one M.2 2280 slot, **PCIe 3.0 NVMe-capable** (up to 2 TB), plus a 2.5" SATA bay
+  (up to 2 TB). BOSGAME ships a 512 GB M.2 drive, which some retail sheets describe as SATA-mode
+  and others as NVMe; the slot takes either, so a replacement NVMe drive is an option rather
+  than a mistake. The whole stack is under 3 GB, so capacity is settled.
+- **Network:** one 2.5 GbE port. Use the cable, not Wi-Fi 5.
+- **Cooling:** actively cooled — it has a fan. Dust is a maintenance item; this is not a
+  fanless box.
+
+Chris corrected the machine's identity on 2026-12-21 ("It's a Bosgame b100"); the specs above
+are from the BOSGAME product page and are cross-checked in
+`~/.hermes/runbooks/bosgame-b100-provisioning.md` §1, which also lists what to verify against
+the physical unit.
 
 ## Target architecture
 
@@ -123,8 +147,10 @@ already in hand, this plan uses it.
 
 ## Gotchas, in the order they will bite
 
-1. **SATA, not NVMe.** The M.2 slot is SATA3. Do not buy an NVMe drive for
-   this machine; the 500 GB it already has is enough.
+1. ~~**SATA, not NVMe.** The M.2 slot is SATA3. Do not buy an NVMe drive for
+   this machine; the 500 GB it already has is enough.~~
+   **Corrected:** the M.2 2280 slot is PCIe 3.0 NVMe-capable, and there is a 2.5" SATA bay
+   besides. Nothing needs buying, but an NVMe drive is a valid upgrade rather than a mistake.
 2. **Absolute paths.** The config and scripts are full of `/Users/chriscoon`.
    A blind copy will start and then fail to find the bridge, the skills, or the
    node binary.
@@ -135,13 +161,21 @@ already in hand, this plan uses it.
    Test it early. If it will not run on the mini PC, the fallback is to run
    without it for a session and migrate the store separately, not to point two
    machines at one store.
-6. **eMMC endurance.** Put Foundry data, logs, and backups on the SSD, and
-   rotate logs.
-7. **No browser on the server.** camofox and SearXNG stay on the Mac. The mini
-   PC runs Foundry, Hermes, and the bridge only.
+6. ~~**eMMC endurance.** Put Foundry data, logs, and backups on the SSD, and
+   rotate logs.~~
+   **Corrected:** there is no eMMC. The machine has a 512 GB M.2 drive; rotating logs is
+   still good hygiene, not a wear necessity.
+7. ~~**No browser on the server.** camofox and SearXNG stay on the Mac. The mini
+   PC runs Foundry, Hermes, and the bridge only.~~
+   **Corrected:** that restriction came from the wrong 8 GB RAM figure. The B100 has 16 GB
+   and can host camofox and SearXNG; with the 2026-12-21 split they are exactly what should
+   move there.
 
 ## Upgrade path
 
-If the N4000 proves too slow once real play starts, the same migration moves to
+~~If the N4000 proves too slow once real play starts, the same migration moves to
 an N100 or N150 mini PC with NVMe in an evening, because the data and profiles
-are already portable. The hard part is the path rewrite, not the hardware.
+are already portable. The hard part is the path rewrite, not the hardware.~~
+
+**Corrected:** this is the N100 machine the old upgrade path pointed at, so there is nothing
+to upgrade to. The data and profiles are portable, and the hard part remains the path rewrite.

@@ -8,7 +8,7 @@ History is in `CHANGELOG.md`.
 - **Foundry VTT runs on this Mac** and is where the game happens. World
   `deltagreen` on port 30000 under the launchd job `com.hermes.foundryvtt`, which
   starts `bridge/foundry/foundry-host-shim.mjs` rather than the app's `main.js`
-  directly. The Bmax mini PC is a migration idea, not the live setup.
+  directly. The BOSGAME B100 mini PC is a migration idea, not the live setup.
 - **The license trap, and how it is held closed.** This Mac's hostname is
   `MacBookAir`; the license is signed for `chriss-air.lan`, and Foundry refuses to
   open a world while they differ — it did exactly that on 2026-12-19, which is why
