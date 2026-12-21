@@ -1,9 +1,10 @@
 # campaigns/ — campaign data layer
 
 Campaign data is **not part of the codebase**. Everything under this directory is
-gitignored (licensed PDFs, character sheets, world state, session logs) and never
-enters the repo or GitHub. This README is the only tracked file here — it
-documents the layout contract.
+gitignored by default (licensed PDFs, character sheets, world state, session logs,
+and notes entangled with published scenarios) and never enters the repo or GitHub.
+Only this README and explicitly cleared owner-authored files allowlisted in
+`.gitignore` are tracked here — this README documents the layout contract.
 
 ## Which campaign folder is live
 
@@ -57,6 +58,8 @@ the file you point `ingest.py` at.
 
 ## Rules of the layer
 
-- Never commit anything under `campaigns/` except this README.
+- Never commit anything under `campaigns/` except this README and explicitly
+  cleared owner-authored files allowlisted in `.gitignore`. Nothing derived from a
+  published product may ever be committed.
 - `_inbox/` is staging only: sort acquisitions into the right campaign,
   don't leave organized structure there.

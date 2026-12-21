@@ -1,0 +1,153 @@
+{
+ "schema": "hermes-ttrpg-pc/1",
+ "campaign": "delta-green-convergence",
+ "updated": "2026-10-25",
+ "identity": {
+  "name": "Musky Jouse",
+  "profession": "Federal Agent",
+  "employer": "Federal Bureau of Investigation",
+  "sex": "Male",
+  "age": "30",
+  "nationality": "US",
+  "education": "J.D."
+ },
+ "foundry": {
+  "world": "deltagreen",
+  "actorId": "ap0mI1aC5BFJDL7O"
+ },
+ "derived": {
+  "hp": {
+   "value": 10,
+   "max": 14,
+   "min": 0
+  },
+  "wp": {
+   "value": 11,
+   "max": 15,
+   "min": 0
+  },
+  "san": {
+   "value": 75,
+   "breakingPoint": 60
+  },
+  "exhausted": false,
+  "wounds": "Fall on the slope at the county farm: bruised ribs, torn side. Treated as 4 HP."
+ },
+ "stats": {
+  "str": 14,
+  "con": 14,
+  "dex": 14,
+  "int": 16,
+  "pow": 15,
+  "cha": 16
+ },
+ "skills": {
+  "accounting": 10,
+  "alertness": 70,
+  "anthropology": 0,
+  "archeology": 0,
+  "artillery": 0,
+  "athletics": 30,
+  "bureaucracy": 40,
+  "computer_science": 0,
+  "criminology": 70,
+  "demolitions": 0,
+  "disguise": 10,
+  "dodge": 50,
+  "drive": 70,
+  "firearms": 50,
+  "first_aid": 10,
+  "forensics": 30,
+  "heavy_machinery": 10,
+  "heavy_weapons": 50,
+  "history": 10,
+  "humint": 60,
+  "law": 30,
+  "medicine": 0,
+  "melee_weapons": 30,
+  "navigate": 10,
+  "occult": 10,
+  "persuade": 70,
+  "pharmacy": 0,
+  "psychotherapy": 10,
+  "ride": 10,
+  "search": 50,
+  "sigint": 0,
+  "stealth": 30,
+  "surgery": 0,
+  "survival": 10,
+  "swim": 20,
+  "unarmed_combat": 60,
+  "unnatural": 0
+ },
+ "bonds": [
+  {
+   "name": "Anu X. Munchi Wonki",
+   "relationship": "Girlfriend. Sculptor, Cleveland.",
+   "score": 16,
+   "damaged": false,
+   "detail": "32, Finnish-Korean, builds rooms that no longer exist. First funded exhibition coming; he promised to be there. See musky-jouse-background.md."
+  }
+ ],
+ "motivations": [
+  "Protect the people who believe in me",
+  "Uncover the truth, even when it wrecks the operation",
+  "Bring monsters, human or otherwise, to justice",
+  "Prove I'm not the fuckup everyone thinks I am",
+  "Never let another informant die for me"
+ ],
+ "weapons": [
+  {
+   "name": "Medium pistol",
+   "skill": "firearms",
+   "damage": "1D10",
+   "range": "15M",
+   "ammo": "15",
+   "armorPiercing": 0,
+   "lethality": 0
+  },
+  {
+   "name": "Light rifle or carbine",
+   "skill": "firearms",
+   "damage": "1D12",
+   "range": "100M",
+   "ammo": "10 or 30",
+   "armorPiercing": 3,
+   "lethality": 10
+  },
+  {
+   "name": "Unarmed Attack",
+   "skill": "unarmed_combat",
+   "damage": "1D4-1",
+   "range": "0M",
+   "ammo": "",
+   "armorPiercing": 0,
+   "lethality": 0
+  }
+ ],
+ "armor": [
+  {
+   "name": "Kevlar vest",
+   "protection": 3
+  }
+ ],
+ "gear": [
+  "Badge and Credentials",
+  "Handcuffs",
+  "Notebook and Pen",
+  "Individual first aid kit (+20 to one First Aid roll)",
+  "Tactical light or weapon light",
+  "Earpiece communication set",
+  "Tablet computer or smartphone",
+  "County radio",
+  "Green box (trunk): two flasks of 18M hydrochloric acid in a camera bag, duct tape, work gloves, bolt cutters, 35mm camera, $1,200 cash, county maps"
+ ],
+ "advancement": {
+  "marked_skills": [
+   "search",
+   "stealth"
+  ],
+  "note": "Each marked skill improves 1D4 at session end, once per skill."
+ },
+ "background_file": "musky-jouse-background.md"
+}

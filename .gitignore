@@ -4,12 +4,27 @@
 
 # Campaign layer — data, never code
 # (licensed PDFs, character sheets, world state, adventure logs).
-# Only the layout README is tracked.
+# Only the layout README and explicitly cleared owner-authored files are tracked.
 campaigns/*
 !campaigns/README.md
+!campaigns/delta-green-convergence/
+campaigns/delta-green-convergence/*
+!campaigns/delta-green-convergence/musky-jouse-background.md
+!campaigns/delta-green-convergence/musky-jouse.json
+!campaigns/extremophilia/
+campaigns/extremophilia/*
+!campaigns/extremophilia/anu-canon.md
+!campaigns/extremophilia2/
+campaigns/extremophilia2/*
+!campaigns/extremophilia2/ai-gm-craft.md
+!campaigns/extremophilia2/anu-canon.md
+!campaigns/extremophilia2/drafts/
+campaigns/extremophilia2/drafts/*
+!campaigns/extremophilia2/drafts/bridge-chapter.md
 
 # No Python runtime needed (scripts run on the system python3)
 venv/
+.venv/
 logs/
 __pycache__/
 *.pyc
