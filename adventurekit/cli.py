@@ -167,8 +167,17 @@ def cmd_doctor(_args) -> int:
     markitdown = shutil.which("markitdown") or str(Path.home() / ".local/bin/markitdown")
     check("markitdown (optional)", Path(markitdown).exists(), markitdown)
 
-    described = llm.describe()
-    check("extraction key", described["key"] == "found", f"{described['model']} via {described['base_url']}")
+    try:
+        described = llm.describe()
+    except llm.LlmError as err:
+        check("extraction key", False, str(err))
+    else:
+        key_detail = f"{described['model']} via {described['base_url']}"
+        if described["key"] != "found":
+            looked = ", ".join(described["key_files"])
+            key_detail += (f"; looked in {looked}. Set OPENROUTER_API_KEY, or point "
+                           f"{llm.ENV_FILE_VAR} at the file that holds it")
+        check("extraction key", described["key"] == "found", key_detail)
 
     try:
         render.get("foundry")

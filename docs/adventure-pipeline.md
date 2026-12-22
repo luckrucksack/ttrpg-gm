@@ -305,3 +305,9 @@ scripts/doctor.sh
 library the pack writer needs, the extraction key, both backends, and an IR round
 trip. `scripts/doctor.sh` runs it as part of the repo's health check, so a broken
 install is visible before it is discovered at the table.
+
+The extraction key comes from `OPENROUTER_API_KEY`, or from a file named by
+`ADVENTUREKIT_ENV_FILE` (one path, or several separated by `:`), or from a `.env`
+beside the package. The library names no profile or bot; the caller that knows
+where this install keeps its key sets the variable, which is what
+`scripts/adventure-watch.sh` and `scripts/doctor.sh` do.

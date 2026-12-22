@@ -132,11 +132,14 @@ if [ -f "$REPO/adventurekit/__main__.py" ]; then
   # shellcheck source=pick-python.sh
   . "$REPO/scripts/pick-python.sh"
   AK_PY="$(pick_python || true)"
+  # The key lives in the profile's .env. The pipeline takes that path from the
+  # environment; resolving which profile is this script's job, not the library's.
+  AK_ENV="${ADVENTUREKIT_ENV_FILE:-$ENV_PATH}"
   if [ -z "$AK_PY" ]; then
     fail "no python3 here can import pymupdf"
     info "install it: python3 -m pip install --user pymupdf"
     printf '%s\n' "$(pick_python_candidates)" | sed 's/^/       tried /'
-  elif out="$(cd "$REPO" && "$AK_PY" -m adventurekit doctor 2>&1)"; then
+  elif out="$(cd "$REPO" && ADVENTUREKIT_ENV_FILE="$AK_ENV" "$AK_PY" -m adventurekit doctor 2>&1)"; then
     pass "adventure pipeline ready ($(printf '%s\n' "$out" | tail -1))"
   else
     fail "adventure pipeline not ready"

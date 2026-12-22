@@ -15,6 +15,12 @@ mkdir -p adventures/inbox adventures/done
 # The launchd job has no PATH of its own worth trusting.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
 
+# The pipeline reads its extraction key from the environment. This install keeps
+# it in the Hermes profile's .env, and which profile that is is a fact about this
+# machine, so it is named here, in the consumer, rather than in the library. Point
+# ADVENTUREKIT_ENV_FILE elsewhere to use a different key file.
+export ADVENTUREKIT_ENV_FILE="${ADVENTUREKIT_ENV_FILE:-$HOME/.hermes/profiles/ttrpg/.env}"
+
 # launchd's environment is not the shell's, and `python3` on a stock PATH is not
 # always one that can read a PDF. The resolver tests for the capability and the
 # chosen interpreter goes in the log, so a conversion that could not read the

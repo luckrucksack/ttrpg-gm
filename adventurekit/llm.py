@@ -23,6 +23,10 @@ DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
 DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_TIMEOUT = 300
 
+#: The env files to read for a key, when the environment has none. Named by the
+#: consumer, never by this package.
+ENV_FILE_VAR = "ADVENTUREKIT_ENV_FILE"
+
 #: How much of an answer to allow. A reasoning model bills its thinking against
 #: this budget on the route this package uses, so the number has to hold the
 #: thinking and the answer together. Measured on a 23,000-character chunk of a
@@ -113,23 +117,33 @@ class Completer(Protocol):
     def __call__(self, system: str, user: str, *, max_tokens: int = DEFAULT_MAX_TOKENS) -> dict[str, Any]: ...
 
 
-def api_key() -> str | None:
-    """The key, from the environment or the GM profile's `.env`.
+def env_files() -> list[str]:
+    """Where to look for a key when the environment does not carry one.
 
-    The pipeline runs from the repo, where the key is not exported; the GM
-    profiles hold it. Reading it here keeps the pipeline runnable by hand and by
-    the inbox watcher without a wrapper that sources a shell profile.
+    The library is installed by whoever wants it, so it has no opinion about
+    where a key lives and names no profile, bot or campaign. A consumer that
+    keeps its key in a file names it in `ADVENTUREKIT_ENV_FILE`, one path or
+    several separated by `os.pathsep`; the `.env` beside the package is read last
+    because that is where a hand-run install puts it.
+    """
+    named = [p for p in os.environ.get(ENV_FILE_VAR, "").split(os.pathsep) if p.strip()]
+    package = os.path.dirname(os.path.abspath(__file__))
+    return [*named, os.path.join(os.path.dirname(package), ".env")]
+
+
+def api_key() -> str | None:
+    """The key, from the environment or from the files `env_files()` names.
+
+    A named file that exists and cannot be read is an error rather than a missing
+    key: the key may be sitting in there behind a permissions problem, and a run
+    that treats it as absent fails later and less clearly.
     """
     for name in ("OPENROUTER_API_KEY", "ADVENTUREKIT_API_KEY"):
         value = os.environ.get(name)
         if value:
             return value
-    candidates = [
-        os.path.expanduser("~/.hermes/profiles/ttrpg/.env"),
-        os.path.expanduser("~/.hermes/profiles/extremophilia-actual-play/.env"),
-    ]
     unreadable: list[str] = []
-    for path in candidates:
+    for path in env_files():
         if not os.path.exists(path):
             continue
         try:
@@ -181,7 +195,8 @@ def openrouter(
     key = api_key()
     if not key:
         raise LlmError(
-            "no API key: set OPENROUTER_API_KEY, or run where a GM profile .env is readable"
+            "no API key: set OPENROUTER_API_KEY, or point "
+            f"{ENV_FILE_VAR} at a file that holds it"
         )
     payload = {
         "model": model(),
@@ -339,5 +354,6 @@ def describe() -> dict[str, Any]:
         "model": model(),
         "base_url": base_url(),
         "key": "found" if api_key() else "missing",
+        "key_files": [os.path.expanduser(p) for p in env_files()],
         "ca_source": ca_source(),
     }
