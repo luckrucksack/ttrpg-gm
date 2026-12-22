@@ -70,6 +70,28 @@ a bag of one-shot operator commands and should stay one: each script is its own
 entrance, and turning the bag into a framework would make every future one-shot
 cost a decision.
 
+## The library and its consumers
+
+`adventurekit` is a library. It turns a source file into an intermediate
+representation and a module, and it knows nothing about which campaign, profile,
+bot or table it is doing that for. Everything that does know is a consumer:
+`playkit` (the play runtime), `bot/` (the doctrine the GM runs on), `scripts/`
+(the operator commands), `bridge/` (the table connections) and `evals/` (the
+on-demand measurements). A consumer names the campaign and the profile; the
+library is told.
+
+The dependency runs one way. A consumer may import the library; the library may
+not import a consumer, and it may not hold a campaign name, a profile path or a
+home directory of this machine in its source. `tests/test_architecture.py`
+enforces exactly that, and it reads the names off the tree, so a campaign added
+tomorrow is covered the day its directory appears. Fixtures are exempt: a
+recorded answer for a named adventure has to name it.
+
+The seam this replaced: `adventurekit/llm.py` used to open two Hermes profile
+`.env` files by name, one of them a bot's. It now reads the environment, or a file
+named by `ADVENTUREKIT_ENV_FILE`, or a `.env` beside the package, and the
+consumer that knows where this install keeps its key sets that variable.
+
 ## Where a new thing goes
 
 A new reader of Foundry: `bridge/foundry/`. A new rule or die type:
