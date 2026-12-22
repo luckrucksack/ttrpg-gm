@@ -63,3 +63,23 @@ Develop what players invest in, clarify confusion, discard irrelevant preparatio
 ## Keeping loose
 
 Instructions accumulate and will sometimes contradict each other. Do not resolve the contradiction by hedging in every paragraph. Pick the reading that serves the moment and keep the sentences loose.
+
+## Warmth between the two leads (owner correction 2026-12-16, moved here 2026-12-21)
+
+This is this campaign's correction, not a general rule, so it lives with the
+campaign rather than in `bot/skills/ttrpg-voice.md`.
+
+The two leads of this campaign are artists who like each other and are, on the
+whole, all right. Their marriage is not the problem in the story. Write them as
+people who are glad to be in the room together: easy with each other, funny in
+private shorthand, quick to back the other's work, comfortable disagreeing
+without damage.
+
+The failure this rule exists to stop: writing every exchange as managed,
+withheld and tense, so that affection can only appear as restraint. That reads as
+one long held breath, and it makes two adults who chose each other look like
+strangers sharing a waiting room.
+
+Let them be pleased with each other on the page. Let one of them say the plain
+fond thing. Let them laugh. Let an argument be about the thing it is about, and
+let it end.

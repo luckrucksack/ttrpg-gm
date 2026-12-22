@@ -33,10 +33,16 @@ DEFAULT_SYSTEM = "deltagreen"
 
 
 def stage_of(system_prompt: str) -> str:
-    """Which stage asked. The two prompts are distinct and stay distinct."""
-    if "voice cards" in system_prompt.lower():
+    """Which stage asked, from the two prompts' own openings.
+
+    A prompt that opens neither way is a stage this recorder has not been taught,
+    and guessing would file its cost under the wrong heading, so it raises.
+    """
+    if system_prompt.startswith("You are the ingestion stage"):
+        return "extract"
+    if system_prompt.startswith("You write voice cards"):
         return "enrich"
-    return "extract"
+    raise ValueError(f"unknown stage prompt: {system_prompt[:60]!r}")
 
 
 class Recorder:
@@ -45,12 +51,12 @@ class Recorder:
     def __init__(self) -> None:
         self.calls: list[dict] = []
 
-    def __call__(self, system: str, user: str, **_kwargs) -> dict:
+    def __call__(self, system: str, user: str, **kwargs) -> dict:
         usage: dict = {}
-        answer = llm.openrouter(system, user, usage_sink=usage)
+        answer = llm.openrouter(system, user, **kwargs, usage_sink=usage)
         self.calls.append(
             {"stage": stage_of(system), "system": system, "user": user,
-             "answer": answer, "usage": usage}
+             "answer": answer, "usage": usage, "kwargs": kwargs}
         )
         return answer
 
@@ -94,12 +100,15 @@ def main(argv: list[str] | None = None) -> int:
                                                   "priced": True})
         prompt, completion = cost.tokens(call["usage"])
         entry["calls"] += 1
-        entry["prompt_tokens"] += prompt
-        entry["completion_tokens"] += completion
+        entry["prompt_tokens"] += prompt or 0
+        entry["completion_tokens"] += completion or 0
         money = cost.estimate(model, call["usage"])
         if money is None:
+            # A stage with one unpriced call is unpriced: half a price is a number
+            # that reads like the whole one.
             entry["priced"] = False
-        else:
+            entry["usd"] = None
+        elif entry["usd"] is not None:
             entry["usd"] += money
 
     meta = {
@@ -123,8 +132,9 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"recorded {len(recorder.calls)} call(s) from {model} to {out}")
     for name, entry in stages.items():
+        money = f"${entry['usd']:.4f}" if entry["usd"] is not None else "unpriced"
         print(f"  {name}: {entry['calls']} call(s), {entry['prompt_tokens']:,} in / "
-              f"{entry['completion_tokens']:,} out, ${entry['usd']:.4f}")
+              f"{entry['completion_tokens']:,} out, {money}")
     total = meta["usd_total"]
     print(f"  total: {'$%.4f' % total if total is not None else 'unpriced'}")
     return 0

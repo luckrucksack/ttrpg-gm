@@ -14,6 +14,7 @@ to record. Exits 1 when any check fails, so it can be run by hand after a change
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import tempfile
@@ -27,12 +28,17 @@ from . import cost
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_RECORDED = REPO / "adventurekit" / "fixtures" / "recorded" / "lantern-keepers"
 
-#: What the printed fixture says, counted off the file itself, so the score is
-#: about the source and not about what a stub was written to expect.
-TITLE = "The Lantern-Keepers of Ash Harbour"
-SCENES = 6          # the six `###` places under the three chapters
-PEOPLE = 2          # Aldous and Rennie
-CHAPTERS = 4        # three chapters and the appendix
+#: The checks read the fixture's own numbers from `expectations.json` beside the
+#: recording, so scoring a second adventure means writing that file, not editing
+#: this one.
+EXPECTATIONS = "expectations.json"
+
+
+def load_expectations(recorded: Path) -> dict:
+    path = recorded / EXPECTATIONS
+    if not path.exists():
+        raise SystemExit(f"no {EXPECTATIONS} at {path}; it says what the fixture must produce")
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 class Replay:
@@ -52,6 +58,11 @@ class Replay:
         self.used += 1
         if call["system"] != system:
             raise RuntimeError(f"call {self.used}: the system prompt changed since recording")
+        if call["user"] != user:
+            raise RuntimeError(
+                f"call {self.used}: the user prompt changed since recording, so the "
+                "recorded answer belongs to a different question; re-record"
+            )
         return call["answer"]
 
 
@@ -69,16 +80,18 @@ def _manifest(build: Path) -> dict:
 Check = tuple[str, Callable[..., bool]]
 
 
-def extract_checks(adventure: ir.Adventure, build: Path) -> list[Check]:
+def extract_checks(adventure: ir.Adventure, build: Path, want: dict) -> list[Check]:
+    marker = want.get("stat_block_marker", "")
     blocks = [n.statblock.text for n in adventure.npcs if n.statblock]
     return [
-        ("the printed title reaches the IR", lambda: adventure.title == TITLE),
+        ("the printed title reaches the IR", lambda: adventure.title == want["title"]),
         ("every link resolves", lambda: adventure.validate() == []),
-        (f"{CHAPTERS} printed divisions", lambda: len(adventure.chapters) == CHAPTERS),
-        (f"{SCENES} scenes", lambda: len(adventure.scenes) == SCENES),
-        (f"{PEOPLE} named people", lambda: len(adventure.npcs) == PEOPLE),
-        ("a printed stat block is kept verbatim",
-         lambda: any("STR" in text and len(text) > 40 for text in blocks)),
+        (f"{want['chapters']} printed divisions",
+         lambda: len(adventure.chapters) == want["chapters"]),
+        (f"{want['scenes']} scenes", lambda: len(adventure.scenes) == want["scenes"]),
+        (f"{want['people']} named people", lambda: len(adventure.npcs) == want["people"]),
+        (f"a printed stat block is kept verbatim ({marker} and more)",
+         lambda: any(marker in text and len(text) > 40 for text in blocks)),
         ("every scene carries its provenance",
          lambda: all(s.provenance.pages or s.provenance.heading for s in adventure.scenes)),
         ("no placeholder title", lambda: adventure.title != "Untitled adventure"),
@@ -100,20 +113,26 @@ def enrich_checks(adventure: ir.Adventure, enrichment, build: Path) -> list[Chec
     ]
 
 
-def render_checks(adventure: ir.Adventure, enrichment, build: Path, rendered) -> list[Check]:
+def render_checks(adventure: ir.Adventure, enrichment, build: Path, rendered,
+                  want: dict) -> list[Check]:
     document = _pack_document(build)
     actors = document["actors"]
     missing = " ".join(g.what for g in rendered.gaps).lower()
-    return [
+    checks: list[Check] = [
         ("the manifest declares an Adventure pack",
          lambda: _manifest(build)["packs"][0]["type"] == "Adventure"),
-        ("every scene reaches the pack", lambda: len(document["scenes"]) == len(adventure.scenes)),
-        ("the actor carries the printed numbers",
-         lambda: any(a["system"].get("statistics") for a in actors)),
+        ("every scene reaches the pack",
+         lambda: len(document["scenes"]) == len(adventure.scenes)),
         ("the missing map is a gap, not an invention",
          lambda: "map" in missing and all(not s["levels"][0]["background"]["src"]
                                           for s in document["scenes"])),
     ]
+    if want.get("foundry_statistics"):
+        # Only a system whose profile carries stat paths puts numbers on an actor,
+        # so this check belongs to that system and not to every fixture.
+        checks.append(("the actor carries the printed numbers",
+                       lambda: any(a["system"].get("statistics") for a in actors)))
+    return checks
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -129,8 +148,20 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     calls = json.loads(calls_path.read_text(encoding="utf-8"))
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    want = load_expectations(recorded)
 
     fixture = REPO / meta["fixture"]
+    if not fixture.exists():
+        print(f"no fixture at {fixture}", file=sys.stderr)
+        return 2
+    digest = hashlib.sha256(fixture.read_bytes()).hexdigest()
+    if digest != meta.get("sha256"):
+        print(
+            f"the fixture changed since it was recorded ({(meta.get('sha256') or '')[:12]} "
+            f"-> {digest[:12]}), so the recorded answers answer a different source; re-record",
+            file=sys.stderr,
+        )
+        return 2
     replay = Replay(calls)
     with tempfile.TemporaryDirectory(prefix="adventurekit-score-") as tmp:
         build = Path(tmp) / fixture.stem
@@ -139,9 +170,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         adventure, enrichment = result["adventure"], result["enrichment"]
         stages = [
-            ("extract", extract_checks(adventure, build)),
+            ("extract", extract_checks(adventure, build, want)),
             ("enrich", enrich_checks(adventure, enrichment, build)),
-            ("render", render_checks(adventure, enrichment, build, result["results"][0])),
+            ("render", render_checks(adventure, enrichment, build,
+                                     result["results"][0], want)),
         ]
         # Scored here, inside the build directory: the checks read files the run
         # wrote, and a lambda evaluated after the temp dir is cleaned up reports a
@@ -176,8 +208,12 @@ def main(argv: list[str] | None = None) -> int:
 
     total = meta.get("usd_total")
     print(f"{'total':8} {'':>8} {'':>6}  {'$%.4f' % total if total is not None else 'unpriced'}")
-    if replay.used != len(calls):
-        print(f"note: {len(calls) - replay.used} recorded call(s) were not asked for again")
+    unused = len(calls) - replay.used
+    if unused:
+        failures.append(
+            f"recording: {unused} recorded call(s) were not asked for again, so the "
+            "answers no longer line up with the pipeline; re-record"
+        )
     if failures:
         print("\nfailed checks:")
         for line in failures:

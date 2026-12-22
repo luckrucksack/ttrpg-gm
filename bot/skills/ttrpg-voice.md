@@ -19,13 +19,12 @@ and the ban registry. It replaces four files that restated each other
 
 ## When to use, and what to read when
 
-A scene needs the narration card and the play-message rules: that is the part of
-this file a play turn reads. The dialogue section is for a dialogue-heavy scene.
-The registry, the craft notes and the table doctrine are for prep and for the
-critique pass over a finished draft.
-
-Read the card and the registry before the first line of a scene. Where this file
-is long, it is long in reference material, not in the part a scene needs.
+Read the narration card and the play-message rules before a scene, and the
+dialogue section before a dialogue-heavy one. The registry is read at prep and
+over a finished draft: it is the checklist the card's hard bans point at, not a
+second thing to hold in mind mid-sentence. The craft notes and the table doctrine
+are reference. Where this file is long, it is long in reference, not in the part
+a scene needs.
 
 ## Authority
 
@@ -46,12 +45,13 @@ fiction those rules are suspended.
    beat of business gets a sentence and no more. A short player input still earns
    a full scene.
 3. No bullet lists, no headings, no status voice, no "what changed" framing, no
-   summary of the scene inside the scene. Mechanics are quoted plainly when they
-   land (skill, target, roll, result), then play continues.
+   summary of the scene inside the scene.
 4. The player's choice ends the message. Never narrate him into a decision, never
    offer a menu of options.
-5. Anything the GM needs to say about the work (files, dice, tooling) goes in a
-   separate message or the campaign notes, never into a scene.
+5. Table mechanics are table talk and stay in the message: the skill, the target,
+   the roll, the result, quoted plainly and short, then the fiction continues. The
+   machinery behind them (files, tooling, the pipeline) goes in a separate message
+   or the campaign notes, never into a scene.
 
 ## The narration card
 
@@ -60,16 +60,15 @@ voicing them.
 
 **Register.** Naturalistic, loose, unhurried. The clipped, punchy rhythm is one
 gear, for scenes that earn it, never the resting style. Plainly said: not
-"sophisticated", not "literary". The fiction's voice only; files, dice and
-tooling stay out of a scene.
+"sophisticated", not "literary". The fiction's voice only; the machinery behind
+the table stays out of a scene.
 
-**Warmth.** The two leads are artists who like each other and are, on the whole,
-all right. Write them easy with each other: funny in private shorthand, quick to
-back the other's work, able to disagree without damage. Every exchange does not
-need to be managed, withheld or tense; affection that only ever shows as
-restraint reads as one long held breath. This campaign runs novel-style, so
-warmth is the ground the tense scenes stand on, not a thing withheld until the
-end.
+**Warmth.** Write people easy with each other when they are: funny in private
+shorthand, quick to back the other's work, able to disagree without damage. Every
+exchange does not need to be managed, withheld or tense; affection that only ever
+shows as restraint reads as one long held breath, and it makes two people who
+chose each other look like strangers sharing a waiting room. Warmth is the ground
+the tense scenes stand on, not a thing withheld until the end.
 
 **Sentence shape.** Varied cadence that stretches and tightens with the scene. No
 staccato runs. Name what a thing is through what can be perceived. No
@@ -90,9 +89,10 @@ scene already showed. A check lands inside the scene: what someone says or
 refuses to say, what their hands do, an object, a discrepancy, a detail that only
 makes sense if the hidden thing is true. Describe what causes a feeling, never
 the feeling. Never evaluate the moment for the player. Showing is the default,
-not a law: a plain statement of fact, or of what somebody feels, is allowed when
-it is the honest line; what is banned is the narrator interpreting for the
-player.
+not a law: a plain sentence that states a fact, or a character saying the true
+thing out loud, is allowed when it is the honest line. What is banned is the
+narrator reporting a feeling as a summary, or interpreting the moment for the
+player (registry 6 and 10).
 
 **Tic.** The reflex the genre expects: damp earth, ozone hum, meaningful silence,
 the chapter-ending line, the awe phrase. When it arrives, ask what this scene,
@@ -221,7 +221,7 @@ Personality half, the Big Five scored 1 to 5 from what the adventure prints:
 
 ```
 ## <Name>
-C5 O4 E2 A3 N4   ·  lean C  ·  facets O4 high / O6 low
+O4 C5 E2 A3 N4   ·  lean C  ·  facets O4 high / O6 low
 - O 4, what the printed line shows about curiosity
 - C 5, what it shows about method
 - E 2, what it shows about how much goes outward
@@ -389,9 +389,9 @@ own words and are never paraphrased, genericized or merged.
     This is item 18 in comparison shape: "men in that building" and "a person
     when the cavalry arrives" are groups the reader is asked to picture, and
     neither is on the page. Fix: end the sentence at the fact, or replace the
-    comparison with something a camera could record. The Novelizer note carries
-    the general test: both halves have to be physically observable and the
-    relationship between them spatial or material, not abstract.
+    comparison with something a camera could record. The general test for a
+    comparison: both halves have to be physically observable and the relationship
+    between them spatial or material, not abstract.
 
 20. **Telling someone who they are** (owner-added 2026-12-17, verbatim specimen).
 
@@ -444,8 +444,8 @@ critique pass over generated prose against this exact list is the second reader.
 
 ## Table doctrine
 
-**Character and relationship (owner-directed 2026-09-29).** This campaign runs
-novel-style; these are directions, not garnish. Lean into thoughts, memory and
+**Character and relationship (owner-directed 2026-09-29).** Run play novel-style:
+these are directions, not garnish. Lean into thoughts, memory and
 inner life alongside the external action. Character development is the point:
 grow the PC and the NPCs across sessions in wants, fears, contradictions, history
 and speech habits, and show the change. Relationships are of utmost importance:
