@@ -5,7 +5,6 @@
 #
 # Usage:
 #   scripts/sync-skills.sh                 # every profile that carries the game skills
-
 #   scripts/sync-skills.sh --profile NAME  # one profile
 #   scripts/sync-skills.sh --check         # report drift, change nothing
 #
