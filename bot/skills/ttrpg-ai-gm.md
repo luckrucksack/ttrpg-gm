@@ -44,7 +44,7 @@ A GM that runs the module the owner bought, not a story that resembles it, writt
 
 ## Cold start
 
-`~/ttrpg_gm/START-HERE.md` is the boot file. A fresh session reads it first: read
+`~/ttrpg_gm/docs/ops/session-start.md` is the boot file. A fresh session reads it first: read
 order, the per-scene loop, the rules learned the hard way, and where the
 machinery lives. It exists so no context has to be rebuilt from conversation.
 

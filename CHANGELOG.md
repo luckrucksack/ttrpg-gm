@@ -1,7 +1,23 @@
 # CHANGELOG
 
-Chronological project history, newest first. Formerly STATUS.md. For the
-current state, see STATUS.md.
+**2026-12-21 (top level): one way in.** The top level held eleven markdown files,
+six of them a whole repository pasted into markdown for a reviewer with no shell
+access. `README.md` is the way in now; the rest moved or went.
+
+- `START-HERE.md` -> `docs/ops/session-start.md`, the session boot file.
+- `STATUS.md` -> `docs/status.md`, what is live right now.
+- `REVIEW-BRIEF.md` -> `docs/reviews/brief-2026-12-21.md`.
+- `REVIEW-PACKET.md` -> `docs/reviews/packet-2026-12-21.md`.
+- `CODE-PACKET.md` and `CODE-PACKET-1.md` through `CODE-PACKET-5.md` deleted,
+  411KB. They inlined the source for a reviewer with no shell; the packet above
+  replaced them and covers more, the repository is public, and git history keeps
+  every byte. Nothing referenced them.
+
+Every reference in `docs/`, `bot/skills/` and `bridge/README.md` was updated to
+the new paths, and `docs/status.md` is in the published navigation.
+
+Chronological project history, newest first. Formerly the status file. For the
+current state, see `docs/status.md`.
 
 **2026-12-20 (Foundry host) — the licence trap closed, and the job that holds it shut.**
 Foundry had been unable to open a world since 2026-12-19. This Mac is named

@@ -60,6 +60,10 @@ at a time, for both tables.
 If you would rather have each step checked as you go, open
 `docs/setup-wizard.html` in a browser.
 
+This README is the way into the repository. `docs/status.md` says what is live
+right now, `CHANGELOG.md` says what changed, and a session that is about to run
+the game starts at `docs/ops/session-start.md`.
+
 ---
 
 ## How it works

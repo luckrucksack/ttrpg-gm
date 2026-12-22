@@ -94,7 +94,7 @@ mcp_servers:
     connect_timeout: 30
 ```
 
-(Live values are set with `hermes -p ttrpg config set`; see `STATUS.md`.)
+(Live values are set with `hermes -p ttrpg config set`; see `docs/status.md`.)
 
 The secret itself lives in `~/.hermes/profiles/ttrpg/.env` (mode 600):
 

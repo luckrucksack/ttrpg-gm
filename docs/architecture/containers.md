@@ -48,8 +48,8 @@ practice.
 | `site/` | generated | the built docs | `mkdocs build` | no |
 | `backups/` | archive | migration archives from earlier moves | read only | no |
 
-Top-level markdown is a container too, and it has three jobs: `README.md` and
-`START-HERE.md` say what the project is, `STATUS.md` says what is live right
+Top-level markdown is a container too, and it has three jobs: `README.md` is the
+one way in and says what the project is, `docs/status.md` says what is live right
 now, `CHANGELOG.md` says what changed, `AGENTS.md` binds the agent, `mkdocs.yml`
 and `pytest.ini` configure the two tools.
 
@@ -99,9 +99,9 @@ symlinks to them, so the published site and the doctrine the GM reads are one
 text. mkdocs follows a symlinked page; the two are checked by `mkdocs build
 --strict`. If you edit one of those five pages, you are editing both.
 
-Three documents claim to describe the present: `STATUS.md`, `CHANGELOG.md` and
-`notes/`. When they disagree about what is live, `STATUS.md` wins, because it is
-the one the next session reads first.
+Three documents describe the present: `docs/status.md`, `CHANGELOG.md` and
+`notes/`. When they disagree about what is live, `docs/status.md` wins, because
+it is the one the next session reads first.
 
 `campaigns/.skill-sync/<timestamp>/` keeps a full copy of the skill tree per
 sync and is never pruned, so it grows with every sync. It is backup data inside

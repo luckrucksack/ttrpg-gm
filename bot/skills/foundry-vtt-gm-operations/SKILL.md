@@ -293,7 +293,7 @@ read and follow them; do not restate them here.
   `Bot Chat`; without both, Hermex reports the bot cannot load. Same file.
 - **Adding a doctrine file is a sweep, not a single write.** The set is
   enumerated by hand in `README.md`, `bot/README.md`, `docs/index.md`,
-  `STATUS.md`, and the current architecture doc (older dated snapshots stay
+  `docs/status.md`, and the current architecture doc (older dated snapshots stay
   as history), and it is wired into this skill's rules 7–8, the core's
   doctrine index, and `references/session-orientation.md` — refresh them all
   in the same pass (grep the old count phrasing, e.g. "four skills", to

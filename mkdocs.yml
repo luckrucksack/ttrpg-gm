@@ -60,6 +60,7 @@ nav:
       - Bridges: architecture/bridges.md
       - The adventure runtime: playkit-architecture.md
   - Running a game:
+      - Status: status.md
       - Campaigns: ops/campaigns.md
       - Health checks: ops/doctor.md
       - Syncing skills: ops/sync-skills.md

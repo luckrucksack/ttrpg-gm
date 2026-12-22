@@ -79,7 +79,7 @@ hermes -p ttrpg
 
 Send this as your first message:
 
-> Read `START-HERE.md` in the repo, then run the pre-game protocol for
+> Read `docs/ops/session-start.md` in the repo, then run the pre-game protocol for
 > campaigns/my-campaign. Tell me what you need from me before the first scene.
 
 It reads its rules, inspects the module, and asks for anything missing instead of
@@ -156,7 +156,7 @@ hermes -p bugbear-rodeo
 
 Send this as your first message:
 
-> Read `START-HERE.md` in the repo, then run the pre-game protocol for
+> Read `docs/ops/session-start.md` in the repo, then run the pre-game protocol for
 > campaigns/my-campaign. Tell me what you need from me before the first scene.
 
 ---
