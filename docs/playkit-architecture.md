@@ -92,7 +92,7 @@ playkit/
   lint.py       static checks, one code per failure mode
   contract.py   the invariants, in fidelity and flexibility
   bridge.py     sanctioned invention, tethered and audited
-  runtime.py    available(), live_clues(), thin_conclusions(), due_ticks(), brief()
+  runtime.py    available(), live_clues(), thin_conclusions(), brief()
   backend.py    Intent, Backend protocol, Recorder, Table facade
   cli.py        lint | brief | advance | visit --at
   tests/        the invariants, the runtime, the seam and the one clock

@@ -12,10 +12,14 @@ from .state import State
 
 
 def available(scn: Scenario, st: State) -> list:
-    """Nodes the players can enter right now."""
+    """Nodes the players can still enter: reachable and not yet played.
+
+    A visited node is not open. The brief's job is to say what is left, and a
+    node already played sat in the list for the rest of the campaign.
+    """
     out = []
     for n in scn.nodes:
-        if n.id in st.resolved:
+        if n.id in st.resolved or n.id in st.visited:
             continue
         if all(req in st.facts for req in n.requires):
             out.append(n)
@@ -53,20 +57,18 @@ def thin_conclusions(scn: Scenario, st: State, minimum: int = 3) -> list[dict]:
     return thin
 
 
-def due_ticks(scn: Scenario, st: State, now: Now) -> list:
-    """Scheduled events that have come due and not been logged."""
-    if now.day is None:
-        return []
-    return [t for t in scn.ticks if t.day <= now.day and t.id not in st.resolved]
-
-
 def brief(scn: Scenario, st: State, now: Now) -> str:
+    """What is live at the table: the clock, the open nodes, the thin conclusions.
+
+    Deliberately silent about the offscreen schedule. The declared `ticks` in a
+    scenario are canon, and `worldengine status` reports what is pending and what
+    fired, from the event table that actually moves. Printing a second, derived
+    list of "due" ticks here is how the campaign came to show five day-2 events as
+    due on day 2 afternoon with no command able to clear them.
+    """
     av = available(scn, st)
     lines = [f"{scn.title}: {now.describe()}"]
     lines.append("open nodes: " + (", ".join(n.id for n in av) or "none"))
-    dues = due_ticks(scn, st, now)
-    if dues:
-        lines.append("due now: " + ", ".join(f"{t.id} ({t.actor})" for t in dues))
     thin = thin_conclusions(scn, st)
     if thin:
         lines.append("thin conclusions:")

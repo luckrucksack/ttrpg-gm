@@ -73,17 +73,28 @@ class TestRuntime(unittest.TestCase):
         self.assertEqual([n.id for n in runtime.available(scn, st)], ["a"])
         st.learn("f")
         self.assertEqual([n.id for n in runtime.available(scn, st)], ["a", "b"])
+    def test_a_visited_node_is_not_open(self):
+        scn = fixture()
+        st = State()
+        self.assertEqual([n.id for n in runtime.available(scn, st)], ["a", "b"])
+        st.visit("a")
+        self.assertEqual([n.id for n in runtime.available(scn, st)], ["b"])
     def test_thin_conclusions_names_anchors(self):
         scn = fixture()
         st = State(); st.visit("a")
         thin = runtime.thin_conclusions(scn, st)
         self.assertEqual(thin[0]["conclusion"], "k")
         self.assertIn("a", thin[0]["anchors"])
-    def test_due_ticks(self):
-        scn = fixture()
-        st = State()
-        self.assertEqual(runtime.due_ticks(scn, st, Now(day=1)), [])
-        self.assertEqual([t.id for t in runtime.due_ticks(scn, st, Now(day=2))], ["t1"])
+    def test_the_brief_reports_no_schedule_of_its_own(self):
+        # The declared ticks are canon, and the engine's event table is what
+        # fires. A second "due now" list in the brief is how a campaign came to
+        # show five day-2 ticks as due with no command able to clear them.
+        scn = fixture()          # declares tick t1 on day 2
+        st = State(); st.visit("a")
+        text = runtime.brief(scn, st, Now(day=9))
+        self.assertNotIn("t1", text)
+        self.assertNotIn("due now", text)
+        self.assertIn("open nodes:", text)
     def test_state_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "s.json")
@@ -105,6 +116,8 @@ class OneClock(unittest.TestCase):
             "    entry: true\n"
             "  - id: b\n"
             "    title: B\n"
+            "    yields:\n"
+            "      - seen_b\n"
         )
         engine_path = root / "engine.json"
         if with_engine:
@@ -139,6 +152,13 @@ class OneClock(unittest.TestCase):
             state_data = json.loads(state_path.read_text())
             self.assertIn("b", state_data["visited"])
 
+    def test_a_visit_learns_what_the_node_yields(self):
+        with tempfile.TemporaryDirectory() as d:
+            scenario, _, state_path = self._setup_campaign(Path(d))
+            code, _ = self._run(["visit", str(scenario), "b", "--at", "2026-12-16T15:20"])
+            self.assertEqual(code, 0)
+            state_data = json.loads(state_path.read_text())
+            self.assertIn("seen_b", state_data["facts"])
     def test_play_state_carries_no_clock(self):
         with tempfile.TemporaryDirectory() as d:
             scenario, _, state_path = self._setup_campaign(Path(d))

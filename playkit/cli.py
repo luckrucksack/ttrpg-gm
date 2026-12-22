@@ -89,7 +89,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "visit":
         scn = load(args.scenario)
-        if scn.node(args.node) is None:
+        node = scn.node(args.node)
+        if node is None:
             known = ", ".join(n.id for n in scn.nodes)
             print(f"unknown node {args.node!r}; known: {known}")
             return 1
@@ -104,14 +105,18 @@ def main(argv: list[str] | None = None) -> int:
             campaign.save()
             stamp = campaign.now(scn.start).stamp()
             st = State.load(spath)
-            st.visit(args.node, at=stamp)
+            st.visit(node.id, at=stamp)
+            # A node declares the facts entering it teaches. Nothing applied
+            # them, so a scene played through left the nodes behind it locked.
+            st.learn(*node.yields, at=stamp)
             st.save(spath)
             print(report["to"])
             _print_fired(report["fired"])
             return 0
         now = campaign.now(scn.start) if campaign is not None else Now()
         st = State.load(spath)
-        st.visit(args.node, at=now.stamp())
+        st.visit(node.id, at=now.stamp())
+        st.learn(*node.yields, at=now.stamp())
         st.save(spath)
         print(now.describe())
         return 0
