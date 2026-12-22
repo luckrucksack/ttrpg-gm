@@ -1,6 +1,6 @@
 """Command line: lint a scenario, inspect state, get the day's brief."""
 from __future__ import annotations
-import argparse, os, sys
+import argparse, os
 from .engine import Campaign, Now
 from .model import load
 from .lint import lint, ERROR
@@ -125,4 +125,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
