@@ -712,18 +712,43 @@ def _is_empty(value: Any) -> bool:
 
 
 def _merge_provenance(earlier: Provenance, later: Provenance) -> Provenance:
-    if later.pages and not earlier.pages:
-        return later
-    if later.kind == PRINTED and earlier.kind == INFERRED:
-        return later
-    return earlier
+    """Fill the earlier location's gaps from the later one.
+
+    A printed location outranks an inferred one whichever has the page number, and
+    nothing a record already carries is dropped: the earlier pages, heading and
+    quote stand, and the later fills only what is missing.
+    """
+    kind = PRINTED if PRINTED in (earlier.kind, later.kind) else later.kind
+    return Provenance(
+        pages=earlier.pages or later.pages,
+        heading=earlier.heading or later.heading,
+        quote=earlier.quote or later.quote,
+        kind=kind,
+    )
 
 
 def _sequence_item_key(item: Any) -> Any:
+    """What makes two items in a sequence the same item.
+
+    A roll table's row is where it starts as well as what it says: two rows that
+    both say "nothing happens" from different numbers are two rows, and keying them
+    on text alone would silently merge one away, while a reprinted row whose range
+    was corrected still starts where it started and refines in place. An item with
+    no key of its own is never merged with anything, which is the safe answer for a
+    value nobody has identified.
+    """
+    if isinstance(item, TableEntry):
+        return (TableEntry, item.text, item.min)
+    if isinstance(item, JournalPage):
+        return (JournalPage, item.name)
     if is_dataclass(item) and not isinstance(item, type):
-        for attr in ("id", "name", "text"):
+        for attr in ("id", "name"):
             if hasattr(item, attr):
                 return (type(item), getattr(item, attr))
+    try:
+        hash(item)
+    except TypeError:
+        return None
     return item
 
 
@@ -732,10 +757,11 @@ def _merge_sequence(earlier: tuple[Any, ...] | list[Any], later: tuple[Any, ...]
     index: dict[Any, int] = {}
     for item in (*earlier, *later):
         key = _sequence_item_key(item)
-        if key in index:
+        if key is not None and key in index:
             result[index[key]] = item
         else:
-            index[key] = len(result)
+            if key is not None:
+                index[key] = len(result)
             result.append(item)
     return result
 
@@ -797,10 +823,10 @@ def merge(base: Adventure, extra: Adventure) -> Adventure:
         title=base.title if base.title.strip() else extra.title,
         system=base.system if base.system != "generic" else extra.system,
         slug=base.slug or extra.slug,
-        summary=base.summary or extra.summary,
-        description=base.description or extra.description,
-        authors=base.authors or extra.authors,
-        publisher=base.publisher or extra.publisher,
+        summary=base.summary if (base.summary or "").strip() else extra.summary,
+        description=base.description if (base.description or "").strip() else extra.description,
+        authors=tuple(_merge_sequence(base.authors, extra.authors)),
+        publisher=base.publisher if (base.publisher or "").strip() else extra.publisher,
         source=base.source or extra.source,
     )
     for name, record in by_id.values():

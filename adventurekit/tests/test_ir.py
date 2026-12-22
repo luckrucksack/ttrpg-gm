@@ -355,6 +355,43 @@ class TestMerge(unittest.TestCase):
         entries = merged.tables[0].entries
         self.assertEqual([(e.text, e.min, e.max) for e in entries], [("Rain", 1, 3), ("Clear", 3, 4), ("Gale", 5, 6)])
 
+    def test_two_rows_that_share_text_are_still_two_rows(self):
+        tid = ir.new_id("table:Weather")
+        first = ir.Adventure(title="Probe")
+        first.tables.append(
+            ir.RollTable(id=tid, name="Weather",
+                         entries=(ir.TableEntry(text="Nothing happens.", min=1, max=5),))
+        )
+        second = ir.Adventure(title="Probe")
+        second.tables.append(
+            ir.RollTable(id=tid, name="Weather",
+                         entries=(ir.TableEntry(text="Nothing happens.", min=16, max=20),))
+        )
+        entries = ir.merge(first, second).tables[0].entries
+        self.assertEqual([(e.text, e.min, e.max) for e in entries],
+                         [("Nothing happens.", 1, 5), ("Nothing happens.", 16, 20)])
+
+    def test_provenance_fills_gaps_and_prefers_printed(self):
+        nid = ir.new_id("npc:Keeper")
+        first = ir.Adventure(title="Probe")
+        first.npcs.append(ir.NPC(
+            id=nid, name="Keeper",
+            provenance=ir.Provenance(pages=(4,), heading="The Keeper", kind=ir.INFERRED)))
+        second = ir.Adventure(title="Probe")
+        second.npcs.append(ir.NPC(
+            id=nid, name="Keeper",
+            provenance=ir.Provenance(pages=(9,), quote="a printed line", kind=ir.PRINTED)))
+        merged = ir.merge(first, second).npcs[0].provenance
+        self.assertEqual(merged.pages, (4,), "the earlier page stands")
+        self.assertEqual(merged.heading, "The Keeper", "the heading is not dropped")
+        self.assertEqual(merged.quote, "a printed line", "the later quote fills the gap")
+        self.assertEqual(merged.kind, ir.PRINTED, "printed outranks inferred")
+
+    def test_authors_from_both_chunks_are_kept(self):
+        first = ir.Adventure(title="Probe", authors=("Ann Author",))
+        second = ir.Adventure(title="Probe", authors=("Bo Writer", "Ann Author"))
+        self.assertEqual(ir.merge(first, second).authors, ("Ann Author", "Bo Writer"))
+
     def test_provenance_keeps_earlier_unless_later_is_more_specific(self):
         nid1 = ir.new_id("npc:one")
         nid2 = ir.new_id("npc:two")
@@ -374,9 +411,13 @@ class TestMerge(unittest.TestCase):
 
         merged = ir.merge(first, second)
         by_id = {n.id: n for n in merged.npcs}
-        self.assertEqual(by_id[nid1].provenance, ir.Provenance(pages=(5,), kind=ir.INFERRED))
-        self.assertEqual(by_id[nid2].provenance, ir.Provenance(kind=ir.PRINTED))
-        self.assertEqual(by_id[nid3].provenance, ir.Provenance(pages=(2,), kind=ir.PRINTED))
+        # The pages come from whichever record has them and the kind from the more
+        # specific one, so the merged location is the union of both.
+        self.assertEqual(by_id[nid1].provenance.pages, (5,))
+        self.assertEqual(by_id[nid1].provenance.kind, ir.INFERRED)
+        self.assertEqual(by_id[nid2].provenance.kind, ir.PRINTED)
+        self.assertEqual(by_id[nid3].provenance.pages, (2,))
+        self.assertEqual(by_id[nid3].provenance.kind, ir.PRINTED)
 
     def test_existing_npc_scenes_survive_and_empty_map_does_not_clear(self):
         nid = ir.new_id("npc:The Keeper")
