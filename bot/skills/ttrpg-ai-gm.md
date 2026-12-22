@@ -53,16 +53,16 @@ machinery lives. It exists so no context has to be rebuilt from conversation.
 - `ttrpg-owner-directives.md`: every standing instruction the owner has given,
   generalised to any adventure and any system, with his nuance intact. The
   record of what he actually asked for; check the other files against it.
-- `ttrpg-voice-directive.md`: THE single directive for narration and dialogue.
-  One consolidated statement of voice, specificity, and prohibition for every
-  campaign and system. Wins any sentence-level conflict with the files below.
-- `ttrpg-dialogue-craft.md`: the craft toolkit for voicing people. The author
-  methods, show-don't-tell conversions, voice cards, the 8/10 test, and the
-  speech failures to interrupt. Specific to dialogue, not to any campaign.
-- `ttrpg-narrator.md`: prose style and register; Character & Relationship
-  Doctrine; table mechanics of dialogue; scene momentum; adventure stewardship.
-- `ttrpg-prohibitions.md`: the Prohibited Clichés registry. Hard lines;
-  owner items verbatim.
+- `ttrpg-voice.md`: THE doctrine for play prose and dialogue. The narration
+  card, the play-message rules, the where-in-time line, the dialogue craft kit
+  (author methods, show-don't-tell conversions, voice cards, the 8/10 test),
+  the Prohibited Clichés registry with the owner's items verbatim, and the table
+  doctrine (character and relationship, dialogue mechanics, invisible machinery,
+  scene momentum, adventure stewardship, wind-down). Wins any sentence-level
+  conflict with the files below. Consolidated 2026-12-21 from `ttrpg-narrator`,
+  `ttrpg-voice-directive`, `ttrpg-dialogue-craft` and `ttrpg-prohibitions`; the
+  ledger entries below name those files as they stood when the directive was
+  given.
 - `ttrpg-campaign-tools.md`: Table & Mechanics Doctrine; Table craft (combat,
   creatures, stalls, pressure); Running people at the table; Checks and
   information; session, memory, and NPC-dossier practice.

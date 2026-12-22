@@ -10,7 +10,7 @@ The repo is the source of truth. Profiles copy skills from the repo.
 ~/ttrpg_gm/bot/skills/          →  ~/.hermes/profiles/PROFILE/skills/ttrpg/
     ttrpg-ai-gm/                    ttrpg-ai-gm/
     ttrpg-campaign-tools/           ttrpg-campaign-tools/
-    ttrpg-dialogue-craft/           ttrpg-dialogue-craft/
+    ttrpg-voice/                    ttrpg-voice/
     ...                             ...
 ```
 
@@ -38,14 +38,11 @@ The repo is the source of truth. Profiles copy skills from the repo.
 profile: ttrpg
   synced ttrpg/ttrpg-ai-gm
   synced ttrpg/ttrpg-campaign-tools
-  synced ttrpg/ttrpg-dialogue-craft
   synced ttrpg/ttrpg-foundry-bridge
-  synced ttrpg/ttrpg-narrator
   synced ttrpg/ttrpg-owner-directives
   synced ttrpg/ttrpg-prep
-  synced ttrpg/ttrpg-prohibitions
   synced ttrpg/ttrpg-screen-ops
-  synced ttrpg/ttrpg-voice-directive
+  synced ttrpg/ttrpg-voice
   synced ttrpg/ttrpg-vtt-table
   synced ttrpg/foundry-vtt-gm-operations
   synced ttrpg/ttrpg-npc-dossiers

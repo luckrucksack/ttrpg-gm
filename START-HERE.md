@@ -14,12 +14,11 @@ A self-hosted AI Game Master for Delta Green, running published scenarios throug
 
 1. **This file.**
 2. `bot/skills/ttrpg-ai-gm.md` — identity and the doctrine index.
-3. `bot/skills/ttrpg-voice-directive.md` — the single directive for narration and dialogue. It wins any sentence-level conflict.
-4. `bot/skills/ttrpg-dialogue-craft.md` — the craft toolkit for voicing people: author methods, voice cards, the 8/10 test. The cards themselves are written for you when an adventure is ingested, and `ttrpg-prep.md` says to read them before the first line.
-5. `bot/skills/ttrpg-campaign-tools.md` — table mechanics, prep layers, world texture, the playkit contract.
-6. `bot/skills/ttrpg-foundry-bridge.md` — how to use Foundry as the table rather than as a library.
-7. `campaigns/<campaign>/` — `outline.md`, `timeline.md`, `gm-notes.md`, `offscreen-ledger.md`, `npc-voices.md`, `npc-dossiers.md`, `scenario.yaml`.
-8. The printed module page for the scene you are about to run. Always. In full.
+3. `bot/skills/ttrpg-voice.md` — the single directive for play prose and dialogue: the narration card, the play-message rules, the dialogue craft kit, the ban registry. It wins any sentence-level conflict. The voice cards themselves are written for you when an adventure is ingested, and `ttrpg-prep.md` says to read them before the first line.
+4. `bot/skills/ttrpg-campaign-tools.md` — table mechanics, prep layers, world texture, the playkit contract.
+5. `bot/skills/ttrpg-foundry-bridge.md` — how to use Foundry as the table rather than as a library.
+6. `campaigns/<campaign>/` — `outline.md`, `timeline.md`, `gm-notes.md`, `offscreen-ledger.md`, `npc-voices.md`, `npc-dossiers.md`, `scenario.yaml`.
+7. The printed module page for the scene you are about to run. Always. In full.
 
 ## Mechanical session bookends
 

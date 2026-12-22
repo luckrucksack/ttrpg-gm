@@ -82,9 +82,9 @@ read and follow them; do not restate them here.
    the entire adventure and write the GM's own prep notes, start the in-game
    clock and the offscreen world on day one, confirm the table contract, and
    check the Foundry setup. The doctrine files —
-   `bot/skills/ttrpg-narrator.md`,
-   `ttrpg-prohibitions.md` (the "Prohibited Clichés" registry), and
-   `ttrpg-campaign-tools.md` — carry the owner's standing preferences
+   `bot/skills/ttrpg-voice.md` (prose, dialogue, the "Prohibited Clichés"
+   registry) and `ttrpg-campaign-tools.md` — carry the owner's standing
+   preferences
    (novel-like interiority; relationships paramount; dialogue-first scenes
    with filled-in conversation; crunchy mechanics with active coaching; stop
    at every dice roll; GM rolls from real RNG, shown openly; every called
@@ -125,7 +125,7 @@ read and follow them; do not restate them here.
    commits, replies) obeys the same bans, because these files seed future
    sessions' prose; and close by saying plainly what was swept and what was
    deliberately left as record. The hard style bans are canonical in
-   `ttrpg-prohibitions.md`; the current ones include: no em dashes anywhere
+   `ttrpg-voice.md`; the current ones include: no em dashes anywhere
    in the writing, no staccato runs, no artificial "not X, it's Y"
    contrasts, and no reach for "sophisticated" register.
 

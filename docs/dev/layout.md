@@ -10,14 +10,11 @@ ttrpg-gm/
 ├── bot/skills/              # GM doctrine skills (source of truth)
 │   ├── ttrpg-ai-gm/         # Core GM identity & loop
 │   ├── ttrpg-campaign-tools/ # Session workflow, tick, doctor
-│   ├── ttrpg-dialogue-craft/ # NPC dialogue, 8/10 test
 │   ├── ttrpg-foundry-bridge/ # Foundry MCP tool wrappers
-│   ├── ttrpg-narrator/      # Prose style, sensory, pacing
 │   ├── ttrpg-owner-directives/ # User's standing orders
 │   ├── ttrpg-prep/          # Pre-game protocol
-│   ├── ttrpg-prohibitions/  # Banned clichés, prose rules
 │   ├── ttrpg-screen-ops/    # Screen driving (CUA)
-│   ├── ttrpg-voice-directive/ # NPC voice cards
+│   ├── ttrpg-voice/         # Play prose, dialogue, ban registry
 │   ├── ttrpg-vtt-table/     # VTT table management
 │   ├── foundry-vtt-gm-operations/ # Foundry deep reference
 │   ├── ttrpg-npc-dossiers/  # NPC dossier workflow
@@ -132,10 +129,7 @@ Every skill is a markdown file with YAML frontmatter. The installer copies these
 |-------|---------|
 | `ttrpg-ai-gm` | Core GM identity, doctrine index, feedback ledger |
 | `ttrpg-campaign-tools` | Session workflow, tick, doctor, actor/event mgmt |
-| `ttrpg-narrator` | Prose style, show-don't-tell, sensory detail |
-| `ttrpg-voice-directive` | NPC voice cards, 8/10 test |
-| `ttrpg-dialogue-craft` | Dialogue technique, subtext, compression |
-| `ttrpg-prohibitions` | Banned clichés, prose rules |
+| `ttrpg-voice` | Play prose, dialogue craft, voice cards, the ban registry |
 | `ttrpg-prep` | Pre-game protocol (read module end-to-end) |
 | `ttrpg-foundry-bridge` | Foundry MCP tool wrappers |
 | `ttrpg-world-engine` | Worldengine reference, experience store |
