@@ -559,7 +559,7 @@ class Adventure:
     def to_dict(self, with_provenance: bool = True) -> dict[str, Any]:
         out = _drop_absent(
             {
-                "title": self.title,
+                "title": self.title if self.title.strip() else None,
                 "slug": self.slug or slugify(self.title),
                 "system": self.system,
                 "summary": self.summary,
@@ -584,7 +584,7 @@ class Adventure:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Adventure":
         return cls(
-            title=data["title"],
+            title=data.get("title") or "",
             system=data.get("system", "generic"),
             slug=data.get("slug", ""),
             summary=data.get("summary"),
@@ -779,8 +779,9 @@ def merge(base: Adventure, extra: Adventure) -> Adventure:
     the later value wins. Sequence fields become order-preserving unions, nested
     records merge recursively, and Provenance keeps the earlier value unless the
     later has pages where the earlier has none or is printed where the earlier
-    is inferred. After merging, NPC.scenes is populated from the merged scenes
-    for NPC ids that exist.
+    is inferred. For the adventure title, the base title wins when non-blank
+    (judged on `.strip()`); otherwise the extra title is used. After merging,
+    NPC.scenes is populated from the merged scenes for NPC ids that exist.
     """
     by_id: dict[str, tuple[str, Any]] = {}
     for source in (base, extra):
@@ -793,7 +794,7 @@ def merge(base: Adventure, extra: Adventure) -> Adventure:
                     by_id[record.id] = (name, record)
 
     out = Adventure(
-        title=base.title or extra.title,
+        title=base.title if base.title.strip() else extra.title,
         system=base.system if base.system != "generic" else extra.system,
         slug=base.slug or extra.slug,
         summary=base.summary or extra.summary,

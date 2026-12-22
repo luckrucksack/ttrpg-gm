@@ -827,9 +827,8 @@ class ChunkReuse(unittest.TestCase):
 class TitleInputs(unittest.TestCase):
     """The title is an input, so a late one has to reach the artifacts.
 
-    A book read before its file had a name was cached as "Untitled adventure" and
-    stayed that way however it was later named, because the reuse check compared the
-    source hash and nothing else.
+    An absent title stays empty rather than using a placeholder, so a title that
+    arrives on a later run fills it in without re-extracting the chunks.
     """
 
     def test_the_stamp_records_the_title_so_a_renamed_source_is_noticed(self):
@@ -848,7 +847,7 @@ class TitleInputs(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             counter = CountingCompleter()
             first = extract_stage.run(pages, Path(tmp), "generic", counter, source_sha="s")
-            self.assertEqual(first.adventure.title, "Untitled adventure")
+            self.assertEqual(first.adventure.title, "")
             second = extract_stage.run(
                 pages, Path(tmp), "generic", counter,
                 title_hint="Eberron Campaign Setting", source_sha="s",
@@ -947,6 +946,7 @@ class ForwardReferences(unittest.TestCase):
     def _scene_chunk(self, npc_name: str, index: int = 0, page: int = 1) -> ir.Adventure:
         chunk = extract_stage.Chunk(index=index, pages=(page,), text="A cottage by the shore.")
         data = {
+            "title": "Probe",
             "scenes": [
                 {
                     "name": "The Cottage",
@@ -960,6 +960,7 @@ class ForwardReferences(unittest.TestCase):
     def _npc_chunk(self, npc_name: str, index: int = 1, page: int = 5) -> ir.Adventure:
         chunk = extract_stage.Chunk(index=index, pages=(page,), text="The Keeper watches the door.")
         data = {
+            "title": "Probe",
             "npcs": [
                 {
                     "name": npc_name,
@@ -1005,6 +1006,32 @@ class ForwardReferences(unittest.TestCase):
         problems = first.validate()
         self.assertTrue(any(first_ref in p for p in problems), problems)
         self.assertFalse(any("the-absent-stranger" in p for p in problems), problems)
+
+
+class Titles(unittest.TestCase):
+    """An absent title stays empty so a real printed title found later wins."""
+
+    def test_a_real_title_wins_over_an_absent_one_in_either_order(self):
+        titled = extract_stage.to_adventure(
+            {"title": "The Lantern-Keepers"},
+            extract_stage.Chunk(index=0, pages=(1,), text="Title page."),
+            "generic",
+        )
+        untitled = extract_stage.to_adventure(
+            {},
+            extract_stage.Chunk(index=1, pages=(2,), text="Body text."),
+            "generic",
+        )
+        self.assertEqual(untitled.title, "")
+        self.assertEqual(ir.merge(titled, untitled).title, "The Lantern-Keepers")
+        self.assertEqual(ir.merge(untitled, titled).title, "The Lantern-Keepers")
+
+    def test_a_titleless_adventure_does_not_claim_a_title(self):
+        chunk = extract_stage.Chunk(index=0, pages=(1,), text="Body text.")
+        adventure = extract_stage.to_adventure({}, chunk, "generic")
+        serialised = adventure.to_dict()
+        self.assertNotIn("title", serialised)
+        self.assertEqual(ir.Adventure.from_dict(serialised).title, "")
 
 
 if __name__ == "__main__":

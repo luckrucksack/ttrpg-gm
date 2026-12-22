@@ -173,7 +173,7 @@ def to_adventure(data: dict, chunk: Chunk, system: str) -> ir.Adventure:
     definition will produce.
     """
     adventure = ir.Adventure(
-        title=(data.get("title") or "").strip() or "Untitled adventure",
+        title=(data.get("title") or "").strip(),
         system=system,
     )
     adventure.authors = tuple(a for a in (data.get("authors") or []) if a)
@@ -458,7 +458,7 @@ def run(
         encoding="utf-8",
     )
 
-    adventure = ir.Adventure(title=title_hint or "Untitled adventure", system=systems.resolve(system).id)
+    adventure = ir.Adventure(title=title_hint or "", system=systems.resolve(system).id)
     reused = 0
     problems: list[str] = []
     failed: list[str] = []
@@ -538,7 +538,7 @@ def run(
         if from_artifact:
             reused += 1
 
-    if adventure.title in ("", "Untitled adventure") and title_hint:
+    if not adventure.title.strip() and title_hint:
         adventure.title = title_hint
 
     problems.extend(adventure.validate())
