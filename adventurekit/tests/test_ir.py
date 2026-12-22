@@ -136,6 +136,264 @@ class TestMerge(unittest.TestCase):
         merged = ir.merge(first, second)
         self.assertEqual(len(merged.gaps), 2)
 
+    def test_a_stat_block_survives_a_later_bare_mention(self):
+        nid = ir.new_id("npc:The Keeper")
+        block = ir.StatBlock(
+            system="deltagreen",
+            text="STR 10 HP 10",
+            fields={"STR": 10, "HP": 10},
+            provenance=ir.Provenance(pages=(2,), kind=ir.PRINTED),
+        )
+        first = ir.Adventure(title="Probe", system="deltagreen")
+        first.npcs.append(
+            ir.NPC(
+                id=nid,
+                name="The Keeper",
+                role="lighthouse keeper",
+                description="Weathered and quiet.",
+                motivation="Keep the light burning.",
+                statblock=block,
+                provenance=ir.Provenance(pages=(2,), kind=ir.PRINTED),
+            )
+        )
+        second = ir.Adventure(title="Probe", system="deltagreen")
+        second.npcs.append(ir.NPC(id=nid, name="The Keeper"))
+
+        merged = ir.merge(first, second)
+        self.assertEqual(len(merged.npcs), 1)
+        npc = merged.npcs[0]
+        self.assertEqual(npc.role, "lighthouse keeper")
+        self.assertEqual(npc.description, "Weathered and quiet.")
+        self.assertEqual(npc.motivation, "Keep the light burning.")
+        self.assertEqual(npc.statblock, block)
+        self.assertEqual(npc.statblock.fields, {"STR": 10, "HP": 10})
+
+    def test_a_later_bare_mention_does_not_clear_the_scene_list(self):
+        nid = ir.new_id("npc:The Keeper")
+        sid = ir.new_id("scene:Lighthouse")
+        first = ir.Adventure(title="Probe", system="deltagreen")
+        first.npcs.append(ir.NPC(id=nid, name="The Keeper", scenes=()))
+        second = ir.Adventure(title="Probe", system="deltagreen")
+        second.scenes.append(
+            ir.Scene(
+                id=sid,
+                name="Lighthouse",
+                summary="A stone tower.",
+                npcs=(nid, nid, ir.new_id("npc:ghost")),
+            )
+        )
+        second.npcs.append(ir.NPC(id=nid, name="The Keeper"))
+
+        merged = ir.merge(first, second)
+        self.assertEqual(len(merged.npcs), 1)
+        self.assertEqual(merged.npcs[0].scenes, (sid,))
+
+    def test_a_later_detail_refines_an_earlier_one(self):
+        nid = ir.new_id("npc:The Keeper")
+        first = ir.Adventure(title="Probe", system="deltagreen")
+        first.npcs.append(
+            ir.NPC(
+                id=nid,
+                name="The Keeper",
+                role="lighthouse keeper",
+                description="First pass.",
+                motivation="Guard the lens.",
+            )
+        )
+        second = ir.Adventure(title="Probe", system="deltagreen")
+        second.npcs.append(
+            ir.NPC(
+                id=nid,
+                name="The Keeper",
+                description="Second pass, more detail.",
+                motivation="   ",
+            )
+        )
+
+        merged = ir.merge(first, second)
+        npc = merged.npcs[0]
+        self.assertEqual(npc.description, "Second pass, more detail.")
+        self.assertEqual(npc.role, "lighthouse keeper")
+        self.assertEqual(npc.motivation, "Guard the lens.")
+
+    def test_a_printed_stat_block_is_not_replaced_by_an_empty_one(self):
+        nid = ir.new_id("npc:The Keeper")
+        printed = ir.StatBlock(
+            system="deltagreen",
+            text="STR 10 HP 10",
+            fields={"STR": 10, "HP": 10},
+            provenance=ir.Provenance(pages=(3,), kind=ir.PRINTED),
+        )
+        empty = ir.StatBlock(
+            system="generic",
+            text="   ",
+            fields={},
+            provenance=ir.Provenance(pages=(9,), kind=ir.PRINTED),
+        )
+        first = ir.Adventure(title="Probe", system="deltagreen")
+        first.npcs.append(ir.NPC(id=nid, name="The Keeper", statblock=printed))
+        second = ir.Adventure(title="Probe", system="deltagreen")
+        second.npcs.append(ir.NPC(id=nid, name="The Keeper", statblock=empty))
+
+        merged = ir.merge(first, second)
+        self.assertEqual(merged.npcs[0].statblock, printed)
+
+    def test_both_stat_blocks_merge_text_and_fields(self):
+        nid = ir.new_id("npc:The Keeper")
+        first = ir.Adventure(title="Probe", system="deltagreen")
+        first.npcs.append(
+            ir.NPC(
+                id=nid,
+                name="The Keeper",
+                statblock=ir.StatBlock(
+                    system="deltagreen",
+                    text="STR 10 HP 10",
+                    fields={"STR": 10, "HP": 10, "SAN": 0},
+                    provenance=ir.Provenance(pages=(3,), kind=ir.PRINTED),
+                ),
+            )
+        )
+        second = ir.Adventure(title="Probe", system="deltagreen")
+        second.npcs.append(
+            ir.NPC(
+                id=nid,
+                name="The Keeper",
+                statblock=ir.StatBlock(
+                    system="deltagreen",
+                    text="STR 12 DEX 9",
+                    fields={"STR": 12, "DEX": 9, "SAN": None},
+                    provenance=ir.Provenance(pages=(14,), kind=ir.PRINTED),
+                ),
+            )
+        )
+
+        merged = ir.merge(first, second)
+        sb = merged.npcs[0].statblock
+        self.assertEqual(sb.text, "STR 12 DEX 9")
+        self.assertEqual(sb.fields, {"STR": 12, "HP": 10, "SAN": 0, "DEX": 9})
+        self.assertEqual(sb.provenance, ir.Provenance(pages=(3,), kind=ir.PRINTED))
+
+    def test_sequence_fields_and_nested_map_merge(self):
+        sid = ir.new_id("scene:Dock")
+        jid = ir.new_id("journal:Log")
+        tid = ir.new_id("table:Weather")
+        first = ir.Adventure(title="Probe", system="deltagreen")
+        first.scenes.append(
+            ir.Scene(
+                id=sid,
+                name="Dock",
+                summary="Wet wood.",
+                npcs=("n1", "n2"),
+                clues=("c1",),
+                map=ir.MapRef(name="Dock Map", image="maps/dock.webp", width=800),
+            )
+        )
+        first.journals.append(
+            ir.JournalEntry(
+                id=jid,
+                name="Log",
+                pages=(
+                    ir.JournalPage(name="Day 1", content="Calm."),
+                    ir.JournalPage(name="Day 2", content="Fog."),
+                ),
+            )
+        )
+        first.tables.append(
+            ir.RollTable(
+                id=tid,
+                name="Weather",
+                entries=(
+                    ir.TableEntry(text="Rain", min=1, max=2),
+                    ir.TableEntry(text="Clear", min=3, max=4),
+                ),
+            )
+        )
+        second = ir.Adventure(title="Probe", system="deltagreen")
+        second.scenes.append(
+            ir.Scene(
+                id=sid,
+                name="Dock",
+                summary="",
+                npcs=("n2", "n3"),
+                clues=("c2", "c1"),
+                map=ir.MapRef(name="Dock Map", height=600),
+            )
+        )
+        second.journals.append(
+            ir.JournalEntry(
+                id=jid,
+                name="Log",
+                pages=(
+                    ir.JournalPage(name="Day 1", content="Storm."),
+                    ir.JournalPage(name="Day 3", content="Snow."),
+                ),
+            )
+        )
+        second.tables.append(
+            ir.RollTable(
+                id=tid,
+                name="Weather",
+                entries=(
+                    ir.TableEntry(text="Rain", min=1, max=3),
+                    ir.TableEntry(text="Gale", min=5, max=6),
+                ),
+            )
+        )
+
+        merged = ir.merge(first, second)
+        scene = merged.scenes[0]
+        self.assertEqual(scene.summary, "Wet wood.")
+        self.assertEqual(scene.npcs, ("n1", "n2", "n3"))
+        self.assertEqual(scene.clues, ("c1", "c2"))
+        self.assertEqual(scene.map.image, "maps/dock.webp")
+        self.assertEqual(scene.map.width, 800)
+        self.assertEqual(scene.map.height, 600)
+
+        pages = merged.journals[0].pages
+        self.assertEqual([(p.name, p.content) for p in pages], [("Day 1", "Storm."), ("Day 2", "Fog."), ("Day 3", "Snow.")])
+
+        entries = merged.tables[0].entries
+        self.assertEqual([(e.text, e.min, e.max) for e in entries], [("Rain", 1, 3), ("Clear", 3, 4), ("Gale", 5, 6)])
+
+    def test_provenance_keeps_earlier_unless_later_is_more_specific(self):
+        nid1 = ir.new_id("npc:one")
+        nid2 = ir.new_id("npc:two")
+        nid3 = ir.new_id("npc:three")
+        first = ir.Adventure(title="Probe")
+        first.npcs.extend([
+            ir.NPC(id=nid1, name="One", provenance=ir.Provenance(kind=ir.INFERRED)),
+            ir.NPC(id=nid2, name="Two", provenance=ir.Provenance(kind=ir.INFERRED)),
+            ir.NPC(id=nid3, name="Three", provenance=ir.Provenance(pages=(2,), kind=ir.PRINTED)),
+        ])
+        second = ir.Adventure(title="Probe")
+        second.npcs.extend([
+            ir.NPC(id=nid1, name="One", provenance=ir.Provenance(pages=(5,), kind=ir.INFERRED)),
+            ir.NPC(id=nid2, name="Two", provenance=ir.Provenance(kind=ir.PRINTED)),
+            ir.NPC(id=nid3, name="Three", provenance=ir.Provenance(pages=(9,), kind=ir.PRINTED)),
+        ])
+
+        merged = ir.merge(first, second)
+        by_id = {n.id: n for n in merged.npcs}
+        self.assertEqual(by_id[nid1].provenance, ir.Provenance(pages=(5,), kind=ir.INFERRED))
+        self.assertEqual(by_id[nid2].provenance, ir.Provenance(kind=ir.PRINTED))
+        self.assertEqual(by_id[nid3].provenance, ir.Provenance(pages=(2,), kind=ir.PRINTED))
+
+    def test_existing_npc_scenes_survive_and_empty_map_does_not_clear(self):
+        nid = ir.new_id("npc:The Keeper")
+        s1 = ir.new_id("scene:Cottage")
+        s2 = ir.new_id("scene:Pier")
+        first = ir.Adventure(title="Probe", system="deltagreen")
+        first.npcs.append(ir.NPC(id=nid, name="The Keeper", scenes=(s1,)))
+        first.scenes.append(ir.Scene(id=s1, name="Cottage", summary="Small.", map=ir.MapRef(name="Cottage", image="c.webp")))
+        second = ir.Adventure(title="Probe", system="deltagreen")
+        second.npcs.append(ir.NPC(id=nid, name="The Keeper", scenes=()))
+        second.scenes.append(ir.Scene(id=s1, name="Cottage", summary="", map=ir.MapRef(name="   ")))
+        second.scenes.append(ir.Scene(id=s2, name="Pier", summary="Long.", npcs=(nid,)))
+
+        merged = ir.merge(first, second)
+        self.assertEqual(merged.npcs[0].scenes, (s1, s2))
+        self.assertEqual(merged.find_scene(s1).map.image, "c.webp")
+
 
 class TestSerialisation(unittest.TestCase):
     def test_json_is_serialisable_and_stable(self):

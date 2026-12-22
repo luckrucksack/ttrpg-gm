@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -695,22 +695,102 @@ def load(path: Path) -> Adventure:
     return Adventure.from_dict(json.loads(path.read_text(encoding="utf-8")))
 
 
+def _is_empty(value: Any) -> bool:
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return not value.strip()
+    if isinstance(value, (tuple, list, dict)):
+        return len(value) == 0
+    if isinstance(value, StatBlock):
+        return _is_empty(value.text) and _is_empty(value.fields)
+    if isinstance(value, MapRef):
+        return _is_empty(value.name) and all(
+            _is_empty(getattr(value, name)) for name in ("image", "width", "height", "grid", "note")
+        )
+    return False
+
+
+def _merge_provenance(earlier: Provenance, later: Provenance) -> Provenance:
+    if later.pages and not earlier.pages:
+        return later
+    if later.kind == PRINTED and earlier.kind == INFERRED:
+        return later
+    return earlier
+
+
+def _sequence_item_key(item: Any) -> Any:
+    if is_dataclass(item) and not isinstance(item, type):
+        for attr in ("id", "name", "text"):
+            if hasattr(item, attr):
+                return (type(item), getattr(item, attr))
+    return item
+
+
+def _merge_sequence(earlier: tuple[Any, ...] | list[Any], later: tuple[Any, ...] | list[Any]) -> list[Any]:
+    result: list[Any] = []
+    index: dict[Any, int] = {}
+    for item in (*earlier, *later):
+        key = _sequence_item_key(item)
+        if key in index:
+            result[index[key]] = item
+        else:
+            index[key] = len(result)
+            result.append(item)
+    return result
+
+
+def _merge_value(earlier: Any, later: Any) -> Any:
+    if isinstance(earlier, Provenance) and isinstance(later, Provenance):
+        return _merge_provenance(earlier, later)
+    if _is_empty(later):
+        return earlier
+    if _is_empty(earlier):
+        return later
+    if is_dataclass(earlier) and not isinstance(earlier, type) and type(earlier) is type(later):
+        return _merge_record(earlier, later)
+    if isinstance(earlier, dict) and isinstance(later, dict):
+        merged = dict(earlier)
+        for key, value in later.items():
+            merged[key] = _merge_value(merged[key], value) if key in merged else value
+        return merged
+    if isinstance(earlier, (tuple, list)) and isinstance(later, (tuple, list)):
+        return type(earlier)(_merge_sequence(earlier, later))
+    return later
+
+
+def _merge_record(earlier: Any, later: Any) -> Any:
+    if isinstance(earlier, Provenance) and isinstance(later, Provenance):
+        return _merge_provenance(earlier, later)
+    updates = {
+        f.name: _merge_value(getattr(earlier, f.name), getattr(later, f.name))
+        for f in fields(earlier)
+        if f.name != "id"
+    }
+    return replace(earlier, **updates)
+
+
 def merge(base: Adventure, extra: Adventure) -> Adventure:
-    """Fold a second extraction into the first, keyed by id.
+    """Fold a second extraction into the first, merging collisions field-wise.
 
-    Used when a long source is extracted chunk by chunk: each chunk produces a
-    partial Adventure and they are merged in reading order. Later records win on
-    collision, which matches reading order — a stat block reprinted in an
-    appendix replaces the reference in the chapter.
+    Used when a long source is extracted chunk by chunk in reading order. A
+    populated field never loses to an empty value (None, blank string, empty
+    container, or empty StatBlock/MapRef). Where both records populate a scalar,
+    the later value wins. Sequence fields become order-preserving unions, nested
+    records merge recursively, and Provenance keeps the earlier value unless the
+    later has pages where the earlier has none or is printed where the earlier
+    is inferred. After merging, NPC.scenes is populated from the merged scenes
+    for NPC ids that exist.
     """
-    by_id: dict[str, Any] = {}
-    for name in COLLECTIONS:
-        for record in getattr(base, name):
-            by_id[record.id] = (name, record)
-
-    for name in COLLECTIONS:
-        for record in getattr(extra, name):
-            by_id[record.id] = (name, record)
+    by_id: dict[str, tuple[str, Any]] = {}
+    for source in (base, extra):
+        for name in COLLECTIONS:
+            for record in getattr(source, name):
+                existing = by_id.get(record.id)
+                if existing is not None and type(existing[1]) is type(record):
+                    by_id[record.id] = (name, _merge_record(existing[1], record))
+                else:
+                    by_id[record.id] = (name, record)
 
     out = Adventure(
         title=base.title or extra.title,
@@ -729,6 +809,20 @@ def merge(base: Adventure, extra: Adventure) -> Adventure:
     out.scenes.sort(key=lambda s: (s.chapter or "", s.name))
     out.journals.sort(key=lambda j: (j.chapter or "", j.name))
     out.npcs.sort(key=lambda n: n.name)
+
+    npc_ids = {n.id for n in out.npcs}
+    scenes_by_npc: dict[str, list[str]] = {}
+    for scene in out.scenes:
+        for npc_id in scene.npcs:
+            if npc_id in npc_ids:
+                scenes_by_npc.setdefault(npc_id, []).append(scene.id)
+    out.npcs = [
+        replace(npc, scenes=tuple(_merge_sequence(npc.scenes, scenes_by_npc[npc.id])))
+        if npc.id in scenes_by_npc
+        else npc
+        for npc in out.npcs
+    ]
+
     seen_gaps = {g.to_dict().__repr__() for g in base.gaps}
     out.gaps = list(base.gaps)
     for gap in extra.gaps:
