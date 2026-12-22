@@ -168,7 +168,9 @@ def to_adventure(data: dict, chunk: Chunk, system: str) -> ir.Adventure:
     """Turn one chunk's JSON into a partial Adventure.
 
     Ids are derived from the printed name, so the same person mentioned in two
-    chunks collapses to one record at merge time instead of arriving twice.
+    chunks collapses to one record at merge time instead of arriving twice, and
+    a reference that arrives before its definition resolves to the same id the
+    definition will produce.
     """
     adventure = ir.Adventure(
         title=(data.get("title") or "").strip() or "Untitled adventure",
@@ -231,6 +233,9 @@ def to_adventure(data: dict, chunk: Chunk, system: str) -> ir.Adventure:
             )
         )
 
+    def npc_ref(name: str) -> str:
+        return npc_by_name.get(_key(name)) or ir.new_id(f"npc:{_key(name)}")
+
     scene_by_name: dict[str, str] = {}
     for raw in data.get("scenes") or []:
         name = (raw.get("name") or "").strip()
@@ -256,7 +261,7 @@ def to_adventure(data: dict, chunk: Chunk, system: str) -> ir.Adventure:
                 chapter=chapter_id(raw.get("chapter")),
                 kind=raw.get("kind", "location"),
                 read_aloud=raw.get("read_aloud"),
-                npcs=tuple(npc_by_name.get(_key(n), _key(n)) for n in (raw.get("npcs") or [])),
+                npcs=tuple(npc_ref(n) for n in (raw.get("npcs") or [])),
                 clues=tuple(c for c in (raw.get("clues") or []) if c),
                 map=mapref,
                 provenance=_provenance_of(raw, chunk),

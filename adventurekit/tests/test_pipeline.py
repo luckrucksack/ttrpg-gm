@@ -941,6 +941,71 @@ class SourceTitle(unittest.TestCase):
             self.assertTrue(read.ocr.available, "this host has the OCR reader")
 
 
+class ForwardReferences(unittest.TestCase):
+    """A scene's reference to an NPC must resolve to that NPC's id across chunks."""
+
+    def _scene_chunk(self, npc_name: str, index: int = 0, page: int = 1) -> ir.Adventure:
+        chunk = extract_stage.Chunk(index=index, pages=(page,), text="A cottage by the shore.")
+        data = {
+            "scenes": [
+                {
+                    "name": "The Cottage",
+                    "npcs": [npc_name],
+                    "provenance": {"pages": [page], "heading": "The Cottage"},
+                }
+            ]
+        }
+        return extract_stage.to_adventure(data, chunk, "deltagreen")
+
+    def _npc_chunk(self, npc_name: str, index: int = 1, page: int = 5) -> ir.Adventure:
+        chunk = extract_stage.Chunk(index=index, pages=(page,), text="The Keeper watches the door.")
+        data = {
+            "npcs": [
+                {
+                    "name": npc_name,
+                    "role": "lighthouse keeper",
+                    "provenance": {"pages": [page], "heading": npc_name},
+                }
+            ]
+        }
+        return extract_stage.to_adventure(data, chunk, "deltagreen")
+
+    def test_a_reference_before_the_definition_gets_the_definition_s_id(self):
+        first = self._scene_chunk("The Keeper", index=0, page=1)
+        second = self._npc_chunk("The Keeper", index=1, page=5)
+        merged = ir.merge(first, second)
+        self.assertEqual(len(merged.npcs), 1)
+        npc = merged.npcs[0]
+        self.assertEqual(merged.scenes[0].npcs, (npc.id,))
+        self.assertEqual(merged.validate(), [])
+
+    def test_a_reference_after_the_definition_gets_the_same_id(self):
+        first = self._npc_chunk("The Keeper", index=0, page=1)
+        second = self._scene_chunk("The Keeper", index=1, page=5)
+        merged = ir.merge(first, second)
+        self.assertEqual(len(merged.npcs), 1)
+        npc = merged.npcs[0]
+        self.assertEqual(merged.scenes[0].npcs, (npc.id,))
+        self.assertEqual(merged.validate(), [])
+
+        forward = ir.merge(
+            self._scene_chunk("The Keeper", index=0, page=1),
+            self._npc_chunk("The Keeper", index=1, page=5),
+        )
+        self.assertEqual(npc.id, forward.npcs[0].id)
+
+    def test_an_unprinted_reference_still_gets_a_stable_id(self):
+        first = self._scene_chunk("The Absent Stranger", index=0, page=1)
+        second = self._scene_chunk("The Absent Stranger", index=0, page=1)
+        first_ref = first.scenes[0].npcs[0]
+        second_ref = second.scenes[0].npcs[0]
+        self.assertEqual(first_ref, second_ref)
+        self.assertNotEqual(first_ref, "the-absent-stranger")
+        self.assertEqual(first_ref, ir.new_id("npc:the-absent-stranger"))
+        problems = first.validate()
+        self.assertTrue(any(first_ref in p for p in problems), problems)
+        self.assertFalse(any("the-absent-stranger" in p for p in problems), problems)
+
 
 if __name__ == "__main__":
     unittest.main()
