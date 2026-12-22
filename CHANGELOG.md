@@ -1,5 +1,19 @@
 # CHANGELOG
 
+**2026-12-21 (scripts): one pattern per kind.** Two python entry styles ran side
+by side. `scripts/voice-cards.py` parsed a positional command and dispatched
+through a chain of `if`s, `scripts/module-pack.py` built an ordinary parser, and
+the packages were split between `sys.exit(main())` and `raise SystemExit(main())`.
+One pattern now, the one `adventurekit`, `playkit` and `worldengine` already use:
+argparse with subcommands, `main() -> int`, `raise SystemExit(main())`. Every
+subcommand has its own `--help`, and `stage` with no name is a usage error rather
+than a hand-written message. `playkit/__main__.py`, `evals/record.py`,
+`evals/score.py` and `bridge/foundry/foundry-call.py` moved to the same line.
+
+- `scripts/setup.sh` deleted. It was five lines that `exec`d `install.sh` and
+  said so in its own header; `scripts/install.sh` is the installer. Nothing
+  referenced it.
+
 **2026-12-21 (top level): one way in.** The top level held eleven markdown files,
 six of them a whole repository pasted into markdown for a reviewer with no shell
 access. `README.md` is the way in now; the rest moved or went.
