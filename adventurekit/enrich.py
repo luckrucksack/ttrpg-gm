@@ -1,6 +1,6 @@
 """adventurekit.enrich — stage 2: what can be derived once the IR exists.
 
-Today that is three things, and all three come from the printed text rather than
+Today that is four things, and all four come from the printed text rather than
 from a template:
 
 * **Voice cards.** Every named NPC gets a Big Five card scored against the
@@ -12,6 +12,8 @@ from a template:
   the module names but never places.
 * **Scene graph.** What leads where: the clues each scene holds and the scenes
   they point at.
+* **Clock mentions.** A keyword scan over the printed clue text that lists
+  clues carrying a time of day or a deadline word.
 
 The card markdown this writes is the format `scripts/voice-cards.py` already
 parses, byte for byte, including the axis line and the `actor:` line. That is
@@ -202,7 +204,7 @@ class Enrichment:
     cards: list[VoiceCard] = field(default_factory=list)
     cast_index: list[dict] = field(default_factory=list)
     scene_graph: list[dict] = field(default_factory=list)
-    timetable: list[dict] = field(default_factory=list)
+    clock_mentions: list[dict] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     #: The people whose card was refused or never came back. Named here so a run
     #: can tell "everyone in the book has a card" from "the file is short".
@@ -213,7 +215,7 @@ class Enrichment:
             "cards": [c.to_dict() for c in self.cards],
             "cast_index": self.cast_index,
             "scene_graph": self.scene_graph,
-            "timetable": self.timetable,
+            "clock_mentions": self.clock_mentions,
             "problems": self.problems,
             "failed_cards": self.failed_cards,
         }
@@ -224,7 +226,7 @@ class Enrichment:
             cards=[VoiceCard.from_dict(c) for c in data.get("cards") or ()],
             cast_index=list(data.get("cast_index") or ()),
             scene_graph=list(data.get("scene_graph") or ()),
-            timetable=list(data.get("timetable") or ()),
+            clock_mentions=list(data.get("clock_mentions") or ()),
             problems=list(data.get("problems") or ()),
             failed_cards=list(data.get("failed_cards") or ()),
         )
@@ -271,12 +273,12 @@ def scene_graph(adventure: ir.Adventure) -> list[dict]:
     return graph
 
 
-def timetable(adventure: ir.Adventure) -> list[dict]:
-    """Printed deadlines and scheduled events, if the module carries a clock.
+def clock_mentions(adventure: ir.Adventure) -> list[dict]:
+    """A keyword scan over the printed clue text.
 
-    Nothing is derived here: the extraction only records a timetable when the
-    source prints one, so an empty list means the module has no schedule, not
-    that the stage failed.
+    Lists the clues that carry a time of day or a deadline word, paired with
+    their scene name. It cannot know what those mentions mean or whether the
+    module carries a schedule.
     """
     out: list[dict] = []
     for scene in adventure.scenes:
@@ -562,7 +564,7 @@ def run(
         cards=cards,
         cast_index=cast_index(adventure),
         scene_graph=scene_graph(adventure),
-        timetable=timetable(adventure),
+        clock_mentions=clock_mentions(adventure),
         problems=problems,
         failed_cards=failed_cards,
     )

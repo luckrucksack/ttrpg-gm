@@ -1034,5 +1034,51 @@ class Titles(unittest.TestCase):
         self.assertEqual(ir.Adventure.from_dict(serialised).title, "")
 
 
+class ClockMentions(unittest.TestCase):
+    """The clock scan names clues that contain time words and claims nothing more."""
+
+    def test_a_clue_that_names_a_time_is_listed(self):
+        adventure = ir.Adventure(
+            title="Probe",
+            scenes=[
+                ir.Scene(
+                    id="s1",
+                    name="The Ferry Terminal",
+                    summary="A shed by the water.",
+                    clues=(
+                        "He answers by midnight",
+                        "A tide table names eleven dates",
+                    ),
+                ),
+            ],
+        )
+        self.assertEqual(
+            enrich_stage.clock_mentions(adventure),
+            [{"when": "He answers by midnight", "where": "The Ferry Terminal"}],
+        )
+
+    def test_a_module_with_no_clues_lists_nothing(self):
+        adventure = ir.Adventure(
+            title="Probe",
+            scenes=[
+                ir.Scene(id="s1", name="The Ferry Terminal", summary="A shed by the water."),
+                ir.Scene(id="s2", name="The Mole", summary="Stone extending into the bay."),
+            ],
+        )
+        self.assertEqual(enrich_stage.clock_mentions(adventure), [])
+
+    def test_the_enrichment_file_calls_it_what_it_is(self):
+        items = [{"when": "He answers by midnight", "where": "The Ferry Terminal"}]
+        serialised = enrich_stage.Enrichment(clock_mentions=items).to_dict()
+        self.assertIn("clock_mentions", serialised)
+        self.assertNotIn("timetable", serialised)
+        self.assertEqual(enrich_stage.Enrichment.from_dict(serialised).clock_mentions, items)
+
+    def test_the_words_match_the_work(self):
+        doc = (enrich_stage.clock_mentions.__doc__ or "").lower()
+        self.assertIn("keyword scan", doc)
+        self.assertIn("clue", doc)
+
+
 if __name__ == "__main__":
     unittest.main()
