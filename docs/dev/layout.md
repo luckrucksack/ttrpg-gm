@@ -1,10 +1,11 @@
 # Repository layout
 
-The map: every top-level entry, what it is for, and what depends on what. Checked
-against the tree on 2026-12-21, and `tests/test_repo_map.py` fails when a
-directory here stops existing or a new one appears unnamed, so this page cannot
-drift the way its predecessor did. What each entry *kind* means, and which kinds
-deserve a tool surface, is `docs/architecture/containers.md`.
+The map: every top-level entry, what it is for, how it is entered, and what
+depends on what. Checked against the tree on 2026-12-21, and
+`tests/test_repo_map.py` fails when a directory here stops existing or a new one
+appears unnamed, so this page cannot drift the way its predecessor did. What the
+*kinds* mean, and which kinds deserve a tool surface, is
+`docs/architecture/containers.md`.
 
 ## The shape
 
@@ -17,26 +18,26 @@ a library; a library imports no consumer and names no campaign.
 
 ## Top level
 
-| Entry | What it is | What it uses | What uses it |
-|---|---|---|---|
-| `adventurekit/` | library: a source file becomes an intermediate representation, then a module a table can import | the standard library, and node for the LevelDB pack writer | `scripts/`, `evals/`, the doctrine that runs it |
-| `playkit/` | library: the play runtime. Scenario, play state, the visit loop, the table seam | nothing outside itself | `scripts/new-campaign.sh`, the doctrine, the campaign directory |
-| `worldengine/` | library: the offscreen clock. Events, actors, convergence, experiences | its own store | `scripts/`, the doctrine, the campaign directory |
-| `bot/` | the game master's doctrine: skills, references, and the two scripts that index them | nothing at run time | the Hermes profiles, through `scripts/sync-skills.sh` |
-| `bridge/` | the table connections: Foundry, CozyVTT, the system packs, the vendored patch | a live table, node | the Hermes profile's MCP config, `scripts/doctor.sh`, `bridge/check.sh` |
-| `scripts/` | operator commands: installers, doctors, scaffolds, the inbox watcher | the three libraries, `templates/` | a person at a shell, launchd, the doctrine |
-| `templates/` | starting points: a campaign folder, a CozyVTT campaign | nothing | `scripts/new-campaign.sh`, `scripts/new-campaign-cozyvtt.sh` |
-| `tests/` | the suite: one tree, named by `pytest.ini` | every library | `pytest`, the pre-push gate, CI |
-| `evals/` | the on-demand real-model measurement, deliberately outside the gate | `adventurekit` | a person, when extraction quality is the question |
-| `docs/` | this documentation, served by mkdocs | the tree it describes | `site/`, a reader |
-| `site/` | generated: the built documentation | `docs/`, `mkdocs.yml` | a browser, the published site |
-| `campaigns/` | live state: each campaign's scenario, state, cards and notes | the GM's tools | the doctrine, `playkit`, `worldengine`, `adventurekit --campaign` |
-| `prep/` | live state: printed module text, licensed, never tracked | `scripts/module-pack.py` | the GM, at a scene break |
-| `adventures/` | live state: the drop folder an adventure lands in, and its logs | `adventurekit inbox` | `scripts/adventure-watch.sh`, launchd |
-| `build/` | generated: what a pipeline run wrote | `adventurekit` | a person reading `GAPS.md` before a run |
-| `backups/` | archive: migration archives and pre-repair copies | nothing | a person recovering something |
-| `notes/` | working notes: backlog, future, research | nothing | a person, and the next session |
-| `deploy/` | launchd plists for the Foundry host and the event watcher | a Mac | `scripts/install-foundry-host.sh` |
+| Entry | Kind | What it is | Entered by | What uses it | In git |
+|---|---|---|---|---|---|
+| `adventurekit/` | source | library: a source file becomes an intermediate representation, then a module a table can import | `python3 -m adventurekit <cmd>` | `scripts/`, `evals/`, the doctrine | yes |
+| `playkit/` | source | library: the play runtime. Scenario, play state, the visit loop, the table seam | `python3 -m playkit <cmd>` | `scripts/new-campaign.sh`, the doctrine | yes |
+| `worldengine/` | source | library: the offscreen clock. Events, actors, convergence, experiences | `python3 -m worldengine <cmd>` | `scripts/`, the doctrine | yes |
+| `bot/` | source | the game master's doctrine: skills, references, the two scripts that index them | `scripts/sync-skills.sh` | the Hermes profiles, which link to this copy | yes |
+| `bridge/` | source | the table connections: Foundry, CozyVTT, the system packs, the vendored patch | `bash bridge/check.sh` | the profile's MCP config, `scripts/doctor.sh` | yes, except the venv and the vendored tree |
+| `scripts/` | source | operator commands: installers, doctors, scaffolds, the inbox watcher | each script is its own entrance | a person at a shell, launchd, the doctrine | yes |
+| `templates/` | source | starting points: a campaign folder, a CozyVTT campaign | copied by the `new-campaign` scripts | `scripts/new-campaign*.sh` | yes |
+| `tests/` | source | the suite: one tree, named by `pytest.ini` | `pytest`, `node tests/*.mjs` | the pre-push gate, CI | yes |
+| `evals/` | source | the on-demand real-model measurement, deliberately outside the gate | `python3 -m evals.score` | a person, when extraction quality is the question | yes |
+| `docs/` | docs | this documentation, served by mkdocs | `mkdocs serve` | `site/`, a reader | yes |
+| `site/` | generated | the built documentation | `mkdocs build` | a browser, the published site | no |
+| `campaigns/` | live state | each campaign's scenario, state, cards and notes | the GM's own tools | the doctrine, `playkit`, `worldengine` | README and named files only |
+| `prep/` | live state | printed module text, licensed | `scripts/module-pack.py` | the GM, at a scene break | no |
+| `adventures/` | live state | the drop folder an adventure lands in, and its logs | `scripts/adventure-watch.sh` | `adventurekit inbox`, launchd | README and `.gitkeep` only |
+| `build/` | generated | what a pipeline run wrote | rerun `adventurekit` | a person reading `GAPS.md` before a run | no |
+| `backups/` | archive | migration archives and pre-repair copies | read only | a person recovering something | no |
+| `notes/` | docs | working notes: backlog, future, research | read directly | a person, and the next session | yes |
+| `deploy/` | source | the tracked copy of the launchd jobs | `scripts/install-foundry-host.sh` | `launchctl` | yes |
 
 Root files: `README.md` is the one way in, `docs/status.md` says what is live
 right now, `CHANGELOG.md` says what changed, `AGENTS.md` binds an agent working

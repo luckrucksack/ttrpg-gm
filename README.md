@@ -91,16 +91,15 @@ been tested on most.
 
 ## What is in this repository
 
-- `bot/skills/` — the game master's rules: how it writes, what it refuses to
-  write, and how it runs a table.
-- `bridge/` — the connectors that let it talk to Foundry VTT and CozyVTT.
-- `worldengine/` — the offscreen clock that moves the world between sessions.
-- `adventurekit/` — turns a PDF adventure into an installable module.
-- `playkit/` — the system-agnostic runtime for published adventures.
-- `scripts/` — installers, health checks and helpers.
-- `templates/` — starting points for a new campaign.
-- `docs/` — this documentation.
-- `campaigns/` — your own campaign data. Kept out of git, private to you.
+Three libraries, one job each. `adventurekit` reads an adventure you own and
+turns it into a module your table can import. `playkit` runs it: the scenario,
+the state, the loop that walks from scene to scene. `worldengine` keeps the world
+moving while you are not playing. Around them sit the parts that know about you:
+`bot/skills/` is the game master's doctrine, `bridge/` is how it reaches Foundry
+or CozyVTT, `scripts/` installs and checks the whole thing, `templates/` is what
+a new campaign starts from, and `campaigns/` is your own data, kept out of git.
+`docs/dev/layout.md` is the map, entry by entry, if you want the whole shape at
+once.
 
 ---
 

@@ -5,10 +5,12 @@ repo_url: https://github.com/luckrucksack/ttrpg-gm
 repo_name: luckrucksack/ttrpg-gm
 edit_uri: edit/main/docs/
 
-# The archive holds dated research and history. It stays in the repo and out of
-# the site, so it is never built, never navved, and its old links are not chased.
+# Two directories stay in the repo and out of the site: the archive, which holds
+# dated research and history, and the review artifacts, which are snapshots of
+# files that have since moved. Neither is built, navved or link-checked.
 exclude_docs: |
   archive/
+  reviews/
 
 theme:
   name: material

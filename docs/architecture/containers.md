@@ -24,34 +24,9 @@ practice.
 
 ## The map
 
-| Container | Kind | What it holds | The one entrance | In git |
-|---|---|---|---|---|
-| `worldengine/` | source | the offscreen clock: tick, events, actor state, NPC memory | `python3 -m worldengine <cmd>` | yes |
-| `playkit/` | source | the adventure runtime: the neutral adventure and the play loop | `python3 -m playkit <cmd>` | yes |
-| `adventurekit/` | source | a published adventure in, an installable VTT module out | `python3 -m adventurekit <cmd>` | yes |
-| `bot/skills/` | source | GM doctrine. This copy is canonical; the profiles link to it | `scripts/sync-skills.sh` | yes |
-| `bridge/foundry/` | source | every reader and client that speaks to Foundry | `bash bridge/check.sh`, `python3 bridge/foundry/foundry-call.py` | yes |
-| `bridge/systems/` | source | dice, roll requests, the Delta Green rules for the table | `node bridge/systems/cli.mjs` | yes |
-| `bridge/ttrpg-gm-bridge/` | source | the module that runs inside Foundry | installed into the world | yes |
-| `bridge/cozyvtt/` | source | the CozyVTT MCP bridge, with its own AGENTS.md and pyproject | `scripts/doctor-cozyvtt.sh` | yes, except its venv |
-| `bridge/vendor/` | generated | the patched Foundry MCP build | `bash bridge/vendor/setup.sh` | no |
-| `scripts/` | source | installers, health checks, the skill sync, the inbox watcher | each script is its own entrance | yes |
-| `deploy/` | source | the tracked copy of the launchd jobs | `scripts/install-*.sh` (or `launchctl bootstrap`) | yes |
-| `templates/` | source | campaign and CozyVTT scaffolds | copied by the `new-campaign` scripts | yes |
-| `tests/` | source | the suite: pytest plus the `.mjs` table tests | `pytest`, `node tests/*.mjs` | yes |
-| `docs/` | docs | the story, served by mkdocs | `mkdocs serve` | yes |
-| `notes/` | docs | working notes: backlog, future, development | read directly | yes |
-| `campaigns/` | live state | every campaign, the events log, skill-sync backups | the GM's own tools | README only |
-| `prep/` | live state | printed module text, licensed | `scripts/module-pack.py` | no |
-| `adventures/` | live state | the drop folder and its logs | `scripts/adventure-watch.sh` | README and `.gitkeep` only |
-| `build/` | generated | adventurekit run output | rerun adventurekit | no |
-| `site/` | generated | the built docs | `mkdocs build` | no |
-| `backups/` | archive | migration archives from earlier moves | read only | no |
-
-Top-level markdown is a container too, and it has three jobs: `README.md` is the
-one way in and says what the project is, `docs/status.md` says what is live right
-now, `CHANGELOG.md` says what changed, `AGENTS.md` binds the agent, `mkdocs.yml`
-and `pytest.ini` configure the two tools.
+Entry by entry, with what depends on what, is `docs/dev/layout.md`; that page is
+the one kept true by a test. What follows here is the part a table cannot say:
+which kinds deserve a tool surface, and what a change to one costs.
 
 ## Which containers deserve a tool surface
 
