@@ -5,7 +5,7 @@
 #
 # Usage:
 #   scripts/sync-skills.sh                 # every profile that carries the game skills
-#   scripts/sync-skills.sh --all           # every profile with skills
+
 #   scripts/sync-skills.sh --profile NAME  # one profile
 #   scripts/sync-skills.sh --check         # report drift, change nothing
 #
@@ -15,24 +15,19 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CHECK=0
-ALL=0
 PROFILES=()
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --check) CHECK=1; shift ;;
-    --all) ALL=1; shift ;;
+
     --profile) PROFILES+=("$2"); shift 2 ;;
     -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
-if [ "$ALL" -eq 1 ]; then
-  for d in "$HOME"/.hermes/profiles/*/; do
-    [ -d "$d/skills" ] && PROFILES+=("$(basename "$d")")
-  done
-elif [ ${#PROFILES[@]} -eq 0 ]; then
+if [ ${#PROFILES[@]} -eq 0 ]; then
   # Default to every profile that already plays. A profile carrying the game
   # skills is a play profile, so a new game bot is picked up the moment it has
   # them. The pair that stood here named a profile that no longer exists
