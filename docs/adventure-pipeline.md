@@ -277,6 +277,23 @@ The pack test reads the pack back out of LevelDB with `adventurekit/tests/read-p
 A pack that was written is not a pack that can be read, and only the second one
 matters.
 
+### What a stubbed model cannot tell you
+
+A stub was written to pass, so it cannot say whether extraction is any good. That
+is a separate, on-demand check, outside the three test trees the pre-push gate
+runs:
+
+```
+python3 -m evals.record     # once: one real run, recorded; needs a key, costs a fraction of a cent
+python3 -m evals.score      # any time: replays the recording, no network, no key
+```
+
+`evals.record` writes the prompts, the answers and the token usage to
+`adventurekit/fixtures/recorded/<fixture>/`; `evals.score` sends those answers back
+through the real stages and prints checks passed, pass rate and the cost of the
+recorded calls, per stage. Re-record when a prompt changes: the recording is a
+fact about one model on one day, and `meta.json` says which.
+
 ## Checking the install
 
 ```

@@ -170,8 +170,14 @@ def openrouter(
     max_tokens: int = DEFAULT_MAX_TOKENS,
     temperature: float = 0.1,
     attempts: int = 3,
+    usage_sink: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """One JSON-mode completion. Retries the transient failures, raises the rest."""
+    """One JSON-mode completion. Retries the transient failures, raises the rest.
+
+    `usage_sink`, when given, receives the response's `usage` block. The recording
+    in `evals/` needs the token counts to price a run, and nothing else does, so
+    the caller asks for them rather than every caller carrying them.
+    """
     key = api_key()
     if not key:
         raise LlmError(
@@ -224,6 +230,8 @@ def openrouter(
 
         if "error" in envelope:
             raise LlmError(f"model error: {str(envelope['error'])[:400]}")
+        if usage_sink is not None:
+            usage_sink.update(envelope.get("usage") or {})
         return read_completion(envelope, max_tokens)
 
     raise last or LlmError("completion failed with no error recorded")

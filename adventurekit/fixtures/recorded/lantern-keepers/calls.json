@@ -1,0 +1,449 @@
+[
+ {
+  "stage": "extract",
+  "system": "You are the ingestion stage of a tabletop adventure pipeline. You read a section of a published adventure and return one JSON object describing what is printed in it.\n\nThe output is machine-read by a renderer that builds a virtual tabletop module. Accuracy is the only thing that matters. The rules below are not style advice.\n\nWHAT TO RETURN\n\n{\n  \"title\": \"<the adventure's title, if this section prints it>\",\n  \"authors\": [\"<printed author or designer names>\"],\n  \"publisher\": \"<printed publisher>\",\n  \"summary\": \"<two or three sentences of what the adventure is, only if this section says>\",\n  \"chapters\": [{\"name\": \"...\", \"kind\": \"chapter|act|area\", \"sort\": 0, \"provenance\": P}],\n  \"scenes\": [{\"name\": \"...\", \"chapter\": \"<chapter name or null>\", \"kind\": \"location|map|encounter|set-piece\",\n              \"summary\": \"...\", \"read_aloud\": \"<boxed or italic read-aloud text, verbatim, if printed>\",\n              \"npcs\": [\"<npc name>\"], \"clues\": [\"<clue, one line>\"],\n              \"map\": {\"name\": \"...\", \"note\": \"<what the map shows>\", \"width\": null, \"height\": null, \"grid\": null},\n              \"provenance\": P}],\n  \"journals\": [{\"name\": \"...\", \"chapter\": \"<chapter name or null>\", \"ownership\": \"gm|all\",\n                \"pages\": [{\"name\": \"<page or section title>\", \"content\": \"<markdown>\", \"type\": \"text\", \"sort\": 0,\n                           \"provenance\": P}],\n                \"provenance\": P}],\n  \"npcs\": [{\"name\": \"...\", \"role\": \"<what they are>\", \"description\": \"<what the text prints about them>\",\n            \"motivation\": \"<what they want, only if printed>\",\n            \"statblock\": {\"system\": \"deltagreen\", \"text\": \"<the stat block verbatim>\",\n                          \"fields\": {\"<printed stat name>\": \"<printed value>\"}, \"provenance\": P},\n            \"scenes\": [\"<scene name>\"], \"provenance\": P}],\n  \"items\": [{\"name\": \"...\", \"type\": \"<system item type>\", \"description\": \"...\", \"provenance\": P}],\n  \"tables\": [{\"name\": \"...\", \"formula\": \"1d20\", \"description\": \"...\",\n              \"entries\": [{\"min\": 1, \"max\": 4, \"text\": \"...\"}], \"provenance\": P}],\n  \"handouts\": [{\"name\": \"...\", \"kind\": \"text|image|document\", \"body\": \"<player-facing text, verbatim>\",\n                \"ownership\": \"all\", \"provenance\": P}],\n  \"gaps\": [{\"what\": \"<something this section refers to but does not print>\", \"where\": \"<where it was referenced>\",\n            \"reason\": \"<what is missing>\", \"severity\": \"missing|partial|manual\"}]\n}\n\nP is a provenance object: {\"pages\": [<printed page numbers this came from>], \"heading\": \"<the printed\nheading it sits under>\", \"quote\": \"<a short verbatim fragment that justifies it>\"}.\n\nTHE RULES\n\n1. **Do not invent.** If the text does not say it, the key is absent. No placeholder prose, no\n   plausible name, no guessed number, no summary of a stat block that is not printed.\n2. **Copy printed numbers exactly.** Do not convert, normalise, round, or re-scale anything. If a\n   block prints 45% it is 45, not 0.45.\n3. **`statblock.text` is verbatim.** It is the authority; `fields` is only the numbers lifted out of\n   it. If a section prints no block for a person, omit `statblock` entirely.\n4. **Prose is preserved, not rewritten.** Journal `content` and `read_aloud` are the adventure's own\n   words. Do not improve them, do not shorten them, do not add narration.\n5. **Every record carries provenance.** The page numbers are the ones this section covers, given\n   below. A record with no page and no heading is a record you could not place; do not emit it.\n6. **Names are the join key.** A scene lists `npcs` by the same `name` the npc record uses, and an\n   npc lists `scenes` by the same `name` the scene record uses. Spelling must match exactly.\n7. **Split by the adventure's own divisions.** Chapters are the printed chapters, acts or area\n   groups. Scenes are the places, encounters and set pieces. Do not merge two printed sections into\n   one record, and do not split one printed section into two.\n8. **Record gaps, do not fill them.** A map mentioned but not present, a stat block referenced but\n   printed elsewhere, art the PDF ships as a picture: each is a `gaps` entry with its severity.\n9. **Return JSON only.** No commentary outside the object.\n",
+  "user": "Game system: Delta Green (id `deltagreen`).\nPrinted number scale: attributes and skills are percentiles 1-100; attributes are sometimes printed on a 3-18 scale in older material, so copy what is printed and do not convert\nA Delta Green stat block prints attributes (STR, CON, DEX, INT, POW, CHA), derived values (HP, WP, SAN), and a skill list of name-and-percentile pairs. An NPC also often prints attacks with a percentile and a damage expression, armour as a number or a named material, and a short list of special abilities. Some published scenarios print NPCs as prose with only the skills that matter; in that case the block is prose and the fields are only the numbers the prose actually gives.\nStats a block usually prints, to look for and copy exactly: STR, CON, DEX, INT, POW, CHA, HP, WP, SAN, Bond\nItem types this system uses: weapon, armor, gear, tome, ritual, bond, motivation, profession\nAdventure title, if known from the source's own metadata: The Lantern-Keepers of Ash Harbour\nThis section has no printed page numbers; cite headings instead of pages.\nThis is chunk 0 (no page numbers).\n\n--- SOURCE SECTION BEGINS ---\n# The Lantern-Keepers of Ash Harbour\n\nA scenario for a modern investigative game. Three nights, one drowned town, and a\nlighthouse that keeps its own hours.\n\n## Chapter One: The Ferry\n\nThe agents arrive on the last ferry of the season. Ash Harbour has four hundred\nresidents in winter and eleven hundred in August, and the difference is the\nreason nobody in the county asks questions about the harbour.\n\n### The Ferry Terminal\n\nThe terminal is a shed with a stove in it and a timetable that has not been\nprinted since the harbour was dredged. Marguerite Aldous keeps the ticket window\nopen from six in the morning until the last boat, and she has kept it open every\nday for thirty-one years.\n\nMarguerite Aldous is the harbourmaster's widow. She is sixty-four, small, and\nshe wears her late husband's oilskin because it is warmer than her own. She\nanswers questions about the ferry and nothing else, and she answers those\ncompletely.\n\nSTR 10 CON 11 DEX 9 INT 13 POW 15 CHA 12\nHP 10 WP 15 SAN 75\nSkills: Alertness 45%, Bureaucracy 60%, History 55%, Persuade 40%, Search 35%\n\nThe terminal's notice board carries a printed handbill: \"THE LIGHTHOUSE IS NOT\nOPEN TO VISITORS. BY ORDER OF THE HARBOUR BOARD.\"\n\n### The Harbour Road\n\nThe road from the terminal to the village runs along the seawall for a mile and a\nhalf. At the fourth lamppost there is a gap in the rail where a car went through\nin 2019, and the gap has been repaired with a length of scaffolding pole that\nsomebody has since painted to match the rail.\n\n## Chapter Two: The Lighthouse\n\nThe lighthouse stands on the north mole. It was decommissioned in 1998 and the\nlamp was removed in 2004, and it still shows a light on the third night of every\nmonth.\n\n### The Lamp Room\n\nThe lamp room is empty. The floor is swept. In the middle of the floor, where the\npedestal stood, there is a chalk circle six feet across, redrawn over an older\ncircle that is still faintly visible underneath.\n\nReading the older circle takes an hour and a successful Occult roll. The older\ncircle is a tide table, not a summoning: it names eleven dates, and every one of\nthem is a third night.\n\n### The Keeper's Cottage\n\nThe cottage beside the lighthouse has been lived in recently. There is a tin of\ntea, a bed made up, and a notebook on the sill.\n\nCallum Rennie kept the light before the decommissioning and he has come back\nevery third night since. He is seventy-one and he does not believe he is doing\nanything wrong. He believes he is keeping an appointment.\n\nSTR 8 CON 9 DEX 8 INT 14 POW 17 CHA 10\nHP 9 WP 17 SAN 40\nSkills: Alertness 50%, History 65%, Navigate 70%, Occult 55%\n\nThe notebook is a tide table with annotations in three different inks. The most\nrecent entry reads: \"The eleventh is the last one the old circle names. After\nthat it is mine to name.\"\n\n## Chapter Three: The Third Night\n\nThe light shows at 1:40 in the morning and it shows for eleven minutes.\n\n### The Mole\n\nStanding on the mole on the third night, the agents can see the light and hear\nnothing at all: no gulls, no water, no wind. Anyone who stays on the mole for the\nfull eleven minutes must make a SAN roll for 1/1D4.\n\nCallum Rennie is on the mole. He will not speak until the light goes out. When it\ndoes he will ask the agents, politely, whether they have come to take the\nappointment from him, and he will wait for an answer.\n\n### What the Light Is For\n\nThe harbour floods on the twelfth. It has flooded on the twelfth in 1953, 1971,\n1988, 2004 and 2019. The light is a warning, and the appointment is the job of\nshowing it, and nobody has ever explained to the village why the warning works.\n\n## Appendix: The Tide Table\n\nRoll 1D6 on the harbour table when the agents ask what the water is doing.\n\n- 1: The water is a foot below the mark and dropping.\n- 2-3: The water is at the mark.\n- 4-5: The water is a foot above the mark, and the gulls have gone inland.\n- 6: The water is over the seawall at the fourth lamppost.\n--- SOURCE SECTION ENDS ---\n\nReturn the JSON object now.",
+  "answer": {
+   "title": "The Lantern-Keepers of Ash Harbour",
+   "summary": "A scenario for a modern investigative game. Three nights, one drowned town, and a lighthouse that keeps its own hours.",
+   "chapters": [
+    {
+     "name": "Chapter One: The Ferry",
+     "kind": "chapter",
+     "sort": 0,
+     "provenance": {
+      "pages": [],
+      "heading": "Chapter One: The Ferry",
+      "quote": "The agents arrive on the last ferry of the season."
+     }
+    },
+    {
+     "name": "Chapter Two: The Lighthouse",
+     "kind": "chapter",
+     "sort": 1,
+     "provenance": {
+      "pages": [],
+      "heading": "Chapter Two: The Lighthouse",
+      "quote": "The lighthouse stands on the north mole."
+     }
+    },
+    {
+     "name": "Chapter Three: The Third Night",
+     "kind": "chapter",
+     "sort": 2,
+     "provenance": {
+      "pages": [],
+      "heading": "Chapter Three: The Third Night",
+      "quote": "The light shows at 1:40 in the morning and it shows for eleven minutes."
+     }
+    },
+    {
+     "name": "Appendix: The Tide Table",
+     "kind": "chapter",
+     "sort": 3,
+     "provenance": {
+      "pages": [],
+      "heading": "Appendix: The Tide Table",
+      "quote": "Roll 1D6 on the harbour table when the agents ask what the water is doing."
+     }
+    }
+   ],
+   "scenes": [
+    {
+     "name": "The Ferry Terminal",
+     "chapter": "Chapter One: The Ferry",
+     "kind": "location",
+     "summary": "The terminal is a shed with a stove in it and a timetable that has not been printed since the harbour was dredged. Marguerite Aldous keeps the ticket window open from six in the morning until the last boat, and she has kept it open every day for thirty-one years.",
+     "npcs": [
+      "Marguerite Aldous"
+     ],
+     "clues": [
+      "The terminal's notice board carries a printed handbill: \"THE LIGHTHOUSE IS NOT OPEN TO VISITORS. BY ORDER OF THE HARBOUR BOARD.\""
+     ],
+     "provenance": {
+      "pages": [],
+      "heading": "The Ferry Terminal",
+      "quote": "The terminal is a shed with a stove in it and a timetable that has not been printed since the harbour was dredged."
+     }
+    },
+    {
+     "name": "The Harbour Road",
+     "chapter": "Chapter One: The Ferry",
+     "kind": "location",
+     "summary": "The road from the terminal to the village runs along the seawall for a mile and a half. At the fourth lamppost there is a gap in the rail where a car went through in 2019, and the gap has been repaired with a length of scaffolding pole that somebody has since painted to match the rail.",
+     "npcs": [],
+     "clues": [
+      "At the fourth lamppost there is a gap in the rail where a car went through in 2019, repaired with a length of scaffolding pole painted to match the rail."
+     ],
+     "provenance": {
+      "pages": [],
+      "heading": "The Harbour Road",
+      "quote": "At the fourth lamppost there is a gap in the rail where a car went through in 2019"
+     }
+    },
+    {
+     "name": "The Lamp Room",
+     "chapter": "Chapter Two: The Lighthouse",
+     "kind": "location",
+     "summary": "The lamp room is empty. The floor is swept. In the middle of the floor, where the pedestal stood, there is a chalk circle six feet across, redrawn over an older circle that is still faintly visible underneath.",
+     "npcs": [],
+     "clues": [
+      "Reading the older circle takes an hour and a successful Occult roll.",
+      "The older circle is a tide table, not a summoning: it names eleven dates, and every one of them is a third night."
+     ],
+     "provenance": {
+      "pages": [],
+      "heading": "The Lamp Room",
+      "quote": "there is a chalk circle six feet across, redrawn over an older circle that is still faintly visible underneath"
+     }
+    },
+    {
+     "name": "The Keeper's Cottage",
+     "chapter": "Chapter Two: The Lighthouse",
+     "kind": "location",
+     "summary": "The cottage beside the lighthouse has been lived in recently. There is a tin of tea, a bed made up, and a notebook on the sill.",
+     "npcs": [
+      "Callum Rennie"
+     ],
+     "clues": [
+      "The notebook is a tide table with annotations in three different inks.",
+      "The most recent entry reads: \"The eleventh is the last one the old circle names. After that it is mine to name.\""
+     ],
+     "provenance": {
+      "pages": [],
+      "heading": "The Keeper's Cottage",
+      "quote": "There is a tin of tea, a bed made up, and a notebook on the sill."
+     }
+    },
+    {
+     "name": "The Mole",
+     "chapter": "Chapter Three: The Third Night",
+     "kind": "set-piece",
+     "summary": "Standing on the mole on the third night, the agents can see the light and hear nothing at all: no gulls, no water, no wind. Anyone who stays on the mole for the full eleven minutes must make a SAN roll for 1/1D4. Callum Rennie is on the mole. He will not speak until the light goes out. When it does he will ask the agents, politely, whether they have come to take the appointment from him, and he will wait for an answer.",
+     "npcs": [
+      "Callum Rennie"
+     ],
+     "clues": [
+      "Anyone who stays on the mole for the full eleven minutes must make a SAN roll for 1/1D4.",
+      "Callum Rennie will not speak until the light goes out, then asks whether the agents have come to take the appointment from him."
+     ],
+     "provenance": {
+      "pages": [],
+      "heading": "The Mole",
+      "quote": "Anyone who stays on the mole for the full eleven minutes must make a SAN roll for 1/1D4."
+     }
+    },
+    {
+     "name": "What the Light Is For",
+     "chapter": "Chapter Three: The Third Night",
+     "kind": "set-piece",
+     "summary": "The harbour floods on the twelfth. It has flooded on the twelfth in 1953, 1971, 1988, 2004 and 2019. The light is a warning, and the appointment is the job of showing it, and nobody has ever explained to the village why the warning works.",
+     "npcs": [],
+     "clues": [
+      "The harbour has flooded on the twelfth in 1953, 1971, 1988, 2004 and 2019.",
+      "The light is a warning, and the appointment is the job of showing it."
+     ],
+     "provenance": {
+      "pages": [],
+      "heading": "What the Light Is For",
+      "quote": "The harbour floods on the twelfth."
+     }
+    }
+   ],
+   "journals": [
+    {
+     "name": "Appendix: The Tide Table",
+     "chapter": "Appendix: The Tide Table",
+     "ownership": "gm",
+     "pages": [
+      {
+       "name": "The Tide Table",
+       "content": "Roll 1D6 on the harbour table when the agents ask what the water is doing.\n\n- 1: The water is a foot below the mark and dropping.\n- 2-3: The water is at the mark.\n- 4-5: The water is a foot above the mark, and the gulls have gone inland.\n- 6: The water is over the seawall at the fourth lamppost.",
+       "type": "text",
+       "sort": 0,
+       "provenance": {
+        "pages": [],
+        "heading": "Appendix: The Tide Table",
+        "quote": "Roll 1D6 on the harbour table when the agents ask what the water is doing."
+       }
+      }
+     ],
+     "provenance": {
+      "pages": [],
+      "heading": "Appendix: The Tide Table",
+      "quote": "Roll 1D6 on the harbour table when the agents ask what the water is doing."
+     }
+    }
+   ],
+   "npcs": [
+    {
+     "name": "Marguerite Aldous",
+     "role": "The harbourmaster's widow; keeps the ferry terminal ticket window",
+     "description": "She is sixty-four, small, and she wears her late husband's oilskin because it is warmer than her own. She answers questions about the ferry and nothing else, and she answers those completely. She keeps the ticket window open from six in the morning until the last boat, and she has kept it open every day for thirty-one years.",
+     "statblock": {
+      "system": "deltagreen",
+      "text": "STR 10 CON 11 DEX 9 INT 13 POW 15 CHA 12\nHP 10 WP 15 SAN 75\nSkills: Alertness 45%, Bureaucracy 60%, History 55%, Persuade 40%, Search 35%",
+      "fields": {
+       "STR": "10",
+       "CON": "11",
+       "DEX": "9",
+       "INT": "13",
+       "POW": "15",
+       "CHA": "12",
+       "HP": "10",
+       "WP": "15",
+       "SAN": "75",
+       "Alertness": "45%",
+       "Bureaucracy": "60%",
+       "History": "55%",
+       "Persuade": "40%",
+       "Search": "35%"
+      },
+      "provenance": {
+       "pages": [],
+       "heading": "The Ferry Terminal",
+       "quote": "STR 10 CON 11 DEX 9 INT 13 POW 15 CHA 12\nHP 10 WP 15 SAN 75\nSkills: Alertness 45%, Bureaucracy 60%, History 55%, Persuade 40%, Search 35%"
+      }
+     },
+     "scenes": [
+      "The Ferry Terminal"
+     ],
+     "provenance": {
+      "pages": [],
+      "heading": "The Ferry Terminal",
+      "quote": "Marguerite Aldous is the harbourmaster's widow."
+     }
+    },
+    {
+     "name": "Callum Rennie",
+     "role": "Kept the light before the decommissioning; has come back every third night since",
+     "description": "He is seventy-one and he does not believe he is doing anything wrong. He believes he is keeping an appointment. He will not speak until the light goes out. When it does he will ask the agents, politely, whether they have come to take the appointment from him, and he will wait for an answer.",
+     "motivation": "He believes he is keeping an appointment.",
+     "statblock": {
+      "system": "deltagreen",
+      "text": "STR 8 CON 9 DEX 8 INT 14 POW 17 CHA 10\nHP 9 WP 17 SAN 40\nSkills: Alertness 50%, History 65%, Navigate 70%, Occult 55%",
+      "fields": {
+       "STR": "8",
+       "CON": "9",
+       "DEX": "8",
+       "INT": "14",
+       "POW": "17",
+       "CHA": "10",
+       "HP": "9",
+       "WP": "17",
+       "SAN": "40",
+       "Alertness": "50%",
+       "History": "65%",
+       "Navigate": "70%",
+       "Occult": "55%"
+      },
+      "provenance": {
+       "pages": [],
+       "heading": "The Keeper's Cottage",
+       "quote": "STR 8 CON 9 DEX 8 INT 14 POW 17 CHA 10\nHP 9 WP 17 SAN 40\nSkills: Alertness 50%, History 65%, Navigate 70%, Occult 55%"
+      }
+     },
+     "scenes": [
+      "The Keeper's Cottage",
+      "The Mole"
+     ],
+     "provenance": {
+      "pages": [],
+      "heading": "The Keeper's Cottage",
+      "quote": "Callum Rennie kept the light before the decommissioning and he has come back every third night since."
+     }
+    }
+   ],
+   "items": [
+    {
+     "name": "The notebook",
+     "type": "gear",
+     "description": "A tide table with annotations in three different inks. The most recent entry reads: \"The eleventh is the last one the old circle names. After that it is mine to name.\"",
+     "provenance": {
+      "pages": [],
+      "heading": "The Keeper's Cottage",
+      "quote": "The notebook is a tide table with annotations in three different inks."
+     }
+    }
+   ],
+   "tables": [
+    {
+     "name": "The Tide Table",
+     "formula": "1d6",
+     "description": "Roll 1D6 on the harbour table when the agents ask what the water is doing.",
+     "entries": [
+      {
+       "min": 1,
+       "max": 1,
+       "text": "The water is a foot below the mark and dropping."
+      },
+      {
+       "min": 2,
+       "max": 3,
+       "text": "The water is at the mark."
+      },
+      {
+       "min": 4,
+       "max": 5,
+       "text": "The water is a foot above the mark, and the gulls have gone inland."
+      },
+      {
+       "min": 6,
+       "max": 6,
+       "text": "The water is over the seawall at the fourth lamppost."
+      }
+     ],
+     "provenance": {
+      "pages": [],
+      "heading": "Appendix: The Tide Table",
+      "quote": "Roll 1D6 on the harbour table when the agents ask what the water is doing."
+     }
+    }
+   ],
+   "handouts": [
+    {
+     "name": "Terminal notice board handbill",
+     "kind": "text",
+     "body": "THE LIGHTHOUSE IS NOT OPEN TO VISITORS. BY ORDER OF THE HARBOUR BOARD.",
+     "ownership": "all",
+     "provenance": {
+      "pages": [],
+      "heading": "The Ferry Terminal",
+      "quote": "The terminal's notice board carries a printed handbill: \"THE LIGHTHOUSE IS NOT OPEN TO VISITORS. BY ORDER OF THE HARBOUR BOARD.\""
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "what": "The eleven dates named by the older chalk circle",
+     "where": "Chapter Two: The Lighthouse — The Lamp Room",
+     "reason": "The text states the older circle names eleven dates, every one of them a third night, but does not print the dates.",
+     "severity": "partial"
+    },
+    {
+     "what": "The earlier annotations in the notebook",
+     "where": "Chapter Two: The Lighthouse — The Keeper's Cottage",
+     "reason": "The notebook is said to hold annotations in three different inks; only the most recent entry is printed.",
+     "severity": "partial"
+    }
+   ],
+   "source_sha256": "0b0e0d62736a9efb96f910904e02ef54d8f7e82e6717b1893746c696cab7b423",
+   "text_sha256": "17bb2deac5cbee8cbe8c570c3a444ac3b3b83e3417f05459d20ef63926a54445"
+  },
+  "usage": {
+   "prompt_tokens": 2486,
+   "completion_tokens": 7309,
+   "total_tokens": 9795,
+   "cost": 0.00463549,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00463549,
+    "upstream_inference_prompt_cost": 0.00032318,
+    "upstream_inference_completions_cost": 0.00431231
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 3901,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  }
+ },
+ {
+  "stage": "enrich",
+  "system": "You write voice cards for a tabletop game master. A card is a delivery instrument: the GM reads it in the two seconds before an NPC speaks, and it tells them how the person sounds.\n\nYou are given one or more characters as they appear in a published adventure's own printed text. For each, return a card. The card is scored, not described.\n\nTHE FIVE AXES\n\nScore each axis 1-5 from the printed evidence, in this fixed order: O C E A N.\n\n- O openness: curiosity, imagination, appetite for the unfamiliar\n- C conscientiousness: order, method, follow-through, self-discipline\n- E extraversion: how much of their energy goes outward, into the room\n- A agreeableness: whether other people are ends or means, and how they are treated\n- N neuroticism: how much the world gets through to them\n\n3 is the middle and means \"nothing printed bears on this\". A card of five 3s is worthless; if the text gives you little, still commit to a score where the printed role implies it, and say in the note that the card is thin and why. Never leave an axis out.\n\n`lean` is the axis doing the work for this person: the one whose score explains the most about how they behave. It is one letter, O C E A N.\n\n`facets` names the two or three facets that disagree with the lean, in the form \"C5 high, A2 low\". A card whose facets all agree with the lean is a caricature.\n\n`tell` is one observable a GM can play: something the person does, not something they feel. \"he answers the question he was asked, and only that\" is a tell. \"he is guarded\" is not.\n\n`evidence` is the printed fragment the score came from: a verbatim quote from the text, in double quotes, then a dash, then the printed heading it came from. If you cannot quote the text, the score is a guess and you must not make it.\n\n`room` is one short line per axis saying what that score looks like in a room, in the present tense. These are the lines the GM actually reads.\n\n`delivery` is a set of short labelled notes on the mouth: Register, Shape, Tells, Habit, Never, and Under stress. Add Tic, Hidden or Accent when the text supports them. These are the parts a writer plays from.\n\nRULES\n\n1. Quote, do not invent. Every score traces to a printed line. If the module prints only a role and a stat block, the card is thin: score what the role and the work imply, quote what is there, and say plainly in `note` that the card is thin and which axes are inferred from role rather than from a line about the person.\n2. Never invent facts. No invented biography, no invented relationships, no invented habits the text does not support.\n3. Write in plain English. No advertising rhythm. No \"not X but Y\" constructions. No em dashes.\n4. A person who exists only as a stat block and a job still gets a card, with a short one-line note saying so.\n5. Return JSON only.\n\n{\n  \"cards\": [\n    {\n      \"name\": \"<the printed name, exactly>\",\n      \"scores\": {\"O\": 3, \"C\": 5, \"E\": 2, \"A\": 2, \"N\": 3},\n      \"lean\": \"C\",\n      \"facets\": \"C5 high, A2 low\",\n      \"tell\": \"<one observable>\",\n      \"evidence\": \"\\\"<verbatim printed fragment>\\\" - <printed heading>\",\n      \"room\": {\"O\": \"...\", \"C\": \"...\", \"E\": \"...\", \"A\": \"...\", \"N\": \"...\"},\n      \"delivery\": {\"Register\": \"...\", \"Shape\": \"...\", \"Tells\": \"...\", \"Habit\": \"...\", \"Never\": \"...\", \"Under stress\": \"...\"},\n      \"note\": \"<one or two sentences on what the card rests on, or what it cannot rest on>\"\n    }\n  ]\n}\n",
+  "user": "Game system: Delta Green (id `deltagreen`).\nPrinted number scale: attributes and skills are percentiles 1-100; attributes are sometimes printed on a 3-18 scale in older material, so copy what is printed and do not convert\nA Delta Green stat block prints attributes (STR, CON, DEX, INT, POW, CHA), derived values (HP, WP, SAN), and a skill list of name-and-percentile pairs. An NPC also often prints attacks with a percentile and a damage expression, armour as a number or a named material, and a short list of special abilities. Some published scenarios print NPCs as prose with only the skills that matter; in that case the block is prose and the fields are only the numbers the prose actually gives.\nStats a block usually prints, to look for and copy exactly: STR, CON, DEX, INT, POW, CHA, HP, WP, SAN, Bond\nItem types this system uses: weapon, armor, gear, tome, ritual, bond, motivation, profession\n\nAdventure: The Lantern-Keepers of Ash Harbour\n\n\n\n--- CHARACTERS AS PRINTED ---\n\nNAME: Callum Rennie\nROLE: Kept the light before the decommissioning; has come back every third night since\nPRINTED DESCRIPTION: He is seventy-one and he does not believe he is doing anything wrong. He believes he is keeping an appointment. He will not speak until the light goes out. When it does he will ask the agents, politely, whether they have come to take the appointment from him, and he will wait for an answer.\nPRINTED MOTIVATION: He believes he is keeping an appointment.\nPRINTED STAT BLOCK:\nSTR 8 CON 9 DEX 8 INT 14 POW 17 CHA 10\nHP 9 WP 17 SAN 40\nSkills: Alertness 50%, History 65%, Navigate 70%, Occult 55%\nAPPEARS IN: The Keeper's Cottage, The Mole\nPROVENANCE: “The Keeper's Cottage”\n\nNAME: Marguerite Aldous\nROLE: The harbourmaster's widow; keeps the ferry terminal ticket window\nPRINTED DESCRIPTION: She is sixty-four, small, and she wears her late husband's oilskin because it is warmer than her own. She answers questions about the ferry and nothing else, and she answers those completely. She keeps the ticket window open from six in the morning until the last boat, and she has kept it open every day for thirty-one years.\nPRINTED STAT BLOCK:\nSTR 10 CON 11 DEX 9 INT 13 POW 15 CHA 12\nHP 10 WP 15 SAN 75\nSkills: Alertness 45%, Bureaucracy 60%, History 55%, Persuade 40%, Search 35%\nAPPEARS IN: The Ferry Terminal\nPROVENANCE: “The Ferry Terminal”\n\n--- END ---\n\n\n\nReturn one card per character above, in the same order, as JSON.",
+  "answer": {
+   "cards": [
+    {
+     "name": "Callum Rennie",
+     "scores": {
+      "O": 3,
+      "C": 5,
+      "E": 2,
+      "A": 4,
+      "N": 2
+     },
+     "lean": "C",
+     "facets": "C5 high, E2 low, A4 high",
+     "tell": "He asks his question, then waits without filling the silence until someone answers him.",
+     "evidence": "\"He will not speak until the light goes out. When it does he will ask the agents, politely, whether they have come to take the appointment from him, and he will wait for an answer.\" - PRINTED DESCRIPTION",
+     "room": {
+      "O": "He shows no curiosity about who the agents are or why they are there.",
+      "C": "He has come back every third night since the decommissioning and he has never missed one.",
+      "E": "He says nothing at all until the light goes out.",
+      "A": "He asks politely and then waits, and he does not accuse anyone of anything.",
+      "N": "Nothing in the room hurries him; he is not rattled by strangers, weapons, or silence."
+     },
+     "delivery": {
+      "Register": "Quiet, level, an old man using few words and no volume.",
+      "Shape": "Short sentences. Long gaps between them. He lets the room be silent.",
+      "Tells": "He holds eye contact after a question and does not speak again until it is answered.",
+      "Habit": "He keeps the appointment. Every third night, without discussion.",
+      "Never": "He never argues, never raises his voice, never explains himself twice.",
+      "Under stress": "He repeats the same question, in the same polite wording, and waits again."
+     },
+     "note": "The card rests on the printed description and motivation, which give the behaviour directly. Openness and neuroticism are inferred from the role of a man who keeps a light and is not moved by anything in front of him."
+    },
+    {
+     "name": "Marguerite Aldous",
+     "scores": {
+      "O": 2,
+      "C": 5,
+      "E": 3,
+      "A": 3,
+      "N": 2
+     },
+     "lean": "C",
+     "facets": "C5 high, O2 low",
+     "tell": "She answers a question about the ferry completely, and does not answer a question about anything else.",
+     "evidence": "\"She answers questions about the ferry and nothing else, and she answers those completely. She keeps the ticket window open from six in the morning until the last boat, and she has kept it open every day for thirty-one years.\" - PRINTED DESCRIPTION",
+     "room": {
+      "O": "Nothing outside the ferry interests her and she does not pretend otherwise.",
+      "C": "The window opens at six and closes with the last boat, and it has done so every day for thirty-one years.",
+      "E": "She speaks to passengers all day and volunteers nothing to any of them.",
+      "A": "She gives a full answer to a ferry question and no answer to any other kind.",
+      "N": "Thirty-one identical days have left her level; nothing the agents do reaches her."
+     },
+     "delivery": {
+      "Register": "Plain, brisk, functional. A working voice at a window.",
+      "Shape": "Complete answers, no filler, no follow-up questions of her own.",
+      "Tells": "She stops talking the moment the question is answered.",
+      "Habit": "She wears her late husband's oilskin because it is warmer than her own.",
+      "Never": "She never discusses anything but the ferry.",
+      "Under stress": "She keeps to the ferry, answers what she is asked, and waits for the next person."
+     },
+     "note": "The card rests on the printed description, which is unusually specific about her limits and her routine. Openness and neuroticism are inferred from the role rather than from a line about her interior life, and agreeableness is a middle score because the text shows complete service without showing warmth."
+    }
+   ]
+  },
+  "usage": {
+   "prompt_tokens": 1537,
+   "completion_tokens": 3090,
+   "total_tokens": 4627,
+   "cost": 0.00156005,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00156005,
+    "upstream_inference_prompt_cost": 7.685e-05,
+    "upstream_inference_completions_cost": 0.0014832
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 2188,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  }
+ }
+]
