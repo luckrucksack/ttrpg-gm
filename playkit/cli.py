@@ -1,6 +1,7 @@
 """Command line: lint a scenario, inspect state, get the day's brief."""
 from __future__ import annotations
 import argparse, os, sys
+from .engine import Campaign, Now
 from .model import load
 from .lint import lint, ERROR
 from .state import State
@@ -11,6 +12,16 @@ def state_path(scenario: str, override: str | None) -> str:
     if override:
         return override
     return os.path.join(os.path.dirname(os.path.abspath(scenario)), "play-state.json")
+
+
+def _engine_dir(spath: str) -> str:
+    return os.path.dirname(os.path.abspath(spath))
+
+
+def _print_fired(fired: list[dict]) -> None:
+    for ev in fired:
+        who = ev.get("actor") or "world"
+        print(f"fired {ev['id']}: {who} - {ev['text']}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -33,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("visit", help="record a node visited")
     d.add_argument("scenario")
     d.add_argument("node")
+    d.add_argument("--at", default=None, help="ISO timestamp to advance engine.json to")
     d.add_argument("--state", default=None)
 
     args = p.parse_args(argv)
@@ -57,23 +69,51 @@ def main(argv: list[str] | None = None) -> int:
             for n in scn.entry_nodes():
                 st.visited.add(n.id)
             st.save(spath)
-        print(runtime.brief(scn, st))
+        campaign = Campaign.load(_engine_dir(spath))
+        now = campaign.now(scn.start) if campaign is not None else Now()
+        print(runtime.brief(scn, st, now))
         return 0
 
     if args.cmd == "advance":
         spath = state_path(args.scenario, args.state)
-        st = State.load(spath)
-        st.advance(args.days)
-        st.save(spath)
-        print(f"day {st.day}")
+        edir = _engine_dir(spath)
+        campaign = Campaign.load(edir)
+        if campaign is None:
+            print(f"clock has one owner and {os.path.join(edir, 'engine.json')} is missing")
+            return 1
+        report = campaign.advance_by(f"{args.days}d")
+        campaign.save()
+        print(f"{report['from']} -> {report['to']}")
+        _print_fired(report["fired"])
         return 0
 
     if args.cmd == "visit":
+        scn = load(args.scenario)
+        if scn.node(args.node) is None:
+            known = ", ".join(n.id for n in scn.nodes)
+            print(f"unknown node {args.node!r}; known: {known}")
+            return 1
         spath = state_path(args.scenario, args.state)
+        edir = _engine_dir(spath)
+        campaign = Campaign.load(edir)
+        if args.at:
+            if campaign is None:
+                print(f"clock has one owner and {os.path.join(edir, 'engine.json')} is missing")
+                return 1
+            report = campaign.advance_to(args.at, note=f"visited {args.node}")
+            campaign.save()
+            stamp = campaign.now(scn.start).stamp()
+            st = State.load(spath)
+            st.visit(args.node, at=stamp)
+            st.save(spath)
+            print(report["to"])
+            _print_fired(report["fired"])
+            return 0
+        now = campaign.now(scn.start) if campaign is not None else Now()
         st = State.load(spath)
-        st.visit(args.node)
+        st.visit(args.node, at=now.stamp())
         st.save(spath)
-        print(f"visited {args.node} on day {st.day}")
+        print(now.describe())
         return 0
 
     return 2

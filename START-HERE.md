@@ -37,12 +37,13 @@ Scene break, after the ledger entry:
 
 ```
 python3 -m worldengine tick <campaign>       # fires what is due, advances the clock
-python3 -m playkit visit campaigns/<campaign>/scenario.yaml <node> --at HH:MM
+python3 -m playkit visit campaigns/<campaign>/scenario.yaml <node> --at 2026-12-16T15:20
 ```
 
 `playkit` keeps its state in `campaigns/<campaign>/play-state.json`; the engine
-keeps `engine.json` beside it. Both are real state, not notes: read them before
-narrating time, and write them before closing the session.
+keeps `engine.json` beside it. The clock is the engine's — `playkit` reads it
+from `engine.json` and advances it there. Both are real state, not notes: read
+them before narrating time, and write them before closing the session.
 
 ## The operating loop, per scene
 

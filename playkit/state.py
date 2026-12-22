@@ -1,4 +1,8 @@
-"""Mutable play state: what has happened, in a file that survives the session."""
+"""Mutable play state: what has happened, in a file that survives the session.
+
+Legacy day, clock, and date keys are ignored on load and never written back on
+save because engine.json owns time.
+"""
 from __future__ import annotations
 from dataclasses import dataclass, field, asdict
 import json, os, time
@@ -7,33 +11,27 @@ import json, os, time
 @dataclass
 class State:
     scenario: str = ""
-    day: int = 1
-    clock: str = "15:00"          # in-world 24h time
-    date: str = ""                 # mm.dd.yy
     facts: set[str] = field(default_factory=set)
     visited: set[str] = field(default_factory=set)
     resolved: set[str] = field(default_factory=set)
     log: list[str] = field(default_factory=list)
 
     # ---- mutation ------------------------------------------------------
-    def learn(self, *facts: str) -> None:
+    def learn(self, *facts: str, at: str = "") -> None:
+        prefix = f"{at}: " if at else ""
         for f in facts:
             self.facts.add(f)
-            self.log.append(f"day {self.day} {self.clock}: learned {f}")
+            self.log.append(f"{prefix}learned {f}")
 
-    def visit(self, node: str, at: str | None = None) -> None:
-        if at:
-            self.clock = at
+    def visit(self, node: str, *, at: str = "") -> None:
+        prefix = f"{at}: " if at else ""
         self.visited.add(node)
-        self.log.append(f"day {self.day} {self.clock}: visited {node}")
+        self.log.append(f"{prefix}visited {node}")
 
-    def resolve(self, node: str) -> None:
+    def resolve(self, node: str, *, at: str = "") -> None:
+        prefix = f"{at}: " if at else ""
         self.resolved.add(node)
-        self.log.append(f"day {self.day} {self.clock}: resolved {node}")
-
-    def advance(self, days: int = 1) -> None:
-        self.day += days
-        self.log.append(f"day advanced to {self.day}")
+        self.log.append(f"{prefix}resolved {node}")
 
     # ---- persistence ---------------------------------------------------
     def save(self, path: str) -> None:
@@ -52,8 +50,7 @@ class State:
         with open(path) as fh:
             d = json.load(fh)
         return cls(
-            scenario=d.get("scenario", ""), day=d.get("day", 1),
-            clock=d.get("clock", "15:00"), date=d.get("date", ""),
+            scenario=d.get("scenario", ""),
             facts=set(d.get("facts", [])), visited=set(d.get("visited", [])),
             resolved=set(d.get("resolved", [])), log=list(d.get("log", [])),
         )

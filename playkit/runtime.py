@@ -6,6 +6,7 @@ is the GM's invention brief, and every item on it names what the new material
 attaches to.
 """
 from __future__ import annotations
+from .engine import Now
 from .model import Scenario
 from .state import State
 
@@ -52,16 +53,18 @@ def thin_conclusions(scn: Scenario, st: State, minimum: int = 3) -> list[dict]:
     return thin
 
 
-def due_ticks(scn: Scenario, st: State) -> list:
+def due_ticks(scn: Scenario, st: State, now: Now) -> list:
     """Scheduled events that have come due and not been logged."""
-    return [t for t in scn.ticks if t.day <= st.day and t.id not in st.resolved]
+    if now.day is None:
+        return []
+    return [t for t in scn.ticks if t.day <= now.day and t.id not in st.resolved]
 
 
-def brief(scn: Scenario, st: State) -> str:
+def brief(scn: Scenario, st: State, now: Now) -> str:
     av = available(scn, st)
-    lines = [f"{scn.title} — day {st.day}, {st.clock}"]
+    lines = [f"{scn.title}: {now.describe()}"]
     lines.append("open nodes: " + (", ".join(n.id for n in av) or "none"))
-    dues = due_ticks(scn, st)
+    dues = due_ticks(scn, st, now)
     if dues:
         lines.append("due now: " + ", ".join(f"{t.id} ({t.actor})" for t in dues))
     thin = thin_conclusions(scn, st)

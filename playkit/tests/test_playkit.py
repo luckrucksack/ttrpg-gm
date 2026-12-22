@@ -1,12 +1,15 @@
 """Tests. Stdlib unittest so it runs anywhere, no plugins."""
-import os, sys, tempfile, unittest
+import contextlib, io, json, os, sys, tempfile, unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from playkit.model import Scenario, Node, Clue, Conclusion, Tick, Actor, Improv
 from playkit.lint import lint, ERROR
 from playkit.state import State
-from playkit import runtime
+from playkit.engine import Now
+from playkit import cli, runtime
+from worldengine.store import Store, new_event
 
 
 def fixture(**over: object) -> Scenario:
@@ -78,16 +81,123 @@ class TestRuntime(unittest.TestCase):
         self.assertIn("a", thin[0]["anchors"])
     def test_due_ticks(self):
         scn = fixture()
-        st = State(day=1)
-        self.assertEqual(runtime.due_ticks(scn, st), [])
-        st.day = 2
-        self.assertEqual([t.id for t in runtime.due_ticks(scn, st)], ["t1"])
+        st = State()
+        self.assertEqual(runtime.due_ticks(scn, st, Now(day=1)), [])
+        self.assertEqual([t.id for t in runtime.due_ticks(scn, st, Now(day=2))], ["t1"])
     def test_state_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "s.json")
-            st = State(day=3, facts={"a"}, visited={"b"}); st.save(p)
+            st = State(facts={"a"}, visited={"b"}); st.save(p)
             again = State.load(p)
-            self.assertEqual((again.day, again.facts, again.visited), (3, {"a"}, {"b"}))
+            self.assertEqual((again.facts, again.visited), ({"a"}, {"b"}))
+
+
+class OneClock(unittest.TestCase):
+    def _setup_campaign(self, root: Path, *, with_engine: bool = True) -> tuple[Path, Path, Path]:
+        scenario = root / "scenario.yaml"
+        scenario.write_text(
+            "id: probe\n"
+            "title: Probe\n"
+            "start: 2026-12-15\n"
+            "nodes:\n"
+            "  - id: a\n"
+            "    title: A\n"
+            "    entry: true\n"
+            "  - id: b\n"
+            "    title: B\n"
+        )
+        engine_path = root / "engine.json"
+        if with_engine:
+            store = Store.create(engine_path, "probe", "2026-12-16T08:45", "day 2")
+            ev = new_event(
+                actor="x",
+                kind="scheduled",
+                text="noon event",
+                at="2026-12-16T12:00",
+            )
+            ev["id"] = store.next_id("ev", store.events)
+            store.events.append(ev)
+            store.save()
+        state_path = root / "play-state.json"
+        return scenario, engine_path, state_path
+
+    def _run(self, argv: list[str]) -> tuple[int, str]:
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = cli.main(argv)
+        return code, buf.getvalue()
+
+    def test_visit_at_moves_the_engine_clock_and_fires_what_came_due(self):
+        with tempfile.TemporaryDirectory() as d:
+            scenario, engine_path, state_path = self._setup_campaign(Path(d))
+            code, out = self._run(["visit", str(scenario), "b", "--at", "2026-12-16T15:20"])
+            self.assertEqual(code, 0)
+            self.assertIn("2026-12-16T15:20", out)
+            engine_data = json.loads(engine_path.read_text())
+            self.assertEqual(engine_data["clock"]["at"], "2026-12-16T15:20")
+            self.assertEqual(engine_data["events"][0]["status"], "fired")
+            state_data = json.loads(state_path.read_text())
+            self.assertIn("b", state_data["visited"])
+
+    def test_play_state_carries_no_clock(self):
+        with tempfile.TemporaryDirectory() as d:
+            scenario, _, state_path = self._setup_campaign(Path(d))
+            code, _ = self._run(["visit", str(scenario), "b", "--at", "2026-12-16T15:20"])
+            self.assertEqual(code, 0)
+            state_data = json.loads(state_path.read_text())
+            for key in ("clock", "date", "day"):
+                self.assertNotIn(key, state_data)
+
+    def test_a_stale_clock_in_play_state_is_ignored(self):
+        with tempfile.TemporaryDirectory() as d:
+            scenario, _, state_path = self._setup_campaign(Path(d))
+            state_path.write_text(json.dumps({
+                "scenario": "probe",
+                "day": 2,
+                "clock": "15:20",
+                "date": "2026-12-16",
+                "facts": [],
+                "visited": ["a"],
+                "resolved": [],
+                "log": [],
+            }))
+            code, out = self._run(["brief", str(scenario)])
+            self.assertEqual(code, 0)
+            self.assertIn("08:45", out)
+            self.assertNotIn("15:20", out)
+
+    def test_the_day_number_comes_from_the_engine_and_the_declared_start(self):
+        with tempfile.TemporaryDirectory() as d:
+            scenario, engine_path, _ = self._setup_campaign(Path(d))
+            store = Store.load(engine_path)
+            clock = store.clock
+            clock.at = clock.at.replace(hour=15, minute=20)
+            clock.label = ""
+            store.set_clock(clock)
+            store.save()
+            code, out = self._run(["brief", str(scenario)])
+            self.assertEqual(code, 0)
+            self.assertIn("day 2", out)
+
+    def test_visit_without_an_engine_refuses_to_invent_a_clock(self):
+        with tempfile.TemporaryDirectory() as d:
+            scenario, _, state_path = self._setup_campaign(Path(d), with_engine=False)
+            code, out = self._run(["visit", str(scenario), "b", "--at", "2026-12-16T15:20"])
+            self.assertEqual(code, 1)
+            self.assertFalse(state_path.exists())
+            self.assertTrue(out.strip())
+
+    def test_advance_moves_the_engine_clock(self):
+        with tempfile.TemporaryDirectory() as d:
+            scenario, engine_path, _ = self._setup_campaign(Path(d))
+            before = json.loads(engine_path.read_text())["scene_breaks"]
+            code, out = self._run(["advance", str(scenario), "--days", "1"])
+            self.assertEqual(code, 0)
+            after_data = json.loads(engine_path.read_text())
+            self.assertEqual(after_data["clock"]["at"], "2026-12-17T08:45")
+            self.assertEqual(after_data["scene_breaks"], before + 1)
+            self.assertIn("2026-12-16T08:45", out)
+            self.assertIn("2026-12-17T08:45", out)
 
 
 if __name__ == "__main__":

@@ -70,6 +70,7 @@ class Scenario:
     id: str
     title: str
     system: str = "agnostic"
+    start: str | None = None
     nodes: tuple[Node, ...] = ()
     clues: tuple[Clue, ...] = ()
     conclusions: tuple[Conclusion, ...] = ()
@@ -109,10 +110,14 @@ def _t(cls, raw: dict[str, Any]):
 def load(path: str) -> Scenario:
     with open(path) as fh:
         raw = yaml.safe_load(fh)
+    start = raw.get("start")
+    if start is not None:
+        start = str(start)
     return Scenario(
         id=raw["id"],
         title=raw["title"],
         system=raw.get("system", "agnostic"),
+        start=start,
         nodes=tuple(_t(Node, n) for n in raw.get("nodes", [])),
         clues=tuple(_t(Clue, c) for c in raw.get("clues", [])),
         conclusions=tuple(_t(Conclusion, c) for c in raw.get("conclusions", [])),
