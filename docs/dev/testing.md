@@ -1,165 +1,89 @@
 # Testing
 
-## Worldengine Tests
+One test tree: `tests/`, named in `pytest.ini` as `testpaths`, so a bare `pytest`
+and the pre-push gate run the same thing.
 
 ```bash
 cd ~/ttrpg_gm
-python3 -m unittest discover -s tests
+python3 -m pytest -q                  # the suite
+python3 -m pytest -q tests/test_ir.py # one file
+node tests/test_roll.mjs              # the JavaScript checks pytest cannot see
 ```
 
-### Test Coverage (63 tests)
+## What is in the tree
 
-| Module | Tests | Coverage |
-|--------|-------|----------|
-| `test_clock.py` | ISO8601 parsing, duration parsing | 100% |
-| `test_store.py` | JSON persistence, actor states, convergence | 95% |
-| `test_engine.py` | Tick loop, event firing, actor state machine | 90% |
-| `test_experience.py` | Experience store, location cards, NPC profiles, surprise, retrieval, reflection | 85% |
-| `test_cli.py` | All CLI commands | 80% |
+| File | What it holds |
+|---|---|
+| `test_ir.py` | the intermediate representation: merge, ids, serialisation |
+| `test_pipeline.py` | the PDF pipeline end to end over `adventurekit/fixtures/lantern-keepers.md`, model stubbed |
+| `test_render_systems.py` | the renderers against each system profile |
+| `test_llm.py` | the key seam and the response faults |
+| `test_playkit.py` | the play runtime: visit, ticks, state |
+| `test_contract.py` | playkit's fidelity contract |
+| `test_systems.py` | the system profiles |
+| `test_worldengine.py`, `test_worldengine_cli.py` | the offscreen clock and its CLI |
+| `test_bridge_paths.py`, `test_foundry_launcher.py` | the bridge's paths and the Foundry launcher |
+| `test_roll.mjs`, `test_no_local_dice.mjs` | the roll composer, and that no vendored file rolls its own dice |
+| `read-pack.mjs`, `module_harness.mjs`, `rng_proof.mjs` | helpers the pipeline test and the node checks use |
 
-### Running Specific Tests
+The suite stubs the model, so nothing in it proves extraction quality. That is
+what `evals/` is for, and it runs on demand rather than in the gate:
 
 ```bash
-# All tests
-python3 -m unittest discover -s tests
-
-# Single module
-python3 -m unittest tests.test_engine
-
-# Single test
-python3 -m unittest tests.test_engine.TestEngine.test_tick_fires_scheduled_event
-
-# Verbose
-python3 -m unittest discover -s tests -v
+python3 -m evals.score      # score the recorded run, no network
+python3 -m evals.record     # make a new recording, costs a fraction of a cent
 ```
 
----
+## What skips, and why
 
-## Doctor Tests
+The pipeline's LevelDB pack test skips itself where the `classic-level` that
+ships inside the Foundry app is missing. It runs wherever Foundry is installed,
+and says so when it skips rather than passing quietly.
+
+`tests/rng_proof.mjs` is deliberately not part of the gate: it spawns the
+vendored Foundry server.
+
+## The doctor is the integration test
 
 ```bash
-# Foundry path
 ./scripts/doctor.sh --campaign CAMPAIGN [--profile PROFILE]
-
-# CozyVTT path
 ./scripts/doctor-cozyvtt.sh CAMPAIGN [PROFILE]
 ```
 
-The doctor is the integration test — it verifies the entire stack:
-- Hermes installed
-- Profile configured
-- Model reachable
-- MCP bridge connected
-- VTT responding
-- Campaign scaffold valid
-- Worldengine runs
+It checks Hermes, the profile, the model key, the MCP bridge, the table, the
+campaign scaffold and worldengine, and it is the only check that needs the live
+machine. What each check proves is in `ops/doctor.md`.
 
----
+## CI
 
-## Manual Play Testing
-
-### Pre-Session Checklist
-
-```bash
-# 1. Health check
-./scripts/doctor.sh --campaign my-campaign --profile ttrpg
-
-# 2. Review offscreen ledger
-cat campaigns/my-campaign/offscreen-ledger.md
-
-# 3. Check opening location memories
-python3 -m worldengine status my-campaign --npc-memory --location "Benthic Morgue"
-
-# 4. Start session
-hermes -p ttrpg
-```
-
-### During Play
-
-| What to Watch | Good Sign | Bad Sign |
-|---------------|-----------|----------|
-| Narration quality | Prose, sensory, distinct NPC voices | Boxed text, robotic, "not X, it's Y" |
-| NPC memory | References past events, location cards | Forgets what happened 5 minutes ago |
-| Mechanics | Rolls printed, HP tracked, conditions applied | Silent rolls, HP not updating |
-| World reactivity | NPCs react to flags, offscreen ledger advances | Static world, nothing happens offscreen |
-| Pacing | Scene moves, tension builds | Stalls, GM asks "what do you do?" repeatedly |
-
-### Post-Session
-
-```bash
-# 1. Advance time (fires events, records memories)
-python3 -m worldengine tick my-campaign --by 4h --label "Day 1, evening" --append-ledger
-
-# 2. Verify ledger updated
-tail -20 campaigns/my-campaign/offscreen-ledger.md
-
-# 3. Check NPC memories
-python3 -m worldengine experience list my-campaign "Sheriff Potter"
-
-# 4. Sync skills if repo updated
-./scripts/sync-skills.sh --profile ttrpg
-```
-
----
-
-## CI/CD
-
-`.github/workflows/ci.yml`:
+`.github/workflows/tests.yml` runs the same two commands on a clean runner:
 
 ```yaml
-name: CI
-on: [push, pull_request]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
-      - run: pip install -e .[dev]
-      - run: python -m unittest discover -s tests
-      - run: ./scripts/doctor.sh --campaign test-campaign --profile ttrpg || true
-      - run: ./scripts/doctor-cozyvtt.sh test-campaign bugbear-rodeo || true
+- run: python -m pytest -q
+- run: node tests/test_roll.mjs
 ```
 
-The doctor runs in CI but tolerates failures (VTT not running in CI).
+The doctor does not run there: it needs the live table.
 
----
+## Manual play testing
 
-## Test Campaign
-
-`campaigns/test-campaign/` — minimal campaign for testing:
+The part of a session that no suite covers.
 
 ```bash
-# Create if missing
-./scripts/new-campaign-cozyvtt.sh test-campaign delta-green
+# Before
+./scripts/doctor.sh --campaign my-campaign --profile ttrpg
+cat campaigns/my-campaign/offscreen-ledger.md
+python3 -m worldengine status my-campaign --npc-memory --location "Benthic Morgue"
 
-# Run all tests against it
-python3 -m worldengine status test-campaign
-python3 -m worldengine tick test-campaign --by 1h --label "Test"
-python3 -m worldengine experience add test-campaign "Test NPC" "Test memory" --type direct
+# After
+python3 -m worldengine tick my-campaign --by 4h --label "Day 1, evening" --append-ledger
+python3 -m worldengine experience list my-campaign "Sheriff Potter"
 ```
 
----
-
-## Debugging Tests
-
-```bash
-# Verbose unittest
-python3 -m unittest tests.test_experience -v
-
-# Debug specific failure
-python3 -c "
-from worldengine.experience import ExperienceStore
-store = ExperienceStore('campaigns/test-campaign/experiences.jsonl')
-print(store.load_all())
-"
-```
-
----
-
-## Test Data
-
-Never commit test campaign data. Use `campaigns/test-campaign/` locally only.
-
-The CI creates a temporary test campaign, runs doctor, and cleans up.
+| What to watch | Good sign | Bad sign |
+|---|---|---|
+| Narration | prose, sensory, distinct voices | boxed text, "not X, it's Y" |
+| Memory | references past events, location cards | forgets five minutes ago |
+| Mechanics | rolls printed, HP and conditions tracked | silent rolls, stale HP |
+| The world | NPCs react to flags, the ledger advances | static, nothing offscreen |
+| Pacing | the scene moves and tightens | stalls, asks "what do you do?" |

@@ -2,7 +2,7 @@
 import contextlib, io, json, os, sys, tempfile, unittest
 from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from playkit.model import Scenario, Node, Clue, Conclusion, Tick, Actor, Improv
 from playkit.lint import lint, ERROR

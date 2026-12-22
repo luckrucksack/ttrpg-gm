@@ -23,7 +23,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent.parent
+REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
 from adventurekit import enrich as enrich_stage  # noqa: E402
@@ -385,7 +385,7 @@ class TestPipeline(unittest.TestCase):
             self.skipTest(f"no pack was written: {self.foundry.warnings}")
         pack = self.build / "render" / "foundry" / manifest["packs"][0]["path"]
         self.assertTrue(pack.exists(), f"the renderer named {pack} but never wrote it")
-        probe = REPO / "adventurekit" / "tests" / "read-pack.mjs"
+        probe = REPO / "tests" / "read-pack.mjs"
         proc = subprocess.run(
             ["node", str(probe), str(pack)], capture_output=True, text=True, timeout=120
         )
@@ -615,7 +615,7 @@ class TestInboxLock(unittest.TestCase):
         inbox = tmp / "inbox"
         inbox.mkdir()
         trace = tmp / "trace.txt"
-        repo = Path(__file__).resolve().parents[2]
+        repo = Path(__file__).resolve().parents[1]
         # Built by concatenation rather than dedent: the indentation of a
         # triple-quoted block inside an f-string inside a test method is a
         # guessing game, and a holder that does not run proves nothing.

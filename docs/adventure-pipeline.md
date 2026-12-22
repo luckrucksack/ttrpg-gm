@@ -264,7 +264,7 @@ adventure updates the documents it made instead of duplicating them.
 ## Tests
 
 ```
-python3 -m unittest discover -s adventurekit/tests -t .
+python3 -m pytest -q
 ```
 
 The fixture is `adventurekit/fixtures/lantern-keepers.md`, this repo's own prose,
@@ -273,7 +273,7 @@ Foundry renderer, real LevelDB pack writer, and the real `scripts/voice-cards.py
 parser reading back the card file the pipeline wrote. Only the model is stubbed,
 because only the model needs a network.
 
-The pack test reads the pack back out of LevelDB with `adventurekit/tests/read-pack.mjs`.
+The pack test reads the pack back out of LevelDB with `tests/read-pack.mjs`.
 A pack that was written is not a pack that can be read, and only the second one
 matters.
 

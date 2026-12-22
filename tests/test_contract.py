@@ -1,7 +1,7 @@
 """The two halves of the contract, tested separately."""
 import os, sys, unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from playkit.model import Scenario, Node, Clue, Conclusion, Tick, Actor
 from playkit import contract, bridge
