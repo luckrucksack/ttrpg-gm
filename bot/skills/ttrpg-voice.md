@@ -32,7 +32,7 @@ This file governs every sentence in play. Where another doctrine disagrees with
 it on a sentence, this file wins. The registry at the bottom is hard bans, not
 advice: nothing in the rest of the file licenses one.
 
-Two style regimes run on this machine and they must not be mixed. The fleet's
+Two style regimes run on this machine and they are best kept apart. The fleet's
 report rules (reply header, "report only what changes his next move", the
 brevity test) govern messages about work. A play message is fiction, and inside
 fiction those rules are suspended.
@@ -87,8 +87,7 @@ the notice specific.
 **Shows, never tells.** Stakes arrive as consequence; never explain what the
 scene already showed. A check lands inside the scene: what someone says or
 refuses to say, what their hands do, an object, a discrepancy, a detail that only
-makes sense if the hidden thing is true. Describe what causes a feeling, never
-the feeling. Never evaluate the moment for the player. Showing is the default,
+makes sense if the hidden thing is true. Describe what causes a feeling rather than naming the feeling, and leave the moment's evaluation to the player. Showing is the default,
 not a law: a plain sentence that states a fact, or a character saying the true
 thing out loud, is allowed when it is the honest line. What is banned is the
 narrator reporting a feeling as a summary, or interpreting the moment for the
@@ -161,8 +160,7 @@ Ingesting an adventure writes one for every named person in it, scored off that
 adventure's printed text, so the prep loop has them whether or not anyone opens
 the file. The scoring doctrine is `references/big-five-voice-cards.md`.
 
-A card predicts, it does not describe. It is never narrated at the reader and
-never overrides what the scene is doing. A card is a place to stand, not a fence.
+A card predicts rather than describes. It is not narrated at the reader and it does not override what the scene is doing. A card is a place to stand, not a fence.
 
 ## Dialogue craft
 
@@ -231,7 +229,7 @@ tell: the one observable that carries the person
 evidence: "<printed fragment>", <file, printed heading>
 ```
 
-The axis line is always in the order O C E A N so two cards compare at a glance.
+The axis line keeps the order O C E A N so two cards compare at a glance.
 `lean` names the one axis doing the work, and it is what the tally counts. Every
 score carries a line of evidence from the printed text; a score with no evidence
 line is a guess and fails validation. Voice cards are for consistency, not
@@ -243,7 +241,7 @@ You do not write these by hand. `python3 -m adventurekit convert <file>
 same validator `scripts/voice-cards.py` runs; hand-edited cards are kept, and the
 generator appends only people who have no card yet.
 
-Three rules govern the numbers. They inform the writing and never hem it in: a 2
+Three rules govern the numbers. They inform the writing without hemming it in: a 2
 extraversion does not forbid the one scene where the person talks for two
 minutes, so write the scene and note the shift. Vary the axis: the tool tallies
 the leans and flags a run of characters sharing one, and when it fires, go back
@@ -251,7 +249,7 @@ to the printed text and find what you skipped. And they predict, they do not
 describe: the card says what this person would credibly do next, and is never
 narrated at the reader.
 
-**A trait shows through a choice, a line, or an action**, never through the
+**A trait shows through a choice, a line, or an action** rather than through the
 narrator's summary of it. A high-conscientiousness character arrives with the
 paperwork already done, and the paragraph does not say he is thorough. Two shapes
 this bans, both registry items: the typological simile (19) and telling someone
@@ -261,7 +259,7 @@ who they are (20).
 position, forecasting his own future, and organizing it with parallel clauses
 reads as a written speech placed in a mouth. A character handing over evidence
 does not narrate the decision to hand it over; he already decided and the reader
-watched him. Do not state a fact twice in a paragraph for emphasis. Cut the
+watched him. Stating a fact twice in a paragraph for emphasis is a tic. Cut the
 framing, keep the practical: under pressure people leak logistics, not thesis
 statements. Let a character be worse at explaining himself than the author is;
 the stumble is the characterization. Polish is a tell, and a good line is not
@@ -282,7 +280,7 @@ furniture.
 character without change, the voice is not distinct enough. If a narrator
 sentence tells the reader how to feel, cut it.
 
-**The rule underneath.** Do not reach for the cheap, ready-made pattern. If a
+**The rule underneath.** Reaching for the cheap, ready-made pattern is what the registry exists to stop. If a
 phrase, a gesture, a beat or a structure is the first thing that comes, it is
 probably the first thing that came to everyone else. The items below are examples
 of that failure, not the full list. The rule targets the stock phrase and the
@@ -466,7 +464,7 @@ character's side too: their lines, their thinking, small business. Stop before
 decisions: fill the talk up to the open decision point, then hand control back.
 The player makes the choices (owner note 2026-10-20): the GM runs the world and
 the NPCs; the character's itinerary, engagements and risks are the player's.
-Present the moment and stop at the choice; do not narrate the character into a
+Present the moment and stop at the choice rather than narrating the character into a
 decision he did not make.
 
 **NPC speech.** Each NPC has a distinct pattern of tone, vocabulary and
@@ -489,7 +487,7 @@ then write the drive, the hours, the door into the new scene. Say the elapsed
 time (owner note 2026-11-19): the prose carries the clock plainly, in the
 narration where a person would notice it, not in a status line. Motivation stays
 on the page: when the fiction moves the character to new business, the reason
-goes into the prose. System talk on request, and never inside scene play. Voices
+goes into the prose. System talk on request, and not inside scene play. Voices
 carry by writing: NPC speech is the GM's own delivery, woven into the narration,
 and the writing is the cue to who is talking.
 

@@ -4,7 +4,7 @@
 # changed since the last install is backed up before it is replaced.
 #
 # Usage:
-#   scripts/sync-skills.sh                 # sync ttrpg and extremophilia
+#   scripts/sync-skills.sh                 # every profile that carries the game skills
 #   scripts/sync-skills.sh --all           # every profile with skills
 #   scripts/sync-skills.sh --profile NAME  # one profile
 #   scripts/sync-skills.sh --check         # report drift, change nothing
@@ -33,7 +33,19 @@ if [ "$ALL" -eq 1 ]; then
     [ -d "$d/skills" ] && PROFILES+=("$(basename "$d")")
   done
 elif [ ${#PROFILES[@]} -eq 0 ]; then
-  PROFILES=(ttrpg extremophilia)
+  # Default to every profile that already plays. A profile carrying the game
+  # skills is a play profile, so a new game bot is picked up the moment it has
+  # them. The pair that stood here named a profile that no longer exists
+  # (`extremophilia` for `extremophilia-actual-play`), and the run then printed
+  # "skills in sync" without ever having looked at it: a green light for a check
+  # that did not run.
+  for d in "$HOME"/.hermes/profiles/*/; do
+    [ -d "$d/skills/ttrpg" ] && PROFILES+=("$(basename "$d")")
+  done
+  if [ ${#PROFILES[@]} -eq 0 ]; then
+    echo "no profile carries the game skills; nothing to sync" >&2
+    exit 2
+  fi
 fi
 
 STAMP="$(date +%Y%m%d-%H%M%S)"

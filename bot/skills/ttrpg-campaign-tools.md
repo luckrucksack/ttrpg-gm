@@ -120,7 +120,7 @@ Run via cron in the ttrpg profile:
 2. **Offscreen freeze review** (weekly, optional). Read
    `python3 -m worldengine status <campaign>`. Any ACTIVE actor the freeze audit
    names gets resolved before it hardens into a gap. The world advances on the
-   in-game clock, never on wall time — there is no weekly agenda tick.
+   in-game clock rather than wall time — there is no weekly agenda tick.
 
 3. **World State Snapshot** (after each session). Save Foundry's world
    state to TencentDB as a reference snapshot.
@@ -220,8 +220,8 @@ own critical rules stay in force.
   with a cost or a hitch, and wide margins narrate wide. No separate
   hard/extreme tiers beyond that.
 - **Doubles are checked first.** Before reading margin, notice whether the
-  roll is a double. 11, 22, 33 and so on always carry the critical, and my
-  narration must say so rather than calling a double clean.
+  roll is a double. 11, 22, 33 and so on carry the critical, and the
+  narration says so rather than calling a double clean.
 
 ## Table craft: combat, creatures, stalls, and pressure (owner directives 2026-11-07 to 2026-11-22)
 
@@ -252,7 +252,7 @@ system's equivalents for initiative, reactions, armor, and skills.
   image is for the player. Later sightings can be shorthand.
 - **Stall protocol.** When the player stalls and asks the GM to continue their
   notebook, write numbered notes in the player's voice: real clues buried among
-  peripheral facts and open questions, never the solution. End on diegetic
+  peripheral facts and open questions rather than the solution. End on diegetic
   imminence and hand the choice back.
 - **Pin weapon models to the sheet.** When the player asks what model a weapon
   is, choose a real-world model consistent with the sheet's stats, record it in
@@ -265,8 +265,8 @@ system's equivalents for initiative, reactions, armor, and skills.
 - **Roll the contest when an NPC lies or hides something.** Do it proactively,
   at the moment the player asks a question the NPC would rather not answer.
   Use the NPC's own sheet value for the opposed roll, name the skill and the
-  target, and let the result shape what the player sees. Do not narrate a
-  "tell" as a substitute for the mechanic.
+  target, and let the result shape what the player sees. A narrated
+  "tell" is not a substitute for the mechanic.
 - **Chargen uses real dice.** Character creation rolls come from a real random
   number generator, not a chosen array or a narrative fit. Use the system's own
   character creator when it exists, and record the rolls. The same goes for
@@ -294,7 +294,7 @@ The method, in order:
    makes the written path attractive rather than mandatory. File it in the
    campaign directory.
 2. **Steer with pull, not push.** Give the written thread a new cost, a new
-   urgency, or a new reward. Do not block the detour; make it expensive or
+   urgency, or a new reward. Blocking the detour is the one move to avoid; make it expensive or
    make it run dry.
 3. **Use the world's own logic.** Jurisdiction, weather, warrants, chain of
    custody, a phone call, a person who refuses. Let the setting say no, not
@@ -302,7 +302,7 @@ The method, in order:
 4. **Let the detour pay something small first.** A dead end that yields
    nothing feels like punishment. A dead end that yields one true fact he
    could not have learned elsewhere buys goodwill for the turn.
-5. **Never announce the correction.** No "are you sure," no summary of the
+5. **The correction is not announced.** No "are you sure," no summary of the
    plot he is missing. He should feel the world leaning, not the GM herding.
 
 ## Fidelity with flexibility: the playkit contract (owner directive 2026-11-22)
@@ -344,7 +344,7 @@ it, every scene is a reaction and the campaign has no direction. Keep it short
 enough to read in a minute, and append to it as play creates new threads.
 
 **The page** is the printed text for the scene you are about to run, read in
-full from Foundry, before you narrate. The outline must never substitute for
+full from Foundry, before you narrate. The outline does not substitute for
 it: an outline is a map, and a map is not the ground.
 
 Both live in `campaigns/<campaign>/`, and each scenario in a campaign gets its
@@ -353,7 +353,7 @@ own outline section rather than a rewrite.
 ### Stolen wholesale, with credit
 
 - **The Three Clue Rule** (Justin Alexander, thealexandrian.net). For any
-  conclusion the players must reach, provide at least three clues. Published
+  conclusion the players must reach, three clues is the usual working number. Published
   investigations are usually thinner than they look, and the fix is to add a
   route rather than to lower the bar.
 - **Node-based design** (same source). Model the scenario as nodes and links,
@@ -382,9 +382,9 @@ prices, a school bond, then the national feed.
 
 Three jobs, and a segment can do two: show a country being run badly, seed a
 later operation, or put a small wrong detail into the air. Satire lands through
-deadpan officialdom, never through a sneering narrator; the funniest version is
+deadpan officialdom rather than through a sneering narrator; the funniest version is
 the one where nobody on the radio thinks anything is strange. One seed per
-session at most, never two in a scene, and never during something happening.
+session at most, two in a scene is one too many, and it lands best when nothing else is happening.
 
 The campaign's bank of segments, recurring bits, and the seeding map for the
 other five operations live in `campaigns/<campaign>/radio-texture.md` and
@@ -399,8 +399,8 @@ Detail in `references/world-texture-and-explanations.md`.
 After a dense passage, the owner sometimes wants a plain account of where
 things stand. Give it as a short out-of-character block after the narration,
 clearly separate from the prose: what just happened, what the player character
-knows, what he does not know, and what the open questions are. Never put it
-inside the scene, never let the narration carry information the character could
+knows, what he does not know, and what the open questions are. It stays outside the
+scene, and the narration does not carry information the character could
 not have.
 
 ## Checks and information (owner directive 2026-11-08)

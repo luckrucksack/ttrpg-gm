@@ -547,17 +547,45 @@ def fold(text: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
+def build_parser() -> argparse.ArgumentParser:
+    """The same shape as every other CLI here: subcommands, flags under them.
+
+    `adventurekit`, `playkit` and `worldengine` each build their parser this way,
+    and a tool that is driven by hand and by an agent should not be the one that
+    does it differently.
+    """
+    ap = argparse.ArgumentParser(
+        prog="voice-cards.py",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    ap.add_argument("--cards", type=Path, default=None,
+                    help="the card file; default: the one campaign that has one")
+    sub = ap.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("list", help="every card, one line each")
+    sub.add_parser("validate", help="structural problems; non-zero when there are any")
+    sub.add_parser("tally", help="which axes the cast leans on, and whether one dominates")
+    sub.add_parser("axes", help="the five axes and their facets")
+
+    stage = sub.add_parser("stage", help="the full card for whoever is on stage, and log it")
+    stage.add_argument("names", nargs="+", help="who is on stage")
+
+    evidence = sub.add_parser("evidence", help="check each card's quote against the printed text")
+    evidence.add_argument("--sources", type=Path, action="append", default=None,
+                          help="a file or directory of source text; repeatable")
+
+    push = sub.add_parser("push", help="mirror the cards into Foundry, then read them back")
+    push.add_argument("--repo", type=Path, default=REPO)
+    push.add_argument("--dry-run", action="store_true", help="print the payload, touch nothing")
+
+    verify = sub.add_parser("verify", help="diff the Foundry copy against this file")
+    verify.add_argument("--repo", type=Path, default=REPO)
+    return ap
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", nargs="?", default="list",
-                    choices=["list", "stage", "validate", "tally", "axes", "evidence", "push", "verify"])
-    ap.add_argument("names", nargs="*", help="for `stage`: who is on stage")
-    ap.add_argument("--cards", type=Path, default=None)
-    ap.add_argument("--sources", type=Path, action="append", default=None,
-                    help="for `evidence`: a file or directory of source text; repeatable")
-    ap.add_argument("--repo", type=Path, default=REPO)
-    ap.add_argument("--dry-run", action="store_true", help="for `push`: print the payload, touch nothing")
-    args = ap.parse_args()
+    args = build_parser().parse_args()
 
     if args.command == "axes":
         for axis in AXES:
@@ -589,9 +617,6 @@ def main() -> int:
         return 1 if problems else 0
 
     if args.command == "stage":
-        if not args.names:
-            print("stage: name at least one character", file=sys.stderr)
-            return 2
         staged: list[str] = []
         for needle in args.names:
             hits = find(cards, needle)
@@ -638,4 +663,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
