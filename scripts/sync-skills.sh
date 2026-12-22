@@ -40,7 +40,11 @@ elif [ ${#PROFILES[@]} -eq 0 ]; then
   # "skills in sync" without ever having looked at it: a green light for a check
   # that did not run.
   for d in "$HOME"/.hermes/profiles/*/; do
-    [ -d "$d/skills/ttrpg" ] && PROFILES+=("$(basename "$d")")
+    # a directory with skills in it, not an empty leftover: an old sync left
+    # `skills/ttrpg` bare in a profile that has never played a game
+    if [ -n "$(ls -A "$d/skills/ttrpg" 2>/dev/null)" ]; then
+      PROFILES+=("$(basename "$d")")
+    fi
   done
   if [ ${#PROFILES[@]} -eq 0 ]; then
     echo "no profile carries the game skills; nothing to sync" >&2
