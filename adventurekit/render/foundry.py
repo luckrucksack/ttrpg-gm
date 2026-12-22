@@ -1,23 +1,20 @@
-"""adventurekit.render.foundry — the Foundry VTT backend.
+"""adventurekit.render.foundry: the Foundry VTT backend.
 
-Produces what a commercially sold Foundry adventure ships as: a module directory
-with a `module.json` manifest and a compendium pack of type `Adventure`, which
-is the pack type Foundry's own importer consumes. Importing the pack creates the
-scenes, journals, actors, items, tables and folders in the world in one click,
-the same way the sold Delta Green modules do it.
+Produces a module directory with a `module.json` manifest and a compendium pack
+of type `Adventure`, which Foundry's own importer consumes. Importing the pack
+creates the scenes, journals, actors, items, tables and folders in a world.
 
-The document shapes here are copied from two authorities, not from memory:
+The document shapes come from two sources:
 
 * `common/documents/adventure.mjs` in the installed Foundry application, which
   names the collections an Adventure carries (`actors, combats, items, journal,
   scenes, tables, macros, cards, playlists, folders`) and the schema version;
-* a real sold pack — `delta-green-extremophilia` — read out of a copy of its
-  LevelDB directory, which is where the Scene level shape, the grid values, the
-  journal page shape and the Delta Green actor `system` shape come from.
+* a real sold adventure module read out of a copy of its LevelDB directory,
+  which supplies the Scene level shape, the journal page shape and the actor
+  `system` shape used by the matching profile in `adventurekit.systems`.
 
-What a PDF cannot give this backend is recorded, never invented: map images,
-walls, lights, token art and player handouts the publisher ships as pictures.
-Each one becomes a `Gap` and a line in the module's `MANIFEST.md`.
+What a PDF cannot supply is recorded as a `Gap` and listed in `MANIFEST.md`:
+map images, walls, lights, token art and image-based handouts.
 """
 from __future__ import annotations
 
@@ -35,46 +32,6 @@ from .base import RenderResult
 
 OWNERSHIP_NONE = 0
 OWNERSHIP_OBSERVER = 2
-
-#: The Delta Green system's own skill keys, read from the system's actors.
-DELTAGREEN_SKILL_KEYS = (
-    "accounting alertness anthropology archeology artillery athletics bureaucracy "
-    "computer_science criminology demolitions disguise dodge drive firearms first_aid "
-    "forensics heavy_machiner heavy_weapons history humint law medicine melee_weapons "
-    "navigate occult persuade pharmacy psychotherapy ride search sigint stealth surgery "
-    "survival swim unarmed_combat unnatural"
-).split()
-
-#: Printed labels the system's own key does not spell out.
-DELTAGREEN_SKILL_ALIASES = {
-    "heavy machinery": "heavy_machiner",
-    "heavy machines": "heavy_machiner",
-    "melee weapon": "melee_weapons",
-    "unarmed": "unarmed_combat",
-    "first aid": "first_aid",
-    "computer science": "computer_science",
-    "sig int": "sigint",
-    "human intelligence": "humint",
-    "psychoanalysis": "psychotherapy",
-}
-
-#: Printed stat name -> the system path it belongs at. Only these are placed;
-#: anything else the block prints is reported as printed-but-unplaced.
-DELTAGREEN_STAT_PATHS = {
-    "STR": "statistics.str.value",
-    "CON": "statistics.con.value",
-    "DEX": "statistics.dex.value",
-    "INT": "statistics.int.value",
-    "POW": "statistics.pow.value",
-    "CHA": "statistics.cha.value",
-    "HP": "health.max",
-    "WP": "wp.max",
-    "SAN": "sanity.value",
-    "BREAKING POINT": "sanity.currentBreakingPoint",
-}
-
-GRID_DELTAGREEN = {"type": 0, "size": 100, "style": "solidLines", "thickness": 1,
-                   "color": "#000000", "alpha": 0.2, "distance": 1, "units": "m"}
 
 
 @dataclass
@@ -102,7 +59,13 @@ def _level(name: str, background: str | None, width: int, height: int) -> dict[s
     }
 
 
-def _scene_doc(scene: ir.Scene, folder: str | None, sort: int, gaps: list[ir.Gap]) -> dict[str, Any]:
+def _scene_doc(
+    scene: ir.Scene,
+    folder: str | None,
+    sort: int,
+    gaps: list[ir.Gap],
+    profile: systems.SystemProfile,
+) -> dict[str, Any]:
     width = scene.map.width if scene.map and scene.map.width else 4000
     height = scene.map.height if scene.map and scene.map.height else 3000
     background = scene.map.image if scene.map else None
@@ -140,7 +103,7 @@ def _scene_doc(scene: ir.Scene, folder: str | None, sort: int, gaps: list[ir.Gap
         "padding": 0,
         "levels": [level],
         "initialLevel": level["_id"],
-        "grid": dict(GRID_DELTAGREEN),
+        "grid": dict(profile.grid or systems.DEFAULT_GRID),
         "tokenVision": True,
         "folder": folder,
         "sort": sort * 100000,
@@ -203,19 +166,19 @@ def _statblock_system(
             cursor = cursor.setdefault(part, {})
         cursor[parts[-1]] = value
 
-    if profile.id == "deltagreen":
+    if profile.stat_paths:
         for name, raw in (block.fields or {}).items():
             key = re.sub(r"[^A-Z ]", "", str(name).upper()).strip()
             value = _as_number(raw)
-            if key in DELTAGREEN_STAT_PATHS and value is not None:
-                put(DELTAGREEN_STAT_PATHS[key], value)
-                if key in ("HP", "WP"):
-                    put(DELTAGREEN_STAT_PATHS[key].replace(".max", ".value"), value)
-            elif key in ("SKILLS", "ATTACKS", "ARMOR", "ARMOUR", "BONDS", "MOTIVATIONS", "SPECIAL"):
+            if key in profile.stat_paths and value is not None:
+                put(profile.stat_paths[key], value)
+                if key in profile.stat_mirror:
+                    put(profile.stat_paths[key].replace(".max", ".value"), value)
+            elif key in profile.block_sections:
                 continue
             else:
                 unplaced.append(f"{name}={raw}")
-        for label, value in _skills_from_block(block).items():
+        for label, value in _skills_from_block(block, profile).items():
             put(f"skills.{label}.proficiency", value)
     else:
         unplaced = [f"{k}={v}" for k, v in (block.fields or {}).items()]
@@ -249,31 +212,33 @@ def _as_number(raw: Any) -> int | None:
     return None
 
 
-def _skills_from_block(block: ir.StatBlock) -> dict[str, int]:
-    """Pull `Name 45%` pairs out of the verbatim block.
+def _skills_from_block(block: ir.StatBlock, profile: systems.SystemProfile) -> dict[str, int]:
+    """Pull printed skill pairs out of the verbatim block.
 
-    Only the system's own skill keys are filled, and only when the printed value
-    is a plain number, so a printed "Dodge 40%" lands and a printed "Firearms
-    (pistol) 55%" is left in the text rather than guessed at.
+    Returns `{}` when the profile declares no `skill_line_pattern`. Otherwise
+    only the profile's own skill keys are filled, and only when the printed
+    value is a plain number, so anything ambiguous stays in the verbatim text.
     """
+    if not profile.skill_line_pattern:
+        return {}
     found: dict[str, int] = {}
     text = block.text or ""
-    for match in re.finditer(r"([A-Za-z][A-Za-z /'&-]{2,30}?)\s+(\d{1,3})\s*%", text):
+    for match in re.finditer(profile.skill_line_pattern, text):
         label = match.group(1).strip().lower()
-        key = _skill_key(label)
+        key = _skill_key(label, profile)
         if key:
             found[key] = int(match.group(2))
     return found
 
 
-def _skill_key(label: str) -> str | None:
+def _skill_key(label: str, profile: systems.SystemProfile) -> str | None:
     cleaned = re.sub(r"\s+", " ", label.strip().lower())
-    if cleaned in DELTAGREEN_SKILL_ALIASES:
-        return DELTAGREEN_SKILL_ALIASES[cleaned]
+    if cleaned in profile.skill_aliases:
+        return profile.skill_aliases[cleaned]
     underscored = cleaned.replace(" ", "_").replace("-", "_")
-    if underscored in DELTAGREEN_SKILL_KEYS:
+    if underscored in profile.skill_keys:
         return underscored
-    for key in DELTAGREEN_SKILL_KEYS:
+    for key in profile.skill_keys:
         if key.replace("_", " ") == cleaned:
             return key
     return None
@@ -299,9 +264,10 @@ def _actor_doc(
     )
     if npc.statblock:
         biography += "\n\nPrinted stat block (verbatim):\n\n```\n" + npc.statblock.text.strip() + "\n```"
-    if profile.id == "deltagreen":
-        system.setdefault("shortDescription", npc.role or "")
-        system.setdefault("notes", biography)
+    if profile.role_field:
+        system.setdefault(profile.role_field, npc.role or "")
+    if profile.notes_field:
+        system.setdefault(profile.notes_field, biography)
     doc: dict[str, Any] = {
         "_id": npc.id,
         "name": npc.name,
@@ -547,7 +513,7 @@ def build_documents(
     scenes = []
     for index, scene in enumerate(adventure.scenes):
         folder = chapter_folder.get(scene.chapter or "", None) or root_folders["scene"]
-        scenes.append(_scene_doc(scene, folder, index, gaps))
+        scenes.append(_scene_doc(scene, folder, index, gaps, profile))
         if scene.kind == "encounter":
             warnings.append(f"scene “{scene.name}” is an encounter; place its combatants by hand")
 

@@ -13,6 +13,19 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 
+#: Scene grid used when a system profile does not declare its own (square, 100 px, 5 ft).
+DEFAULT_GRID: dict[str, object] = {
+    "type": 1,
+    "size": 100,
+    "style": "solidLines",
+    "thickness": 1,
+    "color": "#000000",
+    "alpha": 0.2,
+    "distance": 5,
+    "units": "ft",
+}
+
+
 @dataclass(frozen=True)
 class SystemProfile:
     """One game system's shape."""
@@ -32,6 +45,23 @@ class SystemProfile:
     #: Named stats a stat block is expected to print, when the system prints them.
     key_stats: tuple[str, ...] = ()
     aliases: tuple[str, ...] = field(default=())
+    #: The system's own skill keys, as the system's documents spell them.
+    skill_keys: tuple[str, ...] = ()
+    #: Printed skill label -> the system's own key, where the two differ.
+    skill_aliases: dict[str, str] = field(default_factory=dict)
+    #: Printed stat name -> the document path that stat belongs at.
+    stat_paths: dict[str, str] = field(default_factory=dict)
+    #: Stats whose maximum also fills the current value.
+    stat_mirror: tuple[str, ...] = ()
+    #: Printed sub-headings inside a block that are not stats.
+    block_sections: tuple[str, ...] = ()
+    #: The shape a printed "Name 45%" skill line takes, when the system prints percentiles.
+    skill_line_pattern: str = ""
+    #: The document field an actor's role and biography land in, when the system has them.
+    role_field: str | None = None
+    notes_field: str | None = None
+    #: Scene grid, as the document records it.
+    grid: dict[str, object] = field(default_factory=dict)
 
     def prompt_block(self) -> str:
         lines = [f"Game system: {self.name} (id `{self.id}`)."]
@@ -69,6 +99,53 @@ DELTA_GREEN = SystemProfile(
     ),
     key_stats=("STR", "CON", "DEX", "INT", "POW", "CHA", "HP", "WP", "SAN", "Bond"),
     aliases=("delta green", "dg", "deltagreen"),
+    skill_keys=tuple(
+        (
+            "accounting alertness anthropology archeology artillery athletics bureaucracy "
+            "computer_science criminology demolitions disguise dodge drive firearms first_aid "
+            "forensics heavy_machiner heavy_weapons history humint law medicine melee_weapons "
+            "navigate occult persuade pharmacy psychotherapy ride search sigint stealth surgery "
+            "survival swim unarmed_combat unnatural"
+        ).split()
+    ),
+    skill_aliases={
+        "heavy machinery": "heavy_machiner",
+        "heavy machines": "heavy_machiner",
+        "melee weapon": "melee_weapons",
+        "unarmed": "unarmed_combat",
+        "first aid": "first_aid",
+        "computer science": "computer_science",
+        "sig int": "sigint",
+        "human intelligence": "humint",
+        "psychoanalysis": "psychotherapy",
+    },
+    stat_paths={
+        "STR": "statistics.str.value",
+        "CON": "statistics.con.value",
+        "DEX": "statistics.dex.value",
+        "INT": "statistics.int.value",
+        "POW": "statistics.pow.value",
+        "CHA": "statistics.cha.value",
+        "HP": "health.max",
+        "WP": "wp.max",
+        "SAN": "sanity.value",
+        "BREAKING POINT": "sanity.currentBreakingPoint",
+    },
+    stat_mirror=("HP", "WP"),
+    block_sections=("SKILLS", "ATTACKS", "ARMOR", "ARMOUR", "BONDS", "MOTIVATIONS", "SPECIAL"),
+    skill_line_pattern=r"([A-Za-z][A-Za-z /'&-]{2,30}?)\s+(\d{1,3})\s*%",
+    role_field="shortDescription",
+    notes_field="notes",
+    grid={
+        "type": 0,
+        "size": 100,
+        "style": "solidLines",
+        "thickness": 1,
+        "color": "#000000",
+        "alpha": 0.2,
+        "distance": 1,
+        "units": "m",
+    },
 )
 
 DND5E = SystemProfile(
@@ -86,6 +163,7 @@ DND5E = SystemProfile(
     ),
     key_stats=("AC", "HP", "STR", "DEX", "CON", "INT", "WIS", "CHA", "CR"),
     aliases=("dnd5e", "5e", "d&d 5e"),
+    grid=dict(DEFAULT_GRID),
 )
 
 GENERIC = SystemProfile(
