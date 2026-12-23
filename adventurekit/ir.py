@@ -809,15 +809,19 @@ def merge(base: Adventure, extra: Adventure) -> Adventure:
     (judged on `.strip()`); otherwise the extra title is used. After merging,
     NPC.scenes is populated from the merged scenes for NPC ids that exist.
     """
-    by_id: dict[str, tuple[str, Any]] = {}
+    #: Keyed by collection and id, so a record is never replaced by a record of
+    #: a different type. Two records sharing an id in different collections are
+    #: both kept; `Adventure.validate` flags the collision.
+    by_id: dict[tuple[str, str], tuple[str, Any]] = {}
     for source in (base, extra):
         for name in COLLECTIONS:
             for record in getattr(source, name):
-                existing = by_id.get(record.id)
+                key = (name, record.id)
+                existing = by_id.get(key)
                 if existing is not None and type(existing[1]) is type(record):
-                    by_id[record.id] = (name, _merge_record(existing[1], record))
+                    by_id[key] = (name, _merge_record(existing[1], record))
                 else:
-                    by_id[record.id] = (name, record)
+                    by_id[key] = (name, record)
 
     out = Adventure(
         title=base.title if base.title.strip() else extra.title,

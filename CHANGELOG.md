@@ -1,5 +1,13 @@
 # CHANGELOG
 
+**2026-12-22 (ir): merge no longer drops a record for a shared id.**
+`merge()` keyed its working set by record id alone, so two records in
+different collections sharing an id made the second replace the first
+silently: an NPC and an item with the same id lost the NPC. The key is now
+collection plus id, both records survive, and `validate` still flags the
+id collision. `test_same_id_in_two_collections_keeps_both_records` pins
+it: the old code returned 0 NPCs and 1 item.
+
 **2026-12-21 (scripts): one pattern per kind.** Two python entry styles ran side
 by side. `scripts/voice-cards.py` parsed a positional command and dispatched
 through a chain of `if`s, `scripts/module-pack.py` built an ordinary parser, and

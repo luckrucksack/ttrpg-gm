@@ -136,6 +136,22 @@ class TestMerge(unittest.TestCase):
         merged = ir.merge(first, second)
         self.assertEqual(len(merged.gaps), 2)
 
+    def test_same_id_in_two_collections_keeps_both_records(self):
+        """A record is not dropped because another collection reused its id."""
+        shared = ir.new_id("clash")
+        first = ir.Adventure(title="Probe")
+        first.npcs.append(ir.NPC(id=shared, name="The Keeper", role="keeper"))
+        second = ir.Adventure(title="Probe")
+        second.items.append(ir.Item(id=shared, name="Lamp", type="gear"))
+
+        merged = ir.merge(first, second)
+
+        self.assertEqual(len(merged.npcs), 1)
+        self.assertEqual(len(merged.items), 1)
+        self.assertEqual(merged.npcs[0].name, "The Keeper")
+        self.assertEqual(merged.items[0].name, "Lamp")
+        self.assertIn("more than once", " ".join(merged.validate()))
+
     def test_a_stat_block_survives_a_later_bare_mention(self):
         nid = ir.new_id("npc:The Keeper")
         block = ir.StatBlock(
