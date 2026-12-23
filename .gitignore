@@ -2,6 +2,10 @@
 .env
 *.env
 
+# Business layer — local only
+# (market research, pricing and listing copy; the repo is public)
+business/
+
 # Campaign layer — data, never code
 # (licensed PDFs, character sheets, world state, adventure logs).
 # Only the layout README and explicitly cleared owner-authored files are tracked.
